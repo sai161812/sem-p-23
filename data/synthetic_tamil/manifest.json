@@ -1,0 +1,359 @@
+{
+  "schema_version": "sempathippu.demo.v1.1",
+  "pack_id": "SYN_TAMIL_01",
+  "pack_version": 1,
+  "title": "Synthetic Tamil Evidence Test Pack",
+  "data_status": "synthetic",
+  "normalization_policy": "nfc_whitespace_v1",
+  "prepared_by": "Synthetic fixture generator",
+  "limitations": [
+    "Conspicuously generated synthetic Tamil test strings; not historical manuscript quotations",
+    "Designed to verify Tamil combining signs, pulli, whitespace preservation, damage/unclear annotations, and multi-witness availability",
+    "Images are locally generated test fixtures with verified dimensions and SHA-256 checksums"
+  ],
+  "witnesses": [
+    {
+      "witness_id": "W_TAM_A",
+      "label": "Synthetic Tamil MS A",
+      "kind": "manuscript",
+      "title": "Invented Palm-Leaf Manuscript Witness A",
+      "institution": "Synthetic Palm-Leaf Repository",
+      "shelfmark": "SYN-TAM-MS-001",
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Invented software test witness; no historical attestation",
+      "rights_note": "Generated test fixture; CC0 / Public Domain"
+    },
+    {
+      "witness_id": "W_TAM_B",
+      "label": "Synthetic Tamil MS B",
+      "kind": "manuscript",
+      "title": "Invented Palm-Leaf Manuscript Witness B",
+      "institution": "Synthetic Palm-Leaf Repository",
+      "shelfmark": "SYN-TAM-MS-002",
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Invented software test witness; no historical attestation",
+      "rights_note": "Generated test fixture; CC0 / Public Domain"
+    },
+    {
+      "witness_id": "W_TAM_C",
+      "label": "Synthetic Tamil Edition C",
+      "kind": "printed_edition",
+      "title": "Invented Printed Edition C",
+      "institution": "Synthetic Library",
+      "shelfmark": null,
+      "editor": "Synthetic Editor",
+      "year": 1920,
+      "source_url": null,
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Invented printed edition fixture",
+      "rights_note": "Generated test fixture; CC0 / Public Domain"
+    }
+  ],
+  "passages": [
+    {
+      "passage_id": "P_TAM_01",
+      "work": "Synthetic Tirukkural Suite",
+      "canonical_number": "1",
+      "display_title": "குறள் 1 (Synthetic Combining Signs & Whitespace)",
+      "base_reading_id": "R_TAM_A_01"
+    },
+    {
+      "passage_id": "P_TAM_02",
+      "work": "Synthetic Tirukkural Suite",
+      "canonical_number": "391",
+      "display_title": "குறள் 391 (Synthetic Variation & Damage)",
+      "base_reading_id": "R_TAM_A_02"
+    },
+    {
+      "passage_id": "P_TAM_03",
+      "work": "Synthetic Tirukkural Suite",
+      "canonical_number": "11",
+      "display_title": "குறள் 11 (Synthetic Uncertainty & Availability)",
+      "base_reading_id": "R_TAM_A_03"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "AST_TAM_A_01",
+      "path": "assets/synthetic_tam_a_p1.png",
+      "sha256": "777d9814d2aea1dc44592f87a8c3c2f52dc702edff809ffd86d4fb4e4f274d91",
+      "width": 900,
+      "height": 250,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    },
+    {
+      "asset_id": "AST_TAM_B_01",
+      "path": "assets/synthetic_tam_b_p1.png",
+      "sha256": "e92b6a6396509255797b8d234064037a7ad6e29d4dec8054b4ebef1900643d9f",
+      "width": 900,
+      "height": 250,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    },
+    {
+      "asset_id": "AST_TAM_A_02",
+      "path": "assets/synthetic_tam_a_p2.png",
+      "sha256": "e23bfac140c71f5d3fa7cc8962b47d91eda3932d9e706f68336de06c506a6610",
+      "width": 900,
+      "height": 250,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    },
+    {
+      "asset_id": "AST_TAM_B_02",
+      "path": "assets/synthetic_tam_b_p2.png",
+      "sha256": "847005c73118e85c1f466da69e2db995094e6319745d9bdca9397643cf00beb5",
+      "width": 900,
+      "height": 250,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "REG_TAM_A_01",
+      "asset_id": "AST_TAM_A_01",
+      "witness_id": "W_TAM_A",
+      "passage_id": "P_TAM_01",
+      "x": 20,
+      "y": 45,
+      "width": 850,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": "Folio 1r",
+      "line_label": "Lines 1-2"
+    },
+    {
+      "region_id": "REG_TAM_B_01",
+      "asset_id": "AST_TAM_B_01",
+      "witness_id": "W_TAM_B",
+      "passage_id": "P_TAM_01",
+      "x": 20,
+      "y": 45,
+      "width": 850,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": "Folio 3v",
+      "line_label": "Lines 4-5"
+    },
+    {
+      "region_id": "REG_TAM_A_02",
+      "asset_id": "AST_TAM_A_02",
+      "witness_id": "W_TAM_A",
+      "passage_id": "P_TAM_02",
+      "x": 20,
+      "y": 45,
+      "width": 850,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": "Folio 2r",
+      "line_label": "Lines 1-2"
+    },
+    {
+      "region_id": "REG_TAM_B_02",
+      "asset_id": "AST_TAM_B_02",
+      "witness_id": "W_TAM_B",
+      "passage_id": "P_TAM_02",
+      "x": 20,
+      "y": 45,
+      "width": 850,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": "Folio 4r",
+      "line_label": "Lines 2-3"
+    }
+  ],
+  "readings": [
+    {
+      "reading_id": "R_TAM_A_01",
+      "passage_id": "P_TAM_01",
+      "witness_id": "W_TAM_A",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "அகர முதல   எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "comparison_text": "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "region_ids": [
+        "REG_TAM_A_01"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic Tamil test reading with whitespace runs and pulli",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_B_01",
+      "passage_id": "P_TAM_01",
+      "witness_id": "W_TAM_B",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "அகர முதல   எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "comparison_text": "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "region_ids": [
+        "REG_TAM_B_01"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic Tamil test reading with whitespace runs and pulli",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_C_01",
+      "passage_id": "P_TAM_01",
+      "witness_id": "W_TAM_C",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "அகர முதல   எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "comparison_text": "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic text-only printed edition witness",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_A_02",
+      "passage_id": "P_TAM_02",
+      "witness_id": "W_TAM_A",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.",
+      "comparison_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.",
+      "region_ids": [
+        "REG_TAM_A_02"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic base reading for variation passage",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_B_02",
+      "passage_id": "P_TAM_02",
+      "witness_id": "W_TAM_B",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தகு.",
+      "comparison_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தகு.",
+      "region_ids": [
+        "REG_TAM_B_02"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic variation reading with simulated leaf damage",
+      "annotations": [
+        {
+          "annotation_id": "ANN_TAM_DMG_01",
+          "kind": "damage",
+          "start_grapheme": 10,
+          "end_grapheme": 14,
+          "note": "ஈரப்பதம் காரணமாக எழுத்து சிதைவு (Synthetic damage annotation)",
+          "region_ids": [
+            "REG_TAM_B_02"
+          ]
+        }
+      ]
+    },
+    {
+      "reading_id": "R_TAM_C_02",
+      "passage_id": "P_TAM_02",
+      "witness_id": "W_TAM_C",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.",
+      "comparison_text": "கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic text-only printed edition witness",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_A_03",
+      "passage_id": "P_TAM_03",
+      "witness_id": "W_TAM_A",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "துப்பார்க்குத் துப்பாய துப்பாக்கித் துப்பார்க்குத் துப்பாய தூஉம் மழை.",
+      "comparison_text": "துப்பார்க்குத் துப்பாய துப்பாக்கித் துப்பார்க்குத் துப்பாய தூஉம் மழை.",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic base reading for uncertainty passage",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_TAM_B_03",
+      "passage_id": "P_TAM_03",
+      "witness_id": "W_TAM_B",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "துப்பார்க்குத் துப்பாய ⟦?⟧ துப்பார்க்குத் துப்பாய தூஉம் மழை.",
+      "comparison_text": "துப்பார்க்குத் துப்பாய ⟦?⟧ துப்பார்க்குத் துப்பாய தூஉம் மழை.",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic reading containing uncertainty marker covered by unclear annotation",
+      "annotations": [
+        {
+          "annotation_id": "ANN_TAM_UNC_01",
+          "kind": "unclear",
+          "start_grapheme": 13,
+          "end_grapheme": 16,
+          "note": "மங்கிய எழுத்து வடிவம் (Synthetic unclear marker annotation)",
+          "region_ids": []
+        }
+      ]
+    },
+    {
+      "reading_id": "R_TAM_C_03",
+      "passage_id": "P_TAM_03",
+      "witness_id": "W_TAM_C",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "not_available",
+      "original_text": null,
+      "comparison_text": null,
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Passage missing in synthetic edition witness C",
+      "annotations": []
+    }
+  ]
+}
