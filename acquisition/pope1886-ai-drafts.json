@@ -1,0 +1,48 @@
+{
+  "source": "W_POPE1886",
+  "note": "AI visual extraction from the scanned Tamil couplets, not from canonical memory or garbled IA OCR. Preserve two Tamil lines; exclude verse numerals and English translation. No human verification.",
+  "readings": [
+    {
+      "canonical_number": 3,
+      "original_text": "மலர்மிசை யேகினான் மாணடி சேர்ந்தார்\nநிலமிசை நீடுவாழ் வார்",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    },
+    {
+      "canonical_number": 4,
+      "original_text": "வேண்டுதல் வேண்டாமை யில்லா னடிசேர்ந்தார்க்\nகியாண்டு மிடும்பை யில",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    },
+    {
+      "canonical_number": 5,
+      "original_text": "இருள்சே ரிருவினையுஞ் சேரா விறைவன்\nபொருள்சேர் புகழ்புரிந்தார் மாட்டு",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    },
+    {
+      "canonical_number": 6,
+      "original_text": "பொறிவாயி லைந்தவித்தான் பொய்தீ ரொழுக்க\nநெறிநின்றார் நீடுவாழ் வார்",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    },
+    {
+      "canonical_number": 7,
+      "original_text": "தனக்குவமை யில்லாதான் றாள்சேர்ந்தார்க் கல்லான்\nமனக்கவலை மாற்ற லரிது",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    },
+    {
+      "canonical_number": 8,
+      "original_text": "அறவாழி யந்தணன் றாள்சேர்ந்தார்க் கல்லாற்\nபிறவாழி நீந்த லரிது",
+      "method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null
+    }
+  ]
+}
