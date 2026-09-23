@@ -118,23 +118,23 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         <div className="witness-details">
           {witness.shelfmark && (
             <span className="detail-item">
-              <strong>Shelfmark:</strong> {witness.shelfmark}
+              <span className="detail-label">Shelfmark:</span> {witness.shelfmark}
             </span>
           )}
           {witness.institution && (
             <span className="detail-item">
-              <strong>Institution:</strong> {witness.institution}
+              <span className="detail-label">Institution:</span> {witness.institution}
             </span>
           )}
           {witness.year && (
             <span className="detail-item">
-              <strong>Year:</strong> {witness.year}
+              <span className="detail-label">Year:</span> {witness.year}
             </span>
           )}
         </div>
 
         <div className="source-badges-row">
-          <span className="mini-badge" style={{ background: "#e2e8f0", color: "#334155" }}>
+          <span className="mini-badge badge-revision">
             r{reading.revision}
           </span>
           {reading.is_base && (
@@ -145,72 +145,73 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               className="mini-badge badge-student-checked"
               title={reading.check_note ? `Checked by ${reading.checked_by || "Student reviewer"}: ${reading.check_note}` : "Student-checked prototype (no specialist certification)"}
             >
-              student checked (prototype)
+              Student Checked
             </span>
           ) : reading.verification_status === "specialist_checked" ? (
             <span className="mini-badge badge-real">
-              specialist checked
+              Specialist Checked
             </span>
           ) : reading.verification_status === "synthetic" ? (
             <span className="mini-badge badge-synthetic">
-              synthetic
+              Synthetic
             </span>
           ) : (
-            <span className="mini-badge" style={{ background: "#fed7d7", color: "#742a2a" }}>
+            <span className="mini-badge badge-unverified">
               {reading.verification_status}
             </span>
           )}
           {reading.annotation_review_status === "pending" ? (
             <span
-              className="mini-badge"
-              style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fde68a" }}
+              className="mini-badge badge-pending-review"
               title="Pending reviewer annotation verification"
             >
-              ⚠️ Unreviewed Annotations
+              Pending Review
             </span>
           ) : (
             <span
-              className="mini-badge"
-              style={{ background: "#f0fdf4", color: "#166534", border: "1px solid #bbf7d0" }}
+              className="mini-badge badge-verified"
               title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations checked"}
             >
-              ✓ Checked
+              Verified
             </span>
           )}
           {isImageBacked ? (
             <button
+              type="button"
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
               onClick={onSelectForEvidence}
-              title="Inspect MEIPPU image evidence"
+              title="Inspect MEIPPU facsimile evidence"
             >
-              📷 Evidence ({reading.region_ids.length})
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style={{ marginRight: "4px" }}>
+                <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/>
+              </svg>
+              Evidence ({reading.region_ids.length})
             </button>
           ) : (
-            <span className="citation-only-badge">Citation Only (No Image)</span>
+            <span className="citation-only-badge">Citation Only</span>
           )}
         </div>
 
-        <div className="source-action-bar" style={{ display: "flex", gap: "6px", marginTop: "6px", flexWrap: "wrap" }}>
+        <div className="source-action-bar">
           {reading.availability === "present" && onOpenCorrection && activeRole === "editor_demo" && (
             <button
               type="button"
-              className="btn btn-secondary"
-              style={{ fontSize: "11px", padding: "2px 8px" }}
+              className="btn btn-secondary btn-action-sm"
               onClick={() => onOpenCorrection(reading)}
               title="Correct diplomatic transcription or conditions"
             >
-              ✏️ Correct Transcription
+              Edit Transcription
             </button>
           )}
           {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
             <button
               type="button"
-              className="btn btn-outline"
-              style={{ fontSize: "11px", padding: "2px 8px", borderColor: "#f59e0b", color: "#b45309" }}
+              className="btn btn-outline btn-action-sm btn-action-amber"
               onClick={() => onOpenAnnotationReview(reading)}
               title="Review and check condition annotations"
             >
-              🔍 Review Annotations
+              Review Annotations
             </button>
           )}
         </div>
@@ -278,11 +279,11 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                     key={ann.annotation_id}
                     className={`annotation-chip annotation-${ann.kind}`}
                   >
-                    <span className="ann-kind">[{ann.kind.toUpperCase()}]</span>
+                    <div className="ann-chip-header">
+                      <span className="ann-kind">{ann.kind.toUpperCase()}</span>
+                      <span className="ann-range">graphemes {ann.start_grapheme}–{ann.end_grapheme}</span>
+                    </div>
                     <span className="ann-note">{ann.note}</span>
-                    <span className="ann-range">
-                      (graphemes {ann.start_grapheme}–{ann.end_grapheme})
-                    </span>
                   </div>
                 ))}
               </div>
@@ -310,10 +311,10 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
       {/* Rights & Attribution Footer */}
       <div className="source-footer">
         <div className="footer-rights" title={witness.rights_note}>
-          <strong>Rights:</strong> {witness.rights_note}
+          <span className="footer-label">Rights:</span> {witness.rights_note}
         </div>
         <div className="footer-relationship" title={witness.source_relationship}>
-          <strong>Provenance:</strong> {witness.source_relationship}
+          <span className="footer-label">Provenance:</span> {witness.source_relationship}
         </div>
       </div>
     </div>

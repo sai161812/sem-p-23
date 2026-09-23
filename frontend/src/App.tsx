@@ -85,8 +85,6 @@ export function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [showLimitations, setShowLimitations] = useState<boolean>(false);
-
   // Initial load: fetch health and projects
   useEffect(() => {
     fetchInitialData();
@@ -157,7 +155,6 @@ export function App() {
       setError(err.message);
     }
   };
-
 
   const fetchPassageAll = async (projId: string, passId: string) => {
     const request = ++passageRequest.current;
@@ -269,29 +266,29 @@ export function App() {
       {/* Header */}
       <header className="header">
         <div className="title-group">
-          <h1>
-            SEMPATHIPPU{" "}
-            <span className="tamil-text" style={{ fontSize: "18px", fontWeight: "normal" }}>
-              செம்பதிப்பு
-            </span>
-          </h1>
-          <span className="badge badge-version">Contract v1.1</span>
-          {selectedProject && (
-            <span className={`badge ${selectedProject.data_status === "real" ? "badge-real" : "badge-synthetic"}`}>
-              {selectedProject.data_status === "real" ? "Real Historical Data (Student-Checked)" : "Synthetic Fixture"}
-            </span>
-          )}
-          {health?.status === "ok" ? (
-            <span className="badge badge-success">Online</span>
-          ) : (
-            <span className="badge badge-danger">Offline</span>
-          )}
+          <div className="brand-badge-wrapper">
+            <h1 className="brand-title">
+              SEMPATHIPPU <span className="brand-subtitle tamil-text">செம்பதிப்பு</span>
+            </h1>
+            <span className="badge badge-version">Contract v1.1</span>
+            {selectedProject && (
+              <span className={`badge ${selectedProject.data_status === "real" ? "badge-real" : "badge-synthetic"}`}>
+                {selectedProject.data_status === "real" ? "Historical Dataset" : "Synthetic Test Pack"}
+              </span>
+            )}
+            {health?.status === "ok" ? (
+              <span className="badge badge-online">System Ready</span>
+            ) : (
+              <span className="badge badge-offline">Offline</span>
+            )}
+          </div>
         </div>
 
         <div className="header-controls">
           <div className="project-select-wrapper">
-            <span>Project:</span>
+            <label htmlFor="project-select" className="control-label">Project:</label>
             <select
+              id="project-select"
               className="project-dropdown"
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
@@ -305,8 +302,9 @@ export function App() {
           </div>
 
           <div className="role-switcher">
-            <span className="role-label">Demo Role:</span>
+            <label htmlFor="role-select" className="control-label">Demo Role:</label>
             <select
+              id="role-select"
               className="role-select"
               value={role}
               onChange={(e) => setRole(e.target.value as any)}
@@ -319,61 +317,32 @@ export function App() {
           {selectedProject?.is_demo_instance && (
             <button
               type="button"
-              className="btn btn-outline"
-              style={{ fontSize: "12px", padding: "4px 8px", borderColor: "var(--border-color)", color: "var(--text-muted)" }}
+              className="btn btn-outline btn-reset"
               onClick={() => {
                 setResetError(null);
                 setIsResetModalOpen(true);
               }}
-              title="Reset isolated demo project to clean state"
+              title="Reset isolated demo project to clean initial state"
             >
-              ↻ Reset Demo
+              <svg className="btn-icon-svg" viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
+                <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+              </svg>
+              <span>Reset Demo</span>
             </button>
           )}
         </div>
       </header>
 
-      {selectedProject?.data_status === "real" ? (
-        <div className="disclaimer-banner real-data-banner">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
-            <div>
-              <strong>Real Historical Data (Student-Checked Prototype):</strong> Verified against authentic CICT palm-leaf manuscript record (specimen GT-001) and Pope 1886 printed edition. Holding institution, manuscript date, and genealogical relationship unverified. No specialist palaeographic certification or CICT endorsement claimed.
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ fontSize: "11px", padding: "2px 8px", whiteSpace: "nowrap", borderColor: "#38a169", color: "#22543d" }}
-              onClick={() => setShowLimitations(!showLimitations)}
-            >
-              {showLimitations ? "Hide Limitations ▲" : "View Limitations ▼"}
-            </button>
-          </div>
-          {showLimitations && selectedProject.limitations && (
-            <div className="limitations-box" style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #9ae6b4" }}>
-              <div style={{ fontWeight: 600, marginBottom: "4px" }}>Known Sourcing & Dataset Limitations:</div>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "11px", lineHeight: "1.5" }}>
-                {selectedProject.limitations.map((lim, idx) => (
-                  <li key={idx}>{lim}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="disclaimer-banner">
-          <strong>Trust & Workflow Note:</strong> Role switching is a pedagogical demonstration tool for testing review governance locally. Data displayed consists of clearly labelled synthetic test fixtures.
-        </div>
-      )}
-
       {loading && (
-        <div style={{ padding: "20px", color: "var(--text-muted)" }}>
+        <div className="state-loading">
           Loading workbench data...
         </div>
       )}
 
       {error && (
-        <div className="card" style={{ borderColor: "var(--accent-danger)", marginBottom: "16px" }}>
-          <h2 style={{ color: "var(--accent-danger)", fontSize: "16px" }}>Error</h2>
+        <div className="card alert-box alert-error" style={{ marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "15px", fontWeight: 700, marginBottom: "4px" }}>System Notice</h2>
           <p>{error}</p>
         </div>
       )}
@@ -397,7 +366,7 @@ export function App() {
                     <div className="passage-main-title">
                       {passageDetail.display_title}
                     </div>
-                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    <div className="passage-header-tags">
                       {passageDetail.alignment && (
                         <span className={`mini-badge ${passageDetail.alignment.is_fallback ? "badge-synthetic" : "badge-base"}`}>
                           Alignment: {passageDetail.alignment.algorithm_version}
@@ -480,12 +449,15 @@ export function App() {
                     onSelectCandidateEvidence={handleSelectCandidateEvidence}
                   />
                 ) : (
-                  <div className="card" style={{ padding: "16px", background: "#f0fdf4", border: "1px solid #bbf7d0" }}>
-                    <h3 style={{ color: "#166534", margin: "0 0 6px 0", fontSize: "15px" }}>
-                      ✓ All Sources in Complete Agreement
-                    </h3>
-                    <p style={{ margin: 0, fontSize: "13px", color: "#15803d" }}>
-                      No textual variations or condition annotations detected for this passage. The text is verified for critical edition assembly.
+                  <div className="card agreement-card">
+                    <div className="agreement-header">
+                      <span className="status-badge status-approved">Complete Consensus</span>
+                      <h3 className="agreement-title">
+                        All Sources in Complete Agreement
+                      </h3>
+                    </div>
+                    <p className="agreement-description">
+                      No textual variations or condition annotations detected for this passage. The diplomatic transcriptions across all witnesses are identical.
                     </p>
                   </div>
                 )}
@@ -500,10 +472,8 @@ export function App() {
                 )}
               </>
             ) : (
-              <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-                <p style={{ color: "var(--text-subtle)" }}>
-                  No passage selected. Choose a passage from the navigation sidebar.
-                </p>
+              <div className="card empty-passage-state">
+                <p>No passage selected. Choose a passage from the navigation sidebar.</p>
               </div>
             )}
           </div>
@@ -545,41 +515,44 @@ export function App() {
 
       {/* Phase 7 Isolated Demo Reset Modal */}
       {isResetModalOpen && selectedProject?.is_demo_instance && (
-        <div className="modal-overlay" style={{ zIndex: 1100 }}>
-          <div className="modal-container" style={{ maxWidth: "480px" }}>
+        <div className="modal-backdrop">
+          <div className="modal-content" style={{ maxWidth: "480px" }}>
             <div className="modal-header">
-              <h2 style={{ fontSize: "16px", color: "var(--accent-danger)" }}>Reset Demo Instance</h2>
+              <h3 style={{ color: "var(--accent-danger)" }}>Reset Demo Instance</h3>
               <button
                 type="button"
-                className="btn-icon"
+                className="close-btn"
                 onClick={() => {
                   setIsResetModalOpen(false);
                   setResetError(null);
                 }}
+                aria-label="Close modal"
               >
-                ✕
+                <svg viewBox="0 0 14 14" width="14" height="14" fill="currentColor">
+                  <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
+                </svg>
               </button>
             </div>
-            <div className="modal-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-              <p>
+            <div className="modal-body">
+              <p style={{ fontSize: "14px", marginBottom: "10px" }}>
                 Are you sure you want to reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) demo instance?
               </p>
-              <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "8px" }}>
+              <p style={{ color: "var(--text-subtle)", fontSize: "13px", marginBottom: "12px" }}>
                 This will clear all in-progress draft decisions, reviewer approvals, coverage reviews, and export snapshots on this demo project.
               </p>
-              <div style={{ backgroundColor: "#ebf8ff", padding: "8px 12px", borderRadius: "4px", marginTop: "10px", border: "1px solid #bee3f8", fontSize: "12px" }}>
+              <div className="alert-box" style={{ background: "var(--accent-primary-light)", borderColor: "var(--accent-primary-border)", color: "var(--accent-primary)", fontSize: "12px" }}>
                 <strong>Isolation Guarantee:</strong> Non-demo projects, seed manifests, and persistent datasets will remain completely untouched.
               </div>
               {resetError && (
-                <div style={{ marginTop: "10px", padding: "8px", backgroundColor: "#fff5f5", color: "#c53030", borderRadius: "4px", fontSize: "12px" }}>
+                <div className="alert-box alert-error" style={{ marginTop: "10px", fontSize: "12px" }}>
                   {resetError}
                 </div>
               )}
             </div>
-            <div className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "16px" }}>
+            <div className="modal-actions" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "16px" }}>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn btn-secondary"
                 onClick={() => {
                   setIsResetModalOpen(false);
                   setResetError(null);

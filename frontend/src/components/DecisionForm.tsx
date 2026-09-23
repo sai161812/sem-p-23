@@ -113,7 +113,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
   const handleSaveDraft = async () => {
     if (!reason.trim()) {
-      setFeedbackMessage({ text: "Please enter an editorial reason before saving.", type: "error" });
+      setFeedbackMessage({ text: "Please enter an editorial rationale before saving.", type: "error" });
       return;
     }
 
@@ -222,10 +222,11 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
   return (
     <div className="card decision-workbench-card">
-      {/* Unit Navigation Bar (Phase 3 Controls) */}
+      {/* Unit Navigation Bar */}
       {activeUnits.length > 1 && (
         <div className="unit-nav-bar">
           <button
+            type="button"
             className="unit-nav-btn"
             disabled={activeUnitIndex <= 0}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex - 1)}
@@ -234,18 +235,19 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           </button>
 
           <div className="unit-nav-counter">
-            <span>Unit {activeUnitIndex + 1} of {activeUnits.length}</span>
+            <span className="unit-counter-text">Unit {activeUnitIndex + 1} of {activeUnits.length}</span>
             {currentUnit.operations && currentUnit.operations.map((op) => (
               <span key={op} className="unit-ops-chip">{op}</span>
             ))}
             {currentUnit.condition_flags && currentUnit.condition_flags.map((f) => (
-              <span key={f} className={`annotation-chip annotation-${f}`} style={{ padding: "2px 6px" }}>
-                [{f.toUpperCase()}]
+              <span key={f} className={`annotation-chip annotation-${f}`} style={{ padding: "2px 8px", borderRadius: "12px", fontSize: "11px" }}>
+                {f.toUpperCase()}
               </span>
             ))}
           </div>
 
           <button
+            type="button"
             className="unit-nav-btn"
             disabled={activeUnitIndex >= activeUnits.length - 1}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex + 1)}
@@ -311,9 +313,9 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                           onSelectCandidateEvidence(cand.witness_id, cand.region_ids || []);
                         }
                       }}
-                      title="Inspect witness evidence image"
+                      title="Inspect witness evidence facsimile"
                     >
-                      📷 View Evidence
+                      View Evidence
                     </button>
                   )}
                 </div>
@@ -360,6 +362,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Editor Actions */}
       <div className="action-button-row">
         <button
+          type="button"
           className="btn btn-secondary"
           onClick={handleSaveDraft}
           disabled={submitting}
@@ -369,6 +372,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
         {latest && (status === "draft" || status === "returned") && (
           <button
+            type="button"
             className="btn btn-primary"
             onClick={handleSubmitForReview}
             disabled={submitting}
@@ -405,18 +409,20 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
               <div className="action-button-row">
                 <button
+                  type="button"
                   className="btn btn-approve"
                   onClick={() => handleReviewAction("approve")}
                   disabled={submitting}
                 >
-                  ✓ Approve Decision
+                  Approve Decision
                 </button>
                 <button
+                  type="button"
                   className="btn btn-danger"
                   onClick={() => handleReviewAction("return")}
                   disabled={submitting}
                 >
-                  ✕ Return with Feedback
+                  Return for Revision
                 </button>
               </div>
             </>

@@ -91,7 +91,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
         throw new Error(err.detail || "Coverage review failed");
       }
 
-      setCoverageMessage("✓ Passage coverage acknowledged and snapshot recorded.");
+      setCoverageMessage("Passage coverage acknowledged and snapshot recorded.");
       fetchReadiness();
       onRefresh();
     } catch (err: any) {
@@ -112,51 +112,47 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
     unit_summary.total === unit_summary.approved;
 
   return (
-    <div className="card readiness-card" style={{ marginBottom: "16px", padding: "12px 16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+    <div className="card readiness-card">
+      <div className="readiness-main-row">
+        <div className="readiness-status-group">
           <span
             className={`status-badge ${is_ready_for_reviewed_export ? "status-approved" : "status-returned"}`}
-            style={{ fontSize: "12px", padding: "4px 10px" }}
           >
-            {is_ready_for_reviewed_export ? "✓ READY FOR REVIEWED EXPORT" : `⚠️ EXPORT BLOCKED (${blockers.length} issues)`}
+            {is_ready_for_reviewed_export ? "Ready for Reviewed Export" : `Export Blocked (${blockers.length} ${blockers.length === 1 ? "issue" : "issues"})`}
           </span>
 
-          <span style={{ fontSize: "13px", color: "var(--text-subtle)" }}>
+          <span className="readiness-units-summary">
             Units: <strong>{unit_summary.approved}/{unit_summary.total}</strong> approved
             {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} in review queue`}
             {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} reviewed uncertainty`}
           </span>
         </div>
 
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="readiness-actions-group">
           {unit_summary.submitted > 0 && onOpenReviewQueue && (
             <button
               type="button"
-              className="btn btn-secondary"
-              style={{ fontSize: "12px", padding: "4px 10px" }}
+              className="btn btn-secondary btn-action-sm"
               onClick={onOpenReviewQueue}
             >
-              📥 Review Queue ({unit_summary.submitted})
+              Review Queue ({unit_summary.submitted})
             </button>
           )}
 
           {!is_ready_for_reviewed_export && (
             <button
               type="button"
-              className="btn btn-outline"
-              style={{ fontSize: "12px", padding: "4px 8px" }}
+              className="btn btn-outline btn-action-sm"
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? "Hide Blockers ▲" : `View Blockers (${blockers.length}) ▼`}
+              {expanded ? "Hide Blockers" : `View Blockers (${blockers.length})`}
             </button>
           )}
 
           {canApproveCoverage && !readiness.has_current_coverage_review && (
             <button
               type="button"
-              className="btn btn-approve"
-              style={{ fontSize: "12px", padding: "4px 12px" }}
+              className="btn btn-approve btn-action-sm"
               disabled={coverageLoading}
               onClick={handleCoverageReview}
               title="Acknowledge full passage coverage and generated text snapshot as reviewer"
@@ -167,30 +163,29 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
 
           {readiness.has_current_coverage_review && current_coverage_review && (
             <span
-              className="mini-badge badge-base"
-              style={{ fontSize: "11px", background: "#f0fdf4", color: "#166534", border: "1px solid #bbf7d0" }}
+              className="mini-badge badge-verified"
               title={`Snapshot Hash: ${current_coverage_review.generated_text_hash}`}
             >
-              Coverage checked by <code>{current_coverage_review.reviewer_actor}</code>
+              Coverage verified by <code>{current_coverage_review.reviewer_actor}</code>
             </span>
           )}
         </div>
       </div>
 
       {coverageMessage && (
-        <div style={{ marginTop: "8px", fontSize: "12px", color: coverageMessage.startsWith("✓") ? "#166534" : "#991b1b" }}>
+        <div className="readiness-message">
           {coverageMessage}
         </div>
       )}
 
       {expanded && blockers.length > 0 && (
-        <div style={{ marginTop: "12px", paddingTop: "10px", borderTop: "1px solid var(--border-color)" }}>
-          <div style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "6px", color: "var(--accent-danger)" }}>
+        <div className="readiness-blockers-drawer">
+          <div className="blockers-heading">
             Outstanding Readiness Blockers:
           </div>
-          <ul style={{ margin: 0, paddingLeft: "20px", fontSize: "12px", color: "var(--text-main)" }}>
+          <ul className="blockers-list">
             {blockers.map((b, i) => (
-              <li key={i} style={{ marginBottom: "4px" }}>
+              <li key={i}>
                 {b}
               </li>
             ))}

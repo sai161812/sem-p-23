@@ -23,19 +23,22 @@ export const PassageNav: React.FC<PassageNavProps> = ({
   onSelectPassage,
 }) => {
   return (
-    <div className="passage-nav">
-      <h3 className="nav-heading">Passages ({passages.length})</h3>
+    <nav className="passage-nav" aria-label="Passage Selector">
+      <div className="nav-header">
+        <h3 className="nav-heading">Passages ({passages.length})</h3>
+      </div>
       <div className="passage-list">
         {passages.map((p) => {
           const isSelected = p.passage_id === selectedPassageId;
           return (
             <button
               key={p.passage_id}
+              type="button"
               className={`passage-nav-item ${isSelected ? "selected" : ""}`}
               onClick={() => onSelectPassage(p.passage_id)}
             >
               <div className="passage-item-top">
-                <span className="passage-num">#{p.canonical_number}</span>
+                <span className="passage-num">Passage #{p.canonical_number}</span>
                 <span className="passage-readings-count">
                   {p.present_readings}/{p.total_readings} witnesses
                 </span>
@@ -46,7 +49,7 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               <div className="passage-item-badges">
                 {p.image_backed_readings > 0 && (
                   <span className="mini-badge badge-image">
-                    📷 {p.image_backed_readings} img
+                    {p.image_backed_readings} {p.image_backed_readings === 1 ? "facsimile" : "facsimiles"}
                   </span>
                 )}
               </div>
@@ -54,6 +57,6 @@ export const PassageNav: React.FC<PassageNavProps> = ({
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };

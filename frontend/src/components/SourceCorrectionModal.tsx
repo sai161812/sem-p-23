@@ -101,16 +101,18 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
       <div className="modal-content" style={{ maxWidth: "650px", width: "95%" }}>
         <div className="modal-header">
           <h3>Correct Source Reading — {reading.witness.label}</h3>
-          <button type="button" className="close-btn" onClick={onClose}>
-            ✕
+          <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
+            <svg viewBox="0 0 14 14" width="12" height="12" fill="currentColor">
+              <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
+            </svg>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div className="alert-box alert-error" style={{ fontSize: "12px" }}>
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div className="alert-box alert-warning" style={{ fontSize: "12px" }}>
             <strong>Governance Safeguard:</strong> Correcting this witness reading creates revision{" "}
             <code>r{reading.revision + 1}</code>, resets verification status to unreviewed, requires explicit annotation
-            re-checking, and marks all passage alignments, units, decisions, and approvals as <strong>stale</strong>.
+            re-checking, and marks downstream passage alignments, units, decisions, and approvals as <strong>stale</strong>.
           </div>
 
           {error && <div className="alert-box alert-error">{error}</div>}
@@ -142,17 +144,16 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
           </div>
 
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
               <label className="field-label" style={{ margin: 0 }}>
                 Condition Annotations ({annotations.length}):
               </label>
               <button
                 type="button"
-                className="btn btn-secondary"
-                style={{ fontSize: "11px", padding: "2px 8px" }}
+                className="btn btn-secondary btn-action-sm"
                 onClick={handleAddAnnotation}
               >
-                + Add Condition
+                Add Condition
               </button>
             </div>
 
@@ -161,31 +162,34 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                 key={idx}
                 style={{
                   display: "flex",
-                  gap: "6px",
+                  gap: "8px",
                   alignItems: "center",
-                  background: "#f9fafb",
-                  padding: "6px 8px",
-                  borderRadius: "4px",
-                  marginBottom: "6px",
+                  background: "var(--bg-surface)",
+                  padding: "8px 10px",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--border-color)",
+                  marginBottom: "8px",
                   fontSize: "12px",
                 }}
               >
                 <select
                   value={ann.kind}
                   onChange={(e) => handleUpdateAnnotation(idx, "kind", e.target.value)}
-                  style={{ padding: "2px 4px" }}
+                  className="field-input"
+                  style={{ width: "95px", padding: "3px 6px" }}
                 >
                   <option value="unclear">unclear</option>
                   <option value="damage">damage</option>
                 </select>
 
-                <span>Graphemes:</span>
+                <span style={{ color: "var(--text-subtle)" }}>Graphemes:</span>
                 <input
                   type="number"
                   min={0}
                   value={ann.start_grapheme}
                   onChange={(e) => handleUpdateAnnotation(idx, "start_grapheme", Number(e.target.value))}
-                  style={{ width: "45px", padding: "2px" }}
+                  className="field-input"
+                  style={{ width: "50px", padding: "3px 6px" }}
                 />
                 <span>–</span>
                 <input
@@ -193,29 +197,35 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   min={0}
                   value={ann.end_grapheme}
                   onChange={(e) => handleUpdateAnnotation(idx, "end_grapheme", Number(e.target.value))}
-                  style={{ width: "45px", padding: "2px" }}
+                  className="field-input"
+                  style={{ width: "50px", padding: "3px 6px" }}
                 />
 
                 <input
                   type="text"
-                  placeholder="Note"
+                  placeholder="Annotation note"
                   value={ann.note}
                   onChange={(e) => handleUpdateAnnotation(idx, "note", e.target.value)}
-                  style={{ flex: 1, padding: "2px 6px" }}
+                  className="field-input"
+                  style={{ flex: 1, padding: "3px 8px" }}
                 />
 
                 <button
                   type="button"
                   onClick={() => handleRemoveAnnotation(idx)}
-                  style={{ background: "transparent", border: "none", color: "#ef4444", cursor: "pointer" }}
+                  className="btn-icon-remove"
+                  title="Remove annotation"
+                  aria-label="Remove annotation"
                 >
-                  ✕
+                  <svg viewBox="0 0 14 14" width="11" height="11" fill="currentColor">
+                    <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
+                  </svg>
                 </button>
               </div>
             ))}
           </div>
 
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "12px" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border-color)" }}>
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
