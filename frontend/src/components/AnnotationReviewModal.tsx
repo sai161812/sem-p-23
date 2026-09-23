@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ReadingData } from "./SourceReadingColumn";
+import { useLanguage, witnessName } from "../i18n";
 
 interface AnnotationReviewModalProps {
   projectId: string;
@@ -16,6 +17,7 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { language, tr } = useLanguage();
   const [checkNote, setCheckNote] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkNote.trim()) {
-      setError("Reviewer check note is mandatory.");
+      setError(language === "ta" ? "மதிப்பாய்வாளர் சரிபார்ப்புக் குறிப்பு அவசியம்." : "Reviewer check note is mandatory.");
       return;
     }
 
@@ -59,33 +61,33 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
     <div className="modal-backdrop">
       <div className="modal-content" style={{ maxWidth: "560px" }}>
         <div className="modal-header">
-          <h3>Review Annotations — {reading.witness.label}</h3>
-          <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
+          <h3>{tr("Review Annotations")} — {witnessName(reading.witness.label, reading.witness_id, language)}</h3>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={tr("Close modal")}>
             ×
           </button>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="alert-box alert-neutral" style={{ fontSize: "12px" }}>
-            Review condition markers and grapheme boundaries before approving decisions.
+            {language === "ta" ? "முடிவுகளை ஒப்புக்கொள்ளும் முன் நிலைக் குறிகளையும் எழுத்துக்கூறு எல்லைகளையும் மதிப்பாய்வு செய்யவும்." : "Review condition markers and grapheme boundaries before approving decisions."}
           </div>
 
           {error && <div className="alert-box alert-error">{error}</div>}
 
           <div>
-            <div style={{ fontSize: "12px", color: "var(--text-subtle)", marginBottom: "4px" }}>Witness Reading (r{reading.revision}):</div>
+            <div style={{ fontSize: "12px", color: "var(--text-subtle)", marginBottom: "4px" }}>{tr("Witness Reading")} (r{reading.revision}):</div>
             <div className="tamil-text" style={{ fontSize: "16px", padding: "8px 12px", background: "var(--bg-surface)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-color)" }}>
-              {reading.original_text || "(No text)"}
+              {reading.original_text || `(${tr("No text")})`}
             </div>
           </div>
 
           <div>
             <div style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "6px" }}>
-              Condition Annotations ({reading.annotations.length}):
+              {tr("Condition Annotations")} ({reading.annotations.length}):
             </div>
             {reading.annotations.length === 0 ? (
               <div style={{ fontSize: "12px", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                No condition annotations present on this reading.
+                {language === "ta" ? "இந்த வாசகத்தில் நிலைக் குறிப்புகள் இல்லை." : "No condition annotations present on this reading."}
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -96,10 +98,10 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
                     style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
                   >
                     <span>
-                      <strong style={{ marginRight: "6px" }}>[{ann.kind.toUpperCase()}]</strong> {ann.note}
+                      <strong style={{ marginRight: "6px" }}>[{tr(ann.kind)}]</strong> {ann.note}
                     </span>
                     <span style={{ fontSize: "11px", color: "var(--text-subtle)" }}>
-                      graphemes {ann.start_grapheme}–{ann.end_grapheme}
+                      {language === "ta" ? "எழுத்துக்கூறுகள்" : "graphemes"} {ann.start_grapheme}–{ann.end_grapheme}
                     </span>
                   </div>
                 ))}
@@ -109,12 +111,12 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
 
           <div>
             <label className="field-label">
-              Reviewer Verification Note:
+              {tr("Reviewer Verification Note:")}
             </label>
             <input
               type="text"
               className="text-input"
-              placeholder="e.g. Verified damage markers against facsimile evidence..."
+              placeholder={language === "ta" ? "எ.கா. சேதக் குறிகளை மூலப் படத்துடன் ஒப்பிட்டுச் சரிபார்த்தேன்..." : "e.g. Verified damage markers against facsimile evidence..."}
               value={checkNote}
               onChange={(e) => setCheckNote(e.target.value)}
               required
@@ -123,10 +125,10 @@ export const AnnotationReviewModal: React.FC<AnnotationReviewModalProps> = ({
 
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Confirming..." : "Confirm Verification"}
+              {tr(submitting ? "Confirming..." : "Confirm Verification")}
             </button>
           </div>
         </form>

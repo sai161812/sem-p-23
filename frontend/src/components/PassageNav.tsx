@@ -1,4 +1,5 @@
 import React from "react";
+import { passageName, useLanguage } from "../i18n";
 
 export interface PassageSummary {
   passage_id: string;
@@ -22,13 +23,14 @@ export const PassageNav: React.FC<PassageNavProps> = ({
   selectedPassageId,
   onSelectPassage,
 }) => {
+  const { language, tr } = useLanguage();
   return (
-    <nav className="passage-nav" aria-label="Tirukkural passages">
+    <nav className="passage-nav" aria-label={language === "ta" ? "திருக்குறள் பட்டியல்" : "Tirukkural passages"}>
       <div className="nav-header">
-        <span className="nav-kicker">திருக்குறள்</span>
+        <span className="nav-kicker">{language === "ta" ? "திருக்குறள்" : "TIRUKKURAL"}</span>
         <div className="nav-title-row">
-          <h3 className="nav-heading" lang="ta">குறள்கள்</h3>
-          <span className="nav-count">{passages.length} in collection</span>
+          <h3 className="nav-heading" lang={language}>{language === "ta" ? "குறள்கள்" : "Passages"}</h3>
+          <span className="nav-count">{language === "ta" ? `தொகுப்பில் ${passages.length}` : `${passages.length} in collection`}</span>
         </div>
       </div>
       <div className="passage-list">
@@ -40,17 +42,17 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               type="button"
               className={`passage-nav-item ${isSelected ? "selected" : ""}`}
               onClick={() => onSelectPassage(p.passage_id)}
-              aria-label={`குறள் ${p.canonical_number}: ${p.display_title}`}
+              aria-label={passageName(p.canonical_number, language)}
             >
               <div className="passage-item-top">
-                <span className="passage-num" lang="ta">குறள் {p.canonical_number}</span>
+                <span className="passage-num" lang={language}>{passageName(p.canonical_number, language)}</span>
                 <span className="passage-readings-count">
-                  {p.present_readings} sources
+                  {p.present_readings} {tr("sources")}
                 </span>
               </div>
-              <div className="passage-item-title tamil-text-sm" lang="ta">
+              {language === "ta" && <div className="passage-item-title tamil-text-sm" lang="ta">
                 {p.display_title.replace(/^குறள்\s*\d+\s*[—-]\s*/, "")}
-              </div>
+              </div>}
             </button>
           );
         })}

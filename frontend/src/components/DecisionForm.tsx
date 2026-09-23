@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { displayCandidateLabel, displayReadingText, useLanguage } from "../i18n";
 
 export interface CandidateData {
   candidate_id: string;
@@ -68,6 +69,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
   onRefresh,
   onSelectCandidateEvidence,
 }) => {
+  const { language, tr } = useLanguage();
   const activeUnits = units && units.length > 0 ? units : (unitInfo ? [unitInfo] : []);
   const currentUnit = activeUnits[activeUnitIndex] || activeUnits[0];
 
@@ -113,7 +115,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
   const handleSaveDraft = async () => {
     if (!reason.trim()) {
-      setFeedbackMessage({ text: "Please enter an editorial rationale before saving.", type: "error" });
+      setFeedbackMessage({ text: language === "ta" ? "சேமிப்பதற்கு முன் பதிப்பாசிரியர் காரணத்தை எழுதவும்." : "Please enter an editorial rationale before saving.", type: "error" });
       return;
     }
 
@@ -139,7 +141,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to save draft");
       }
 
-      setFeedbackMessage({ text: "Draft decision saved.", type: "success" });
+      setFeedbackMessage({ text: language === "ta" ? "வரைவு முடிவு சேமிக்கப்பட்டது." : "Draft decision saved.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -150,7 +152,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
   const handleSubmitForReview = async () => {
     if (!latest) {
-      setFeedbackMessage({ text: "Please save draft first.", type: "error" });
+      setFeedbackMessage({ text: language === "ta" ? "முதலில் வரைவைச் சேமிக்கவும்." : "Please save draft first.", type: "error" });
       return;
     }
 
@@ -171,7 +173,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to submit decision");
       }
 
-      setFeedbackMessage({ text: "Decision submitted for peer review.", type: "success" });
+      setFeedbackMessage({ text: language === "ta" ? "முடிவு சக மதிப்பாய்வுக்கு அனுப்பப்பட்டது." : "Decision submitted for peer review.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -184,7 +186,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
     if (!latest) return;
 
     if (action === "return" && !returnReason.trim()) {
-      setFeedbackMessage({ text: "Please provide an editorial return reason.", type: "error" });
+      setFeedbackMessage({ text: language === "ta" ? "திருப்புவதற்கான காரணத்தை எழுதவும்." : "Please provide an editorial return reason.", type: "error" });
       return;
     }
 
@@ -208,7 +210,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       }
 
       setFeedbackMessage({
-        text: `Decision successfully ${action === "approve" ? "approved" : "returned"}.`,
+        text: language === "ta" ? (action === "approve" ? "முடிவு ஒப்புக்கொள்ளப்பட்டது." : "முடிவு திருப்பப்பட்டது.") : `Decision successfully ${action === "approve" ? "approved" : "returned"}.`,
         type: "success",
       });
       setReturnReason("");
@@ -231,17 +233,17 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
             disabled={activeUnitIndex <= 0}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex - 1)}
           >
-            ← Previous Unit
+            ← {tr("Previous Unit")}
           </button>
 
           <div className="unit-nav-counter">
-            <span className="unit-counter-text">Unit {activeUnitIndex + 1} of {activeUnits.length}</span>
+            <span className="unit-counter-text">{tr("Unit")} {activeUnitIndex + 1} {language === "ta" ? "/" : "of"} {activeUnits.length}</span>
             {currentUnit.operations && currentUnit.operations.map((op) => (
-              <span key={op} className="tag-neutral">{op}</span>
+              <span key={op} className="tag-neutral">{tr(op)}</span>
             ))}
             {currentUnit.condition_flags && currentUnit.condition_flags.map((f) => (
               <span key={f} className="tag-neutral">
-                {f.toUpperCase()}
+                {tr(f)}
               </span>
             ))}
           </div>
@@ -252,7 +254,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
             disabled={activeUnitIndex >= activeUnits.length - 1}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex + 1)}
           >
-            Next Unit →
+            {tr("Next Unit")} →
           </button>
         </div>
       )}
@@ -260,16 +262,16 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Header */}
       <div className="workbench-header">
         <div>
-          <div className="section-kicker">Textual collation</div>
-          <h2 className="workbench-title">Choose the reading</h2>
-          <div className="workbench-subtitle" title={`Collation unit ${currentUnit.unit_id} · ${currentUnit.unit_type}`}>
-            Reading {activeUnitIndex + 1} of {activeUnits.length} · <span className="tag-neutral">{status.toUpperCase()}</span>
+          <div className="section-kicker">{tr("Textual collation")}</div>
+          <h2 className="workbench-title">{tr("Choose the reading")}</h2>
+          <div className="workbench-subtitle" title={`${tr("Unit")} ${currentUnit.unit_id} · ${tr(currentUnit.unit_type)}`}>
+            {tr("Reading")} {activeUnitIndex + 1} {language === "ta" ? "/" : "of"} {activeUnits.length} · <span className="tag-neutral">{language === "ta" ? tr(status) : status.toUpperCase()}</span>
           </div>
         </div>
 
         {latest && (
           <div className="revision-text">
-            Revision {latest.revision} · {latest.actor === "editor_demo" ? "Editor" : latest.actor === "reviewer_demo" ? "Reviewer" : latest.actor}
+            {tr("Revision")} {latest.revision} · {latest.actor === "editor_demo" ? tr("Editor") : latest.actor === "reviewer_demo" ? tr("Reviewer") : latest.actor}
           </div>
         )}
       </div>
@@ -282,7 +284,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
       {/* Candidate Readings Options */}
       <div className="section-block">
-        <label className="section-label">Compared readings</label>
+        <label className="section-label">{tr("Compared readings")}</label>
         <div className="candidates-list">
           {currentUnit.candidates.map((cand) => {
             const isSelected = chosen === cand.candidate_id;
@@ -301,7 +303,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                       checked={isSelected}
                       onChange={() => handleSelectCandidate(cand)}
                     />
-                    <span className="candidate-label">{cand.witness_label}</span>
+                    <span className="candidate-label">{displayCandidateLabel(cand.witness_label, cand.witness_id, language)}</span>
                   </div>
                   {!cand.is_unresolved && cand.region_ids && cand.region_ids.length > 0 && (
                     <button
@@ -313,14 +315,14 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                           onSelectCandidateEvidence(cand.witness_id, cand.region_ids || []);
                         }
                       }}
-                      title="Inspect witness facsimile evidence"
+                      title={tr("View image")}
                     >
-                      View image
+                      {tr("View image")}
                     </button>
                   )}
                 </div>
-                <div className="candidate-text tamil-text">
-                  {cand.text}
+                <div className="candidate-text tamil-text" lang="ta">
+                  {displayReadingText(cand.text, language)}
                 </div>
               </div>
             );
@@ -331,7 +333,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Editorial Classification & Reason */}
       <div className="section-grid">
         <div className="field-group">
-          <label className="field-label">Type of difference</label>
+          <label className="field-label">{tr("Type of difference")}</label>
           <select
             className="select-input"
             style={{ width: "100%", maxWidth: "360px" }}
@@ -339,21 +341,21 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
             disabled={status === "approved" && activeRole === "editor_demo"}
             onChange={(e) => setClassification(e.target.value as any)}
           >
-            <option value="substantive">Substantive Variant (பொருள் வேறுபாடு)</option>
-            <option value="orthographic">Orthographic Variant (எழுத்து வேறுபாடு)</option>
-            <option value="unclassified">Unclassified / Unresolved (வகைப்படுத்தப்படாதது)</option>
+            <option value="substantive">{tr("Substantive Variant")}</option>
+            <option value="orthographic">{tr("Orthographic Variant")}</option>
+            <option value="unclassified">{tr("Unclassified / Unresolved")}</option>
           </select>
         </div>
       </div>
 
       <div className="field-group">
         <label className="field-label">
-          Reason for choice
+          {tr("Reason for choice")}
         </label>
         <textarea
           className="textarea-input"
           rows={3}
-          placeholder="Explain the chosen reading or why the evidence remains uncertain..."
+          placeholder={language === "ta" ? "வாசகத் தேர்வையோ சான்றின் ஐயத்தையோ விளக்கவும்..." : "Explain the chosen reading or why the evidence remains uncertain..."}
           value={reason}
           disabled={status === "approved" && activeRole === "editor_demo"}
           onChange={(e) => setReason(e.target.value)}
@@ -368,7 +370,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           onClick={handleSaveDraft}
           disabled={submitting}
         >
-          {latest ? "Save revision" : "Save draft"}
+          {tr(latest ? "Save revision" : "Save draft")}
         </button>
 
         {latest && (status === "draft" || status === "returned") && (
@@ -378,7 +380,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
             onClick={handleSubmitForReview}
             disabled={submitting}
           >
-            Submit for Review
+            {tr("Submit for Review")}
           </button>
         )}
       </div>
@@ -387,22 +389,22 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {status === "submitted" && latest && (
         <div className="reviewer-box">
           <div className="reviewer-header">
-            <h4>Peer Reviewer Actions</h4>
-            <span style={{ fontSize: "12px", color: "var(--text-subtle)" }}>Active Actor: <code>{activeRole}</code></span>
+            <h4>{tr("Peer Reviewer Actions")}</h4>
+            <span style={{ fontSize: "12px", color: "var(--text-subtle)" }}>{tr("Active Actor:")} <code>{activeRole === "reviewer_demo" ? tr("Reviewer") : tr("Editor")}</code></span>
           </div>
 
           {activeRole === latest.actor ? (
             <div className="alert-box alert-error">
-              You authored this decision. Another reviewer must approve it; switch to the Reviewer role only if a different person is reviewing.
+              {language === "ta" ? "இந்த முடிவை நீங்கள் எழுதியுள்ளீர்கள். வேறொருவர் மதிப்பாய்வு செய்ய வேண்டும்; வேறு நபர் மதிப்பாய்வு செய்யும்போது மட்டுமே மதிப்பாய்வாளர் பங்கிற்கு மாறவும்." : "You authored this decision. Another reviewer must approve it; switch to the Reviewer role only if a different person is reviewing."}
             </div>
           ) : (
             <>
               <div className="field-group" style={{ marginBottom: "10px" }}>
-                <label className="field-label">Return Feedback (required only if returning for revision):</label>
+                <label className="field-label">{language === "ta" ? "திருத்தத்திற்கான பின்னூட்டம் (திருப்பும்போது மட்டும் தேவை):" : "Return Feedback (required only if returning for revision):"}</label>
                 <input
                   type="text"
                   className="text-input"
-                  placeholder="State required revisions..."
+                  placeholder={language === "ta" ? "தேவையான திருத்தங்களை எழுதவும்..." : "State required revisions..."}
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
                 />
@@ -415,7 +417,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                   onClick={() => handleReviewAction("approve")}
                   disabled={submitting}
                 >
-                  Approve Decision
+                  {tr("Approve Decision")}
                 </button>
                 <button
                   type="button"
@@ -423,7 +425,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                   onClick={() => handleReviewAction("return")}
                   disabled={submitting}
                 >
-                  Return for Revision
+                  {tr("Return for Revision")}
                 </button>
               </div>
             </>
@@ -434,8 +436,8 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Historical Review Feedback Display */}
       {currentUnit.latest_review_event && (
         <div className="review-history-note">
-          Latest review: <strong>{currentUnit.latest_review_event.action === "approve" ? "Approved" : "Returned"}</strong> by{" "}
-          {currentUnit.latest_review_event.actor === "reviewer_demo" ? "Reviewer" : currentUnit.latest_review_event.actor} ({currentUnit.latest_review_event.reason})
+          {tr("Latest review:")} <strong>{tr(currentUnit.latest_review_event.action === "approve" ? "Approved" : "Returned")}</strong> {tr("by")}{" "}
+          {currentUnit.latest_review_event.actor === "reviewer_demo" ? tr("Reviewer") : currentUnit.latest_review_event.actor} ({currentUnit.latest_review_event.reason})
         </div>
       )}
     </div>

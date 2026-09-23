@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { passageName, useLanguage } from "../i18n";
 
 export interface RegionData {
   region_id: string;
@@ -36,6 +37,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
   witnessLabel,
   onClose,
 }) => {
+  const { language, tr } = useLanguage();
   const [zoomToRegion, setZoomToRegion] = useState<boolean>(false);
   const [zoomLevel, setZoomLevel] = useState<number>(1.0);
   const [imgError, setImgError] = useState<boolean>(false);
@@ -44,13 +46,13 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
     return (
       <div className="meippu-panel empty-evidence">
         <div className="meippu-header">
-          <h3>Source image</h3>
-          <button type="button" className="close-btn" onClick={onClose} title="Close panel" aria-label="Close">
+          <h3>{tr("Source image")}</h3>
+          <button type="button" className="close-btn" onClick={onClose} title={tr("Close")} aria-label={tr("Close")}>
             ×
           </button>
         </div>
         <div className="empty-message">
-          No source image is linked to this reading.
+          {tr("No source image is linked to this reading.")}
         </div>
       </div>
     );
@@ -66,7 +68,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
     region.y === 0 &&
     region.width === asset.width &&
     region.height === asset.height;
-  const passageLabel = region.passage_id.replace(/^TK_0*/, "குறள் ");
+  const passageLabel = passageName(region.passage_id.replace(/^TK_0*/, ""), language);
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 3.0));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
@@ -79,7 +81,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
     <div className="meippu-panel">
       <div className="meippu-header">
         <div className="meippu-title-group">
-          <h3>Source image · {passageLabel}</h3>
+          <h3>{tr("Source image")} · {passageLabel}</h3>
           <span className="meippu-witness-name">{witnessLabel}</span>
         </div>
         <div className="meippu-actions">
@@ -89,8 +91,8 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               className="zoom-btn"
               onClick={handleZoomOut}
               disabled={zoomLevel <= 0.5}
-              title="Zoom out"
-              aria-label="Zoom out"
+              title={language === "ta" ? "படத்தைச் சிறிதாக்கு" : "Zoom out"}
+              aria-label={language === "ta" ? "படத்தைச் சிறிதாக்கு" : "Zoom out"}
             >
               −
             </button>
@@ -100,8 +102,8 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               className="zoom-btn"
               onClick={handleZoomIn}
               disabled={zoomLevel >= 3.0}
-              title="Zoom in"
-              aria-label="Zoom in"
+              title={language === "ta" ? "படத்தைப் பெரிதாக்கு" : "Zoom in"}
+              aria-label={language === "ta" ? "படத்தைப் பெரிதாக்கு" : "Zoom in"}
             >
               +
             </button>
@@ -109,9 +111,9 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               type="button"
               className="zoom-btn zoom-btn-text"
               onClick={handleResetZoom}
-              title="Reset zoom to 100%"
+              title={tr("Reset")}
             >
-              Reset
+              {tr("Reset")}
             </button>
           </div>
           {!isWholeAsset && (
@@ -120,24 +122,24 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               className={`btn btn-secondary btn-sm ${zoomToRegion ? "active" : ""}`}
               onClick={() => setZoomToRegion(!zoomToRegion)}
             >
-              {zoomToRegion ? "Show Full Image" : "Focus Region"}
+              {tr(zoomToRegion ? "Show Full Image" : "Focus Region")}
             </button>
           )}
-          <button type="button" className="close-btn" onClick={onClose} title="Close evidence panel" aria-label="Close">
+          <button type="button" className="close-btn" onClick={onClose} title={tr("Close")} aria-label={tr("Close")}>
             ×
           </button>
         </div>
       </div>
 
       <div className="meippu-metadata-bar">
-        <span>{region.line_label || region.folio_label || "Passage context"}</span>
+        <span>{tr(region.line_label || region.folio_label || "Passage context")}</span>
         <span>·</span>
-        <span>{region.granularity === "passage" ? "Passage excerpt" : `${region.granularity} excerpt`}</span>
+        <span>{region.granularity === "passage" ? tr("Passage excerpt") : language === "ta" ? "சான்றுப் பகுதி" : `${region.granularity} excerpt`}</span>
       </div>
 
       {imgError ? (
         <div className="alert-box alert-error">
-          <strong>Source image unavailable:</strong> The local file <code>{asset.rel_path}</code> could not be loaded.
+          <strong>{tr("Source image unavailable:")}</strong> {language === "ta" ? "உள்ளகக் கோப்பு" : "The local file"} <code>{asset.rel_path}</code> {tr("could not be loaded.")}
         </div>
       ) : (
         <div
@@ -156,7 +158,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
           >
             <img
               src={asset.url}
-              alt={`Evidence for ${witnessLabel}`}
+              alt={language === "ta" ? `${witnessLabel} சான்றுப் படம்` : `Evidence for ${witnessLabel}`}
               className="evidence-image"
               onError={() => setImgError(true)}
             />
@@ -169,7 +171,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
                   width: `${boxWidth}%`,
                   height: `${boxHeight}%`,
                 }}
-                title={`Region ${region.region_id} (${region.granularity}): x=${region.x}, y=${region.y}, w=${region.width}, h=${region.height}`}
+                title={`${tr("Region:")} ${region.region_id} (${region.granularity}): x=${region.x}, y=${region.y}, w=${region.width}, h=${region.height}`}
               />
             )}
           </div>
@@ -177,10 +179,10 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
       )}
 
       <details className="meippu-source-details">
-        <summary>Image record</summary>
-        <div>File: {asset.rel_path.split("/").pop()}</div>
-        <div>Region: ({region.x}, {region.y}) · {region.width} × {region.height} px</div>
-        <div>Image: {asset.width} × {asset.height} px</div>
+        <summary>{tr("Image record")}</summary>
+        <div>{tr("File:")} {asset.rel_path.split("/").pop()}</div>
+        <div>{tr("Region:")} ({region.x}, {region.y}) · {region.width} × {region.height} px</div>
+        <div>{tr("Image:")} {asset.width} × {asset.height} px</div>
         <div>SHA-256: <code>{asset.sha256}</code></div>
       </details>
     </div>

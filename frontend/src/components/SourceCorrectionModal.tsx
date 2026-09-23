@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { AnnotationData, ReadingData } from "./SourceReadingColumn";
+import { useLanguage, witnessName } from "../i18n";
 
 interface SourceCorrectionModalProps {
   projectId: string;
@@ -16,6 +17,7 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { language, tr } = useLanguage();
   const [originalText, setOriginalText] = useState<string>(reading.original_text || "");
   const [correctionNote, setCorrectionNote] = useState<string>("");
   const [annotations, setAnnotations] = useState<AnnotationData[]>(reading.annotations || []);
@@ -49,11 +51,11 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!originalText.trim()) {
-      setError("Original text cannot be empty.");
+      setError(language === "ta" ? "அசல் வாசகம் காலியாக இருக்கக் கூடாது." : "Original text cannot be empty.");
       return;
     }
     if (!correctionNote.trim()) {
-      setError("Correction note is mandatory.");
+      setError(language === "ta" ? "திருத்தக் குறிப்பு அவசியம்." : "Correction note is mandatory.");
       return;
     }
 
@@ -100,23 +102,22 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
     <div className="modal-backdrop">
       <div className="modal-content" style={{ maxWidth: "620px" }}>
         <div className="modal-header">
-          <h3>Correct Source Reading — {reading.witness.label}</h3>
-          <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
+          <h3>{tr("Correct Source Reading")} — {witnessName(reading.witness.label, reading.witness_id, language)}</h3>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={tr("Close modal")}>
             ×
           </button>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="alert-box alert-neutral" style={{ fontSize: "12px" }}>
-            <strong>Notice:</strong> Correcting this witness reading creates revision{" "}
-            <code>r{reading.revision + 1}</code>, resets verification status to unreviewed, requires annotation
-            verification, and marks downstream passage decisions and approvals as <strong>stale</strong>.
+            <strong>{tr("Notice:")}</strong> {language === "ta" ? "இந்தச் சான்றின் வாசகத்தைத் திருத்துவது புதிய திருத்தத்தை உருவாக்கும்" : "Correcting this witness reading creates revision"}{" "}
+            <code>r{reading.revision + 1}</code>{language === "ta" ? "; சரிபார்ப்பு நிலை மீண்டும் மதிப்பாய்வு செய்யப்படாததாக மாறும். குறிப்புகளும் அடுத்தகட்ட முடிவுகளும் மீண்டும் சரிபார்க்கப்பட வேண்டும்." : ", resets verification status to unreviewed, requires annotation verification, and marks downstream passage decisions and approvals as stale."}
           </div>
 
           {error && <div className="alert-box alert-error">{error}</div>}
 
           <div>
-            <label className="field-label">Corrected Diplomatic Transcription:</label>
+            <label className="field-label">{tr("Corrected Diplomatic Transcription:")}</label>
             <textarea
               className="textarea-input tamil-text"
               rows={3}
@@ -129,12 +130,12 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
 
           <div>
             <label className="field-label">
-              Correction Explanation Note:
+              {tr("Correction Explanation Note:")}
             </label>
             <input
               type="text"
               className="text-input"
-              placeholder="Explain why transcription was corrected..."
+              placeholder={language === "ta" ? "எழுத்துப் பதிவு ஏன் திருத்தப்பட்டது என்பதை விளக்கவும்..." : "Explain why transcription was corrected..."}
               value={correctionNote}
               onChange={(e) => setCorrectionNote(e.target.value)}
               required
@@ -144,14 +145,14 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
               <label className="field-label" style={{ margin: 0 }}>
-                Condition Annotations ({annotations.length})
+                {tr("Condition Annotations")} ({annotations.length})
               </label>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={handleAddAnnotation}
               >
-                Add Condition
+                {tr("Add Condition")}
               </button>
             </div>
 
@@ -176,11 +177,11 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   className="select-input"
                   style={{ width: "90px", padding: "2px 6px" }}
                 >
-                  <option value="unclear">unclear</option>
-                  <option value="damage">damage</option>
+                  <option value="unclear">{tr("unclear")}</option>
+                  <option value="damage">{tr("damage")}</option>
                 </select>
 
-                <span style={{ color: "var(--text-subtle)" }}>Graphemes:</span>
+                <span style={{ color: "var(--text-subtle)" }}>{tr("Graphemes:")}</span>
                 <input
                   type="number"
                   min={0}
@@ -201,7 +202,7 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
 
                 <input
                   type="text"
-                  placeholder="Note"
+                  placeholder={tr("Note")}
                   value={ann.note}
                   onChange={(e) => handleUpdateAnnotation(idx, "note", e.target.value)}
                   className="text-input"
@@ -212,8 +213,8 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   type="button"
                   onClick={() => handleRemoveAnnotation(idx)}
                   className="btn-icon-remove"
-                  title="Remove annotation"
-                  aria-label="Remove annotation"
+                  title={language === "ta" ? "குறிப்பை நீக்கு" : "Remove annotation"}
+                  aria-label={language === "ta" ? "குறிப்பை நீக்கு" : "Remove annotation"}
                 >
                   ×
                 </button>
@@ -223,10 +224,10 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
 
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Saving..." : "Save Revision"}
+              {tr(submitting ? "Saving..." : "Save Revision")}
             </button>
           </div>
         </form>

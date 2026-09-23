@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { displayReadingText, useLanguage, witnessName } from "../i18n";
 
 export interface ApparatusAlternative {
   candidate_id?: string;
@@ -51,6 +52,7 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
   projectId,
   passageId,
 }) => {
+  const { language, tr } = useLanguage();
   const [downloading, setDownloading] = useState<boolean>(false);
   const [downloadMsg, setDownloadMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>({});
@@ -120,10 +122,10 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
     <div className="edition-panel card">
       <div className="edition-header">
         <div className="edition-title-group">
-          <span className="section-kicker">Publication output</span>
-          <h3>Critical Edition & Apparatus</h3>
+          <span className="section-kicker">{tr("Publication output")}</span>
+          <h3>{tr("Critical Edition & Apparatus")}</h3>
           <span className="tag-neutral">
-            {editionData.is_approved ? "Approved Edition" : "Provisional Draft"}
+            {tr(editionData.is_approved ? "Approved Edition" : "Provisional Draft")}
           </span>
           <span className="tag-neutral" style={{ fontStyle: "italic" }}>
             TEI P5
@@ -136,9 +138,9 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
             className="btn btn-secondary btn-sm"
             onClick={() => handleDownloadExport("json", !editionData.is_approved)}
             disabled={downloading}
-            title="Download full JSON snapshot"
+            title={language === "ta" ? "முழு JSON பதிவைப் பதிவிறக்கு" : "Download full JSON snapshot"}
           >
-            {downloading ? "Exporting..." : `Download JSON (${editionData.is_approved ? "Reviewed" : "Draft"})`}
+            {downloading ? tr("Exporting...") : `${language === "ta" ? "JSON பதிவிறக்கு" : "Download JSON"} (${tr(editionData.is_approved ? "Reviewed" : "Draft")})`}
           </button>
 
           <button
@@ -146,9 +148,9 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
             className="btn btn-secondary btn-sm"
             onClick={() => handleDownloadExport("tei", !editionData.is_approved)}
             disabled={downloading}
-            title="Download TEI/XML"
+            title={language === "ta" ? "TEI/XML பதிவிறக்கு" : "Download TEI/XML"}
           >
-            {downloading ? "Exporting..." : `Download TEI/XML (${editionData.is_approved ? "Reviewed" : "Draft"})`}
+            {downloading ? tr("Exporting...") : `${language === "ta" ? "TEI/XML பதிவிறக்கு" : "Download TEI/XML"} (${tr(editionData.is_approved ? "Reviewed" : "Draft")})`}
           </button>
         </div>
       </div>
@@ -164,9 +166,9 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
 
       {/* Main Text Display */}
       <div className="edition-text-box">
-        <div className="edition-text-label">Main Text (செம்பதிப்பு வாசகம்)</div>
-        <div className="tamil-text main-text-display">
-          {editionData.generated_text}
+        <div className="edition-text-label">{tr("Main Text")} {language === "ta" && "(செம்பதிப்பு வாசகம்)"}</div>
+        <div className="tamil-text main-text-display" lang="ta">
+          {displayReadingText(editionData.generated_text, language)}
         </div>
         <div className="edition-hash-row">
           SHA-256: <code>{editionData.content_hash}</code>
@@ -177,13 +179,13 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
       <div className="apparatus-section">
         <div className="apparatus-header-row">
           <h4 className="apparatus-title">
-            Critical Apparatus ({editionData.apparatus.length} Units)
+            {tr("Critical Apparatus")} ({editionData.apparatus.length} {tr("Units")})
           </h4>
         </div>
 
         {editionData.apparatus.length === 0 ? (
           <div className="apparatus-empty-card">
-            All witness readings in complete agreement. No textual variation units present.
+            {language === "ta" ? "அனைத்துச் சான்றுகளிலும் ஒரே வாசகம். வேறுபாடு இல்லை." : "All witness readings in complete agreement. No textual variation units present."}
           </div>
         ) : (
           editionData.apparatus.map((entry, idx) => {
@@ -196,29 +198,29 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
                 onClick={() => toggleExpand(entry.unit_id)}
               >
                 <div className="apparatus-entry-top">
-                  <span className="app-accepted-label">Accepted:</span>
-                  <span className="app-accepted-text tamil-text-sm">
-                    {entry.accepted_reading}
+                  <span className="app-accepted-label">{tr("Accepted:")}</span>
+                  <span className="app-accepted-text tamil-text-sm" lang="ta">
+                    {displayReadingText(entry.accepted_reading, language)}
                   </span>
-                  <span className="tag-neutral">{entry.selection_source}</span>
+                  <span className="tag-neutral">{tr(entry.selection_source)}</span>
                   <span className="tag-neutral" style={{ fontSize: "10px" }}>
-                    {entry.status.toUpperCase()}
+                    {language === "ta" ? tr(entry.status) : entry.status.toUpperCase()}
                   </span>
                   <span className="app-expand-hint">
-                    {isExpanded ? "Collapse" : "Rationale"}
+                    {tr(isExpanded ? "Collapse" : "Rationale")}
                   </span>
                 </div>
 
                 {/* Alternatives */}
                 <div className="app-alternatives-list">
-                  <span className="app-alt-label">Variants:</span>
+                  <span className="app-alt-label">{tr("Variants:")}</span>
                   {entry.alternatives.length === 0 ? (
-                    <span className="app-no-variants">No other alternatives in this unit.</span>
+                    <span className="app-no-variants">{tr("No other alternatives in this unit.")}</span>
                   ) : (
                     entry.alternatives.map((alt, aIdx) => (
                       <div key={aIdx} className="app-alt-item">
-                        <span className="alt-wit-tag">[{alt.witness_label}]:</span>
-                        <span className="alt-text tamil-text-sm">{alt.text}</span>
+                        <span className="alt-wit-tag">[{witnessName(alt.witness_label, alt.witness_id, language)}]:</span>
+                        <span className="alt-text tamil-text-sm" lang="ta">{displayReadingText(alt.text, language)}</span>
                       </div>
                     ))
                   )}
@@ -227,10 +229,10 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
                 {/* Condition Flags */}
                 {entry.condition_flags && entry.condition_flags.length > 0 && (
                   <div className="app-conditions-row">
-                    <span className="conditions-label">Conditions:</span>
+                    <span className="conditions-label">{tr("Conditions:")}</span>
                     {entry.condition_flags.map((f) => (
                       <span key={f} className="tag-neutral" style={{ fontSize: "10px" }}>
-                        {f.toUpperCase()}
+                        {language === "ta" ? tr(f) : f.toUpperCase()}
                       </span>
                     ))}
                   </div>
@@ -240,28 +242,28 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
                 {isExpanded && (
                   <div className="apparatus-drilldown">
                     <div>
-                      <strong>Unit ID:</strong> <code>{entry.unit_id}</code> · <strong>Type:</strong> <code>{entry.unit_type}</code>
-                      {entry.base_interval && ` · Base Graphemes [${entry.base_interval[0]}–${entry.base_interval[1]}]`}
+                      <strong>{tr("Unit ID:")}</strong> <code>{entry.unit_id}</code> · <strong>{tr("Type:")}</strong> <code>{tr(entry.unit_type)}</code>
+                      {entry.base_interval && ` · ${language === "ta" ? "அடிப்படை எழுத்துக்கூறுகள்" : "Base Graphemes"} [${entry.base_interval[0]}–${entry.base_interval[1]}]`}
                     </div>
                     {entry.classification && (
                       <div>
-                        <strong>Classification:</strong> {entry.classification}
+                        <strong>{tr("Classification:")}</strong> {tr(entry.classification)}
                       </div>
                     )}
                     {entry.reason && (
                       <div>
-                        <strong>Editorial Rationale:</strong> <em>"{entry.reason}"</em>
+                        <strong>{tr("Editorial Rationale:")}</strong> <em>"{entry.reason}"</em>
                       </div>
                     )}
                     <div className="apparatus-actors-row">
                       {entry.editor_actor && (
-                        <span>Editor: <code>{entry.editor_actor}</code></span>
+                        <span>{tr("Editor:")} <code>{entry.editor_actor}</code></span>
                       )}
                       {entry.reviewer_actor && (
-                        <span>Reviewer: <code>{entry.reviewer_actor}</code></span>
+                        <span>{tr("Reviewer:")} <code>{entry.reviewer_actor}</code></span>
                       )}
                       {entry.review_timestamp && (
-                        <span>Reviewed: {new Date(entry.review_timestamp).toLocaleString()}</span>
+                        <span>{tr("Reviewed:")} {new Date(entry.review_timestamp).toLocaleString(language === "ta" ? "ta-IN" : "en-IN")}</span>
                       )}
                     </div>
                   </div>

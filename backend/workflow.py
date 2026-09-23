@@ -10,6 +10,7 @@ import dataclasses
 import datetime
 import hashlib
 import json
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -300,7 +301,7 @@ def align_passage(
             a["region_ids"] = json.loads(a["region_ids_json"])
 
         now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        alignment_id = f"ALIGN_{project_id}_{passage_id}_{int(datetime.datetime.now().timestamp() * 1000)}"
+        alignment_id = f"ALIGN_{project_id}_{passage_id}_{uuid.uuid4().hex}"
 
         # Compute fine-grained alignment
         segments, review_units, is_fallback = align_passage_readings(

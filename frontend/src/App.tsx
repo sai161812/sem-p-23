@@ -14,6 +14,7 @@ import { SourceCorrectionModal } from "./components/SourceCorrectionModal";
 import { AnnotationReviewModal } from "./components/AnnotationReviewModal";
 import { ReviewQueueModal } from "./components/ReviewQueueModal";
 import { OcrUploadModal } from "./components/OcrUploadModal";
+import { useLanguage, projectName, passageName, witnessName } from "./i18n";
 
 interface ProjectData {
   project_id: string;
@@ -53,7 +54,9 @@ interface PassageDetailResponse {
 }
 
 export function App() {
+  const { language, setLanguage, tr } = useLanguage();
   const passageRequest = useRef(0);
+  const projectRequest = useRef(0);
   const [role, setRole] = useState<"editor_demo" | "reviewer_demo">("editor_demo");
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
@@ -131,10 +134,12 @@ export function App() {
   };
 
   const fetchPassages = async (projId: string) => {
+    const request = ++projectRequest.current;
     try {
       const res = await fetch(`/api/projects/${projId}/passages`);
       if (!res.ok) throw new Error(`Failed to fetch passages for project ${projId}`);
       const data: PassageSummary[] = await res.json();
+      if (request !== projectRequest.current) return;
       setPassages(data);
       if (data.length > 0) {
         setSelectedPassageId(data[0].passage_id);
@@ -145,13 +150,18 @@ export function App() {
         setEditionData(null);
       }
     } catch (err: any) {
-      setError(err.message);
+      if (request === projectRequest.current) setError(err.message);
     }
   };
 
   const handleOcrUploadCreated = async (projectId: string) => {
     // The server has already created this project; close the form before any refresh can fail.
     setIsOcrUploadOpen(false);
+    ++passageRequest.current;
+    setSelectedPassageId(null);
+    setPassageDetail(null);
+    setPassages([]);
+    setError(null);
     setSelectedProjectId(projectId);
     try {
       const response = await fetch("/api/projects");
@@ -164,6 +174,7 @@ export function App() {
 
   const fetchPassageAll = async (projId: string, passId: string) => {
     const request = ++passageRequest.current;
+    setError(null);
     setActiveEvidenceReadingId(null);
     setActiveRegionId(null);
     try {
@@ -196,7 +207,7 @@ export function App() {
         setActiveRegionId(firstImageReading.region_ids[0]);
       }
     } catch (err: any) {
-      setError(err.message);
+      if (request === passageRequest.current) setError(err.message);
     }
   };
 
@@ -272,40 +283,51 @@ export function App() {
       {/* Product header */}
       <header className="header">
         <div className="header-brand">
-          <h1 className="brand-title brand-tamil-title" lang="ta">செம்பதிப்பு</h1>
+          <h1 className="brand-title brand-tamil-title" lang={language}>{language === "ta" ? "செம்பதிப்பு" : "SEMPATHIPPU"}</h1>
+          <div className="language-toggle" role="group" aria-label={language === "ta" ? "இடைமுக மொழி" : "Interface language"}>
+            <button type="button" lang="en" aria-pressed={language === "en"} className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")}>English</button>
+            <button type="button" lang="ta" aria-pressed={language === "ta"} className={language === "ta" ? "active" : ""} onClick={() => setLanguage("ta")}>தமிழ்</button>
+          </div>
         </div>
 
-          <div className="header-controls">
+        <div className="header-controls">
           <div className="control-group">
-            <label htmlFor="project-select" className="control-label">Collection</label>
+            <label htmlFor="project-select" className="control-label">{tr("Collection")}</label>
             <select
               id="project-select"
               className="select-input"
               value={selectedProjectId}
-              onChange={(e) => setSelectedProjectId(e.target.value)}
+              onChange={(e) => {
+                ++passageRequest.current;
+                setSelectedPassageId(null);
+                setPassageDetail(null);
+                setPassages([]);
+                setError(null);
+                setSelectedProjectId(e.target.value);
+              }}
             >
               {projects.map((p) => (
                 <option key={p.project_id} value={p.project_id}>
-                  {p.title} ({p.project_id})
+                  {projectName(p.title, language)} ({p.project_id})
                 </option>
               ))}
             </select>
           </div>
 
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setIsOcrUploadOpen(true)}>
-            Import OCR files
+            {tr("Import OCR files")}
           </button>
 
           <div className="control-group">
-            <label htmlFor="role-select" className="control-label">Role</label>
+            <label htmlFor="role-select" className="control-label">{tr("Role")}</label>
             <select
               id="role-select"
               className="select-input"
               value={role}
               onChange={(e) => setRole(e.target.value as any)}
             >
-              <option value="editor_demo">Editor</option>
-              <option value="reviewer_demo">Reviewer</option>
+              <option value="editor_demo">{tr("Editor")}</option>
+              <option value="reviewer_demo">{tr("Reviewer")}</option>
             </select>
           </div>
 
@@ -317,9 +339,9 @@ export function App() {
                 setResetError(null);
                 setIsResetModalOpen(true);
               }}
-              title="Reset workspace to clean initial state"
+              title={tr("Reset demo")}
             >
-              Reset demo
+              {tr("Reset demo")}
             </button>
           )}
         </div>
@@ -327,13 +349,13 @@ export function App() {
 
       {loading && (
         <div className="state-loading">
-          Opening collection...
+          {tr("Opening collection...")}
         </div>
       )}
 
       {error && (
         <div className="card alert-box alert-error" style={{ marginBottom: "16px" }}>
-          <strong>Notice:</strong> {error}
+          <strong>{tr("Notice:")}</strong> {error}
         </div>
       )}
 
@@ -354,18 +376,18 @@ export function App() {
                 <div className="passage-header-card">
                   <div className="passage-header-top">
                     <div className="passage-title-group">
-                      <div className="passage-eyebrow" lang="ta">
-                        {passageDetail.work === "Tirukkural" ? "திருக்குறள்" : passageDetail.work} / {passageDetail.canonical_number}
+                      <div className="passage-eyebrow" lang={language}>
+                        {passageDetail.work === "Tirukkural" && language === "ta" ? "திருக்குறள்" : passageDetail.work} / {passageDetail.canonical_number}
                       </div>
-                      <h2 className="passage-main-title">
-                        {passageDetail.display_title}
+                      <h2 className="passage-main-title" lang={language}>
+                        {language === "ta" ? passageDetail.display_title : passageName(passageDetail.canonical_number, language)}
                       </h2>
                     </div>
                   </div>
                   <div className="passage-meta-info">
-                    {passageDetail.readings.length} sources compared <span aria-hidden="true">·</span> {units.length} {units.length === 1 ? "reading difference" : "reading differences"}
+                    {passageDetail.readings.length} {tr("sources compared")} <span aria-hidden="true">·</span> {units.length} {tr(units.length === 1 ? "reading difference" : "reading differences")}
                     {passageDetail.alignment && (
-                      <> <span aria-hidden="true">·</span> {passageDetail.alignment.is_fallback ? "Whole passage comparison" : "Detailed comparison"}</>
+                      <> <span aria-hidden="true">·</span> {tr(passageDetail.alignment.is_fallback ? "Whole passage comparison" : "Detailed comparison")}</>
                     )}
                   </div>
                 </div>
@@ -417,7 +439,7 @@ export function App() {
                   <MeippuViewer
                     region={activeRegion}
                     asset={activeAsset}
-                    witnessLabel={activeReading?.witness.label || "Selected Witness"}
+                    witnessLabel={activeReading ? witnessName(activeReading.witness.label, activeReading.witness_id, language) : tr("Selected Witness")}
                     onClose={() => {
                       setActiveEvidenceReadingId(null);
                       setActiveRegionId(null);
@@ -439,13 +461,13 @@ export function App() {
                 ) : (
                   <div className="card agreement-card">
                     <div className="agreement-header">
-                      <span className="tag-neutral">Consensus</span>
+                      <span className="tag-neutral">{tr("Consensus")}</span>
                       <h3 className="agreement-title">
-                        All Sources in Complete Agreement
+                        {tr("All Sources in Complete Agreement")}
                       </h3>
                     </div>
                     <p className="agreement-description">
-                      No textual variations or condition annotations detected for this passage. The diplomatic transcriptions across all witnesses are identical.
+                      {tr("No textual variations or condition annotations detected for this passage. The diplomatic transcriptions across all witnesses are identical.")}
                     </p>
                   </div>
                 )}
@@ -461,7 +483,7 @@ export function App() {
               </>
             ) : (
               <div className="card empty-passage-state">
-                <p>No passage selected. Choose a passage from the navigation sidebar.</p>
+                <p>{tr("No passage selected. Choose a passage from the navigation sidebar.")}</p>
               </div>
             )}
           </div>
@@ -509,7 +531,7 @@ export function App() {
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: "460px" }}>
             <div className="modal-header">
-              <h3>Reset Workspace State</h3>
+              <h3>{tr("Reset Workspace State")}</h3>
               <button
                 type="button"
                 className="close-btn"
@@ -517,20 +539,20 @@ export function App() {
                   setIsResetModalOpen(false);
                   setResetError(null);
                 }}
-                aria-label="Close modal"
+                aria-label={tr("Close modal")}
               >
                 ×
               </button>
             </div>
             <div className="modal-body">
               <p style={{ fontSize: "13px", marginBottom: "8px", color: "var(--text-main)" }}>
-                Reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) workspace to its initial clean state?
+                {language === "ta" ? "தொகுப்பை அதன் தொடக்க நிலைக்கு மீட்டமைக்கவா?" : "Reset the"} <strong>{selectedProject && projectName(selectedProject.title, language)}</strong> ({selectedProjectId}) {language === "en" && "workspace to its initial clean state?"}
               </p>
               <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
-                This will clear in-progress editorial drafts, peer approvals, coverage records, and generated export snapshots.
+                {tr("This will clear in-progress editorial drafts, peer approvals, coverage records, and generated export snapshots.")}
               </p>
               <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
-                The source images, imported OCR, and other collections will remain.
+                {tr("The source images, imported OCR, and other collections will remain.")}
               </p>
               {resetError && (
                 <div className="alert-box alert-error" style={{ fontSize: "12px", marginBottom: "12px" }}>
@@ -548,7 +570,7 @@ export function App() {
                 }}
                 disabled={isResetting}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button
                 type="button"
@@ -556,7 +578,7 @@ export function App() {
                 onClick={handleConfirmReset}
                 disabled={isResetting}
               >
-                {isResetting ? "Resetting..." : "Confirm Reset"}
+                {tr(isResetting ? "Resetting..." : "Confirm Reset")}
               </button>
             </div>
           </div>

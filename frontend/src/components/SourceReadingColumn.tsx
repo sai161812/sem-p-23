@@ -1,4 +1,5 @@
 import React from "react";
+import { useLanguage, witnessName } from "../i18n";
 
 export interface WitnessData {
   witness_id: string;
@@ -87,15 +88,18 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
   onOpenCorrection,
   onOpenAnnotationReview,
 }) => {
+  const { language, tr } = useLanguage();
   const { witness } = reading;
+  const localizedWitnessName = witnessName(witness.label, witness.witness_id, language);
+  const showKind = !/CICT|Pope/i.test(witness.label);
   const isImageBacked = reading.region_ids && reading.region_ids.length > 0;
-  const verificationLabel = reading.verification_status === "specialist_checked"
+  const verificationLabel = tr(reading.verification_status === "specialist_checked"
     ? "Specialist checked"
     : reading.verification_status === "student_checked"
       ? "Transcription checked"
       : reading.verification_status === "synthetic"
         ? "Reference text"
-        : "Transcription unreviewed";
+        : "Transcription unreviewed");
 
   const unitBySegId = React.useMemo(() => {
     const map: Record<string, string> = {};
@@ -116,27 +120,27 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
       {/* Witness Header */}
       <div className="source-header">
         <div className="source-overline">
-          {reading.is_base ? "Base witness" : "Comparison witness"}
+          {tr(reading.is_base ? "Base witness" : "Comparison witness")}
         </div>
         <div className="source-title-row">
-          <span className="witness-label">{witness.label}</span>
-          <span className="witness-kind">{witness.kind.replace("_", " ")}</span>
+          <span className="witness-label">{localizedWitnessName}</span>
+          {showKind && <span className="witness-kind">{tr(witness.kind.replace("_", " "))}</span>}
         </div>
 
         <div className="witness-details">
           {witness.shelfmark && (
             <span className="detail-item">
-              <span className="detail-label">Shelfmark:</span> {witness.shelfmark}
+              <span className="detail-label">{tr("Shelfmark:")}</span> {witness.shelfmark}
             </span>
           )}
           {witness.institution && (
             <span className="detail-item">
-              <span className="detail-label">Institution:</span> {witness.institution}
+              <span className="detail-label">{tr("Institution:")}</span> {tr(witness.institution)}
             </span>
           )}
           {witness.year && (
             <span className="detail-item">
-              <span className="detail-label">Year:</span> {witness.year}
+              <span className="detail-label">{tr("Year:")}</span> {witness.year}
             </span>
           )}
         </div>
@@ -144,9 +148,9 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         <div className="source-review-line">
           <span>{verificationLabel}</span>
           <span aria-hidden="true" className="source-review-separator">/</span>
-          <span>{reading.annotation_review_status === "pending" ? "Annotations to review" : "Annotations checked"}</span>
+          <span>{tr(reading.annotation_review_status === "pending" ? "Annotations to review" : "Annotations checked")}</span>
           <span aria-hidden="true" className="source-review-separator">/</span>
-          <span>Revision {reading.revision}</span>
+          <span>{tr("Revision")} {reading.revision}</span>
         </div>
 
         <div className="source-action-bar">
@@ -155,21 +159,21 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               type="button"
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
               onClick={onSelectForEvidence}
-              title="Inspect source image"
+              title={tr("Inspect source image")}
             >
-              View source image
+              {tr("View source image")}
             </button>
           ) : (
-            <span className="source-review-line">Citation only</span>
+            <span className="source-review-line">{tr("Citation only")}</span>
           )}
           {reading.availability === "present" && onOpenCorrection && activeRole === "editor_demo" && (
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => onOpenCorrection(reading)}
-              title="Correct diplomatic transcription or conditions"
+              title={tr("Edit text")}
             >
-              Edit text
+              {tr("Edit text")}
             </button>
           )}
           {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
@@ -177,9 +181,9 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => onOpenAnnotationReview(reading)}
-              title="Review and check condition annotations"
+              title={tr("Review annotations")}
             >
-              Review annotations
+              {tr("Review annotations")}
             </button>
           )}
         </div>
@@ -189,7 +193,8 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
       <div className="source-body">
         {reading.availability === "present" && (
           <div className="reading-text-container">
-            <div className="tamil-text source-text aligned-reading-text">
+            {language === "en" && <div className="reading-language-note">Original Tamil transcription</div>}
+            <div className="tamil-text source-text aligned-reading-text" lang="ta" aria-label={language === "en" ? "Original Tamil transcription" : undefined}>
               {segments && segments.length > 0 ? (
                 segments.map((seg) => {
                   const slice = seg.witness_spans[reading.witness_id];
@@ -203,13 +208,13 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                         <span
                           key={seg.segment_id}
                           className={`unit-slice-deletion ${isActive ? "unit-active" : ""}`}
-                          title={`Omission in this witness (${unitId})`}
+                          title={`${language === "ta" ? "இந்தச் சான்றில் விடுபட்டது" : "Omission in this witness"} (${unitId})`}
                           onClick={() => {
                             if (onSelectUnit) onSelectUnit(unitId);
                             onSelectForEvidence();
                           }}
                         >
-                          [விடுபட்டது]
+                          [{language === "ta" ? "விடுபட்டது" : "omitted"}]
                         </span>
                       );
                     }
@@ -217,7 +222,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                       <span
                         key={seg.segment_id}
                         className={`unit-highlight ${isActive ? "unit-active" : ""}`}
-                        title={`Collation Unit: ${unitId}`}
+                        title={`${language === "ta" ? "ஒப்பீட்டுப் பகுதி" : "Collation unit"}: ${unitId}`}
                         onClick={() => {
                           if (onSelectUnit) onSelectUnit(unitId);
                           onSelectForEvidence();
@@ -241,15 +246,15 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 
             {reading.annotations.length > 0 && (
               <div className="annotations-container">
-                <div className="annotations-title">Condition Annotations</div>
+                <div className="annotations-title">{tr("Condition Annotations")}</div>
                 {reading.annotations.map((ann) => (
                   <div
                     key={ann.annotation_id}
                     className="annotation-chip"
                   >
                     <div className="ann-chip-header">
-                      <span className="ann-kind">{ann.kind.toUpperCase()}</span>
-                      <span className="ann-range">graphemes {ann.start_grapheme}–{ann.end_grapheme}</span>
+                      <span className="ann-kind">{tr(ann.kind)}</span>
+                      <span className="ann-range">{language === "ta" ? "எழுத்துக்கூறுகள்" : "graphemes"} {ann.start_grapheme}–{ann.end_grapheme}</span>
                     </div>
                     <span className="ann-note">{ann.note}</span>
                   </div>
@@ -261,16 +266,16 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 
         {reading.availability === "omitted_in_source" && (
           <div className="availability-notice">
-            <div className="notice-title">Omitted in Source</div>
-            <p className="notice-note">{reading.check_note}</p>
+            <div className="notice-title">{tr("Omitted in Source")}</div>
+            <p className="notice-note">{tr(reading.check_note)}</p>
           </div>
         )}
 
         {reading.availability === "not_available" && (
           <div className="availability-notice">
-            <div className="notice-title">Source Not Available</div>
+            <div className="notice-title">{tr("Source Not Available")}</div>
             <p className="notice-note">
-              Passage is missing or not preserved in this witness. Excluded from comparison.
+              {tr("Passage is missing or not preserved in this witness. Excluded from comparison.")}
             </p>
           </div>
         )}
@@ -278,11 +283,11 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 
       {/* Rights & Attribution Footer */}
       <div className="source-footer">
-        <div className="footer-rights" title={witness.rights_note}>
-          <span className="footer-label">Rights:</span> {witness.rights_note}
+        <div className="footer-rights" title={tr(witness.rights_note)}>
+          <span className="footer-label">{tr("Rights:")}</span> {tr(witness.rights_note)}
         </div>
-        <div className="footer-relationship" title={witness.source_relationship}>
-          <span className="footer-label">Provenance:</span> {witness.source_relationship}
+        <div className="footer-relationship" title={tr(witness.source_relationship)}>
+          <span className="footer-label">{tr("Provenance:")}</span> {tr(witness.source_relationship)}
         </div>
       </div>
     </div>

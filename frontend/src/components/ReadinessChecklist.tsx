@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { localizeBlocker, useLanguage } from "../i18n";
 
 export interface ReadinessData {
   passage_id: string;
@@ -45,6 +46,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
   revision,
   onOpenReviewQueue,
 }) => {
+  const { language, tr } = useLanguage();
   const [readiness, setReadiness] = useState<ReadinessData | null>(null);
   const [expanded, setExpanded] = useState<boolean>(false);
   const [coverageLoading, setCoverageLoading] = useState<boolean>(false);
@@ -69,7 +71,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
 
   const handleCoverageReview = async () => {
     if (activeRole !== "reviewer_demo") {
-      alert("Switch to the Reviewer role to record full-passage coverage review.");
+      alert(language === "ta" ? "முழுக் குறள் மதிப்பாய்வைப் பதிவு செய்ய மதிப்பாய்வாளர் பங்கிற்கு மாறவும்." : "Switch to the Reviewer role to record full-passage coverage review.");
       return;
     }
 
@@ -91,11 +93,11 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
         throw new Error(err.detail || "Coverage review failed");
       }
 
-      setCoverageMessage("Passage coverage recorded.");
+      setCoverageMessage(language === "ta" ? "குறளின் முழுமை பதிவு செய்யப்பட்டது." : "Passage coverage recorded.");
       fetchReadiness();
       onRefresh();
     } catch (err: any) {
-      setCoverageMessage(`Error: ${err.message}`);
+      setCoverageMessage(`${language === "ta" ? "பிழை" : "Error"}: ${err.message}`);
     } finally {
       setCoverageLoading(false);
     }
@@ -115,12 +117,12 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
       <div className="readiness-main-row">
         <div className="readiness-status-group">
           <span className={`readiness-state ${is_ready_for_reviewed_export ? "ready" : "blocked"}`}>
-            {is_ready_for_reviewed_export ? "Ready to export" : "Review in progress"}
+            {tr(is_ready_for_reviewed_export ? "Ready to export" : "Review in progress")}
           </span>
           <span className="readiness-units-summary">
-            <strong>{unit_summary.approved} of {unit_summary.total}</strong> decisions approved
-            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} awaiting review`}
-            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} marked uncertain`}
+            <strong>{language === "ta" ? `${unit_summary.total} இல் ${unit_summary.approved}` : `${unit_summary.approved} of ${unit_summary.total}`}</strong> {tr("decisions approved")}
+            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} ${tr("awaiting review")}`}
+            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} ${tr("marked uncertain")}`}
           </span>
         </div>
 
@@ -131,7 +133,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="btn btn-secondary btn-sm"
               onClick={onOpenReviewQueue}
             >
-              Review Queue ({unit_summary.submitted})
+              {tr("Review Queue")} ({unit_summary.submitted})
             </button>
           )}
 
@@ -141,7 +143,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="btn btn-ghost btn-sm"
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? "Hide requirements" : `View requirements (${blockers.length})`}
+              {expanded ? tr("Hide requirements") : `${tr("View requirements")} (${blockers.length})`}
             </button>
           )}
 
@@ -151,9 +153,9 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="btn btn-primary btn-sm"
               disabled={coverageLoading}
               onClick={handleCoverageReview}
-              title="Acknowledge full passage coverage"
+              title={tr("Acknowledge Coverage")}
             >
-              {coverageLoading ? "Recording..." : "Acknowledge Coverage"}
+              {tr(coverageLoading ? "Recording..." : "Acknowledge Coverage")}
             </button>
           )}
 
@@ -162,7 +164,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="tag-neutral"
               title={`Snapshot Hash: ${current_coverage_review.generated_text_hash}`}
             >
-              Coverage verified by {current_coverage_review.reviewer_actor === "reviewer_demo" ? "Reviewer" : current_coverage_review.reviewer_actor}
+              {tr("Coverage verified by")} {current_coverage_review.reviewer_actor === "reviewer_demo" ? tr("Reviewer") : current_coverage_review.reviewer_actor}
             </span>
           )}
         </div>
@@ -177,12 +179,12 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
       {expanded && blockers.length > 0 && (
         <div className="readiness-blockers-drawer">
           <div className="blockers-heading">
-            Before export:
+            {tr("Before export:")}
           </div>
           <ul className="blockers-list">
             {blockers.map((b, i) => (
               <li key={i}>
-                {b}
+                {localizeBlocker(b, language)}
               </li>
             ))}
           </ul>

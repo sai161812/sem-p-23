@@ -2635,3 +2635,102 @@
     justify-content: flex-start;
   }
 }
+
+/* Language switch and bilingual spacing */
+.language-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #746050;
+  border-radius: 8px;
+  background: #49392e;
+}
+
+.header-brand { justify-content: space-between; }
+
+.language-toggle button {
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 5px;
+  color: #e8ddcf;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.language-toggle button[lang="ta"] {
+  font-family: var(--font-tamil);
+  font-size: 12px;
+}
+
+.language-toggle button.active {
+  color: #30271f;
+  background: #f3e8d9;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.language-toggle button:focus-visible {
+  outline: 2px solid #f3e8d9;
+  outline-offset: 2px;
+}
+
+.source-title-row, .witness-details, .source-review-line, .source-action-bar,
+.passage-meta-info, .readiness-main-row, .edition-title-group {
+  gap: 8px;
+}
+
+.witness-label, .source-footer, .source-review-line, .passage-meta-info,
+.readiness-units-summary, .ocr-demo-source-note {
+  overflow-wrap: anywhere;
+}
+
+.source-footer { color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+.source-review-line { font-size: 12px; line-height: 1.5; }
+.source-body { padding-block: 22px; }
+.source-text { line-height: 1.85; }
+.reading-language-note { margin-bottom: 8px; color: var(--text-subtle); font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+
+html[lang="ta"] .nav-kicker,
+html[lang="ta"] .passage-eyebrow,
+html[lang="ta"] .source-overline,
+html[lang="ta"] .section-kicker,
+html[lang="ta"] .header .control-label {
+  font-family: var(--font-tamil);
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.45;
+}
+
+html[lang="ta"] .header .control-label,
+html[lang="ta"] .nav-kicker,
+html[lang="ta"] .passage-eyebrow,
+html[lang="ta"] .source-overline,
+html[lang="ta"] .section-kicker { font-size: 11px; }
+
+html[lang="ta"] .brand-title,
+html[lang="ta"] .nav-heading,
+html[lang="ta"] .passage-main-title,
+html[lang="ta"] .witness-label {
+  font-family: var(--font-tamil);
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+html[lang="en"] .brand-title { font-family: var(--font-display); font-size: 19px; letter-spacing: 0.055em; }
+
+@media screen and (max-width: 1220px) {
+  .header { grid-template-columns: 1fr; }
+  .header-controls { grid-column: 1; justify-content: flex-start; }
+}
+
+@media screen and (max-width: 600px) {
+  .header-brand { width: 100%; }
+  .language-toggle { width: auto; }
+  .header-controls { gap: 10px; }
+}

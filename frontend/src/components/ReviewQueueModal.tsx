@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { UnitInfoData } from "./DecisionForm";
+import { useLanguage, witnessName } from "../i18n";
 
 interface ReviewQueueModalProps {
   projectId: string;
@@ -19,6 +20,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
   onClose,
   onRefresh,
 }) => {
+  const { language, tr } = useLanguage();
   const [returnReasons, setReturnReasons] = useState<Record<string, string>>({});
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
   const [errorMap, setErrorMap] = useState<Record<string, string>>({});
@@ -33,7 +35,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
 
     const returnReason = (returnReasons[unit.unit_id] || "").trim();
     if (action === "return" && !returnReason) {
-      setErrorMap((prev) => ({ ...prev, [unit.unit_id]: "Return reason is mandatory." }));
+      setErrorMap((prev) => ({ ...prev, [unit.unit_id]: language === "ta" ? "திருப்புவதற்கான காரணம் அவசியம்." : "Return reason is mandatory." }));
       return;
     }
 
@@ -69,20 +71,20 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
     <div className="modal-backdrop">
       <div className="modal-content" style={{ maxWidth: "720px", maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
         <div className="modal-header">
-          <h3>Editorial Review Queue — Submitted Decisions</h3>
-          <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
+          <h3>{tr("Editorial Review Queue — Submitted Decisions")}</h3>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={tr("Close modal")}>
             ×
           </button>
         </div>
 
         <div style={{ padding: "8px 0", fontSize: "12px", color: "var(--text-subtle)", borderBottom: "1px solid var(--border-color)" }}>
-          Active Reviewer: <code>{activeRole}</code> · <strong>{submittedUnits.length}</strong> collation unit(s) awaiting review
+          {tr("Active Reviewer:")} <code>{activeRole === "reviewer_demo" ? tr("Reviewer") : tr("Editor")}</code> · <strong>{submittedUnits.length}</strong> {tr("collation unit(s) awaiting review")}
         </div>
 
         <div style={{ flex: 1, overflowY: "auto", padding: "12px 0", display: "flex", flexDirection: "column", gap: "10px" }}>
           {submittedUnits.length === 0 ? (
             <div style={{ textAlign: "center", padding: "30px", color: "var(--text-subtle)", background: "var(--bg-surface)", borderRadius: "var(--radius-sm)" }}>
-              No decisions are currently awaiting review in this passage.
+              {language === "ta" ? "இந்தக் குறளில் மதிப்பாய்வுக்குக் காத்திருக்கும் முடிவுகள் இல்லை." : "No decisions are currently awaiting review in this passage."}
             </div>
           ) : (
             submittedUnits.map(({ unit, index }) => {
@@ -100,10 +102,10 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "6px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <span style={{ fontWeight: "bold", fontSize: "13px" }}>Unit {index + 1}</span>
+                      <span style={{ fontWeight: "bold", fontSize: "13px" }}>{tr("Unit")} {index + 1}</span>
                       <code style={{ fontSize: "11px" }}>{unit.unit_id}</code>
                       <span className="tag-neutral" style={{ fontSize: "10px" }}>
-                        SUBMITTED
+                        {tr("SUBMITTED")}
                       </span>
                     </div>
 
@@ -115,20 +117,20 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                         onClose();
                       }}
                     >
-                      Inspect in Editor →
+                      {tr("Inspect in Editor")} →
                     </button>
                   </div>
 
                   <div style={{ fontSize: "13px", marginBottom: "4px" }}>
-                    <strong>Accepted Reading:</strong>{" "}
+                    <strong>{tr("Accepted Reading:")}</strong>{" "}
                     <span className="tamil-text" style={{ fontWeight: "bold", marginLeft: "4px" }}>
                       {chosenCandidate ? chosenCandidate.text : latest?.chosen_reading_or_unresolved}
                     </span>{" "}
-                    {chosenCandidate && <span style={{ color: "var(--text-subtle)", fontSize: "12px" }}>({chosenCandidate.witness_label})</span>}
+                    {chosenCandidate && <span style={{ color: "var(--text-subtle)", fontSize: "12px" }}>({witnessName(chosenCandidate.witness_label, chosenCandidate.witness_id, language)})</span>}
                   </div>
 
                   <div style={{ fontSize: "12px", color: "var(--text-subtle)", marginBottom: "8px" }}>
-                    <strong>Editorial Rationale:</strong> <em>"{latest?.reason}"</em> · <strong>Submitted by:</strong>{" "}
+                    <strong>{tr("Editorial Rationale:")}</strong> <em>"{latest?.reason}"</em> · <strong>{tr("Submitted by:")}</strong>{" "}
                     <code>{latest?.actor}</code> (r{latest?.revision})
                   </div>
 
@@ -140,11 +142,11 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
 
                   {isSelfAuthored ? (
                     <div className="alert-box alert-neutral" style={{ fontSize: "11px", margin: 0, padding: "6px 10px" }}>
-                      <strong>Peer Review Policy:</strong> You authored this decision (<code>{latest?.actor}</code>). Switch active role to Reviewer to approve.
+                      <strong>{tr("Peer Review Policy:")}</strong> {language === "ta" ? "இந்த முடிவை நீங்கள் எழுதியுள்ளீர்கள்." : "You authored this decision"} (<code>{latest?.actor}</code>). {language === "ta" ? "ஒப்புக்கொள்ள வேறொரு மதிப்பாய்வாளர் தேவை." : "Switch active role to Reviewer to approve."}
                     </div>
                   ) : activeRole !== "reviewer_demo" ? (
                     <div style={{ fontSize: "12px", color: "var(--text-subtle)" }}>
-                      Switch role to Reviewer to approve or return this decision.
+                      {language === "ta" ? "ஒப்புக்கொள்ளவோ திருப்பவோ மதிப்பாய்வாளர் பங்கிற்கு மாறவும்." : "Switch role to Reviewer to approve or return this decision."}
                     </div>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "6px" }}>
@@ -152,7 +154,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                         <input
                           type="text"
                           className="text-input"
-                          placeholder="Return rationale (if rejecting)..."
+                          placeholder={language === "ta" ? "திருப்புவதற்கான காரணம்..." : "Return rationale (if rejecting)..."}
                           style={{ fontSize: "12px", padding: "4px 8px" }}
                           value={returnReasons[unit.unit_id] || ""}
                           onChange={(e) =>
@@ -166,7 +168,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                           disabled={isBusy}
                           onClick={() => handleReviewAction(unit, "approve")}
                         >
-                          Approve
+                          {tr("Approve")}
                         </button>
                         <button
                           type="button"
@@ -175,7 +177,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                           disabled={isBusy}
                           onClick={() => handleReviewAction(unit, "return")}
                         >
-                          Return
+                          {tr("Return")}
                         </button>
                       </div>
                     </div>
@@ -188,7 +190,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
 
         <div className="modal-actions" style={{ marginTop: "10px", paddingTop: "10px", borderTop: "1px solid var(--border-color)" }}>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
-            Close
+            {tr("Close")}
           </button>
         </div>
       </div>
