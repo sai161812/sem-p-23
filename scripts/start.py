@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 60)
-    print("SEMPATHIPPU (செம்பதிப்பு) — Editorial Workbench")
+    print("SEMPATHIPPU - Editorial Workbench")
     print(f"Server starting on http://{args.host}:{args.port}")
     print("Press Ctrl+C to stop.")
     print("=" * 60)
