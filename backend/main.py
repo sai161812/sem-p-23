@@ -5,6 +5,7 @@ FastAPI application entrypoint for SEMPATHIPPU.
 from __future__ import annotations
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -15,13 +16,13 @@ from pydantic import BaseModel
 
 from backend.database import get_connection, get_db_path, init_db
 
-from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Ensure database schema is initialized on startup."""
     init_db()
     yield
+
 
 app = FastAPI(
     title="SEMPATHIPPU API",
@@ -86,16 +87,19 @@ def get_health() -> HealthResponse:
 
 @app.get("/api/projects")
 def list_projects() -> List[Dict[str, Any]]:
-    """List all imported projects with pack versions and data status badges."""
+    """List all imported projects with pack versions, data status badges, and entity counts."""
     conn = get_connection()
     try:
         cur = conn.cursor()
         cur.execute(
             """
-            SELECT project_id, pack_id, pack_version, title, data_status,
-                   normalization_policy, prepared_by, limitations_json, imported_at, is_demo_instance
-            FROM projects
-            ORDER BY imported_at DESC;
+            SELECT p.project_id, p.pack_id, p.pack_version, p.title, p.data_status,
+                   p.normalization_policy, p.prepared_by, p.limitations_json, p.imported_at, p.is_demo_instance,
+                   (SELECT COUNT(*) FROM witnesses w WHERE w.project_id = p.project_id) as witness_count,
+                   (SELECT COUNT(*) FROM passages ps WHERE ps.project_id = p.project_id) as passage_count,
+                   (SELECT COUNT(*) FROM assets a WHERE a.project_id = p.project_id) as asset_count
+            FROM projects p
+            ORDER BY p.imported_at DESC;
             """
         )
         rows = cur.fetchall()
@@ -112,24 +116,82 @@ def list_projects() -> List[Dict[str, Any]]:
                 "limitations": json.loads(r["limitations_json"]),
                 "imported_at": r["imported_at"],
                 "is_demo_instance": bool(r["is_demo_instance"]),
+                "counts": {
+                    "witnesses": r["witness_count"],
+                    "passages": r["passage_count"],
+                    "assets": r["asset_count"]
+                }
             })
         return projects
     finally:
         conn.close()
 
 
-@app.get("/api/projects/{project_id}/passages")
-def get_project_passages(project_id: str) -> List[Dict[str, Any]]:
-    """List passages for a project."""
+@app.get("/api/projects/{project_id}")
+def get_project(project_id: str) -> Dict[str, Any]:
+    """Get project details, limitations, and witness attributions."""
     conn = get_connection()
     try:
         cur = conn.cursor()
         cur.execute(
             """
-            SELECT passage_id, work, canonical_number, display_title, base_reading_id
-            FROM passages
+            SELECT project_id, pack_id, pack_version, title, data_status,
+                   normalization_policy, prepared_by, limitations_json, imported_at, is_demo_instance
+            FROM projects
+            WHERE project_id = ?;
+            """,
+            (project_id,)
+        )
+        r = cur.fetchone()
+        if not r:
+            raise HTTPException(status_code=404, detail="Project not found")
+
+        # Fetch witnesses
+        cur.execute(
+            """
+            SELECT witness_id, label, kind, title, institution, shelfmark, editor, year,
+                   source_url, accessed_at, source_relationship, rights_note
+            FROM witnesses
             WHERE project_id = ?
-            ORDER BY canonical_number;
+            ORDER BY witness_id;
+            """,
+            (project_id,)
+        )
+        witness_rows = cur.fetchall()
+        witnesses = [dict(w) for w in witness_rows]
+
+        return {
+            "project_id": r["project_id"],
+            "pack_id": r["pack_id"],
+            "pack_version": r["pack_version"],
+            "title": r["title"],
+            "data_status": r["data_status"],
+            "normalization_policy": r["normalization_policy"],
+            "prepared_by": r["prepared_by"],
+            "limitations": json.loads(r["limitations_json"]),
+            "imported_at": r["imported_at"],
+            "is_demo_instance": bool(r["is_demo_instance"]),
+            "witnesses": witnesses
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages")
+def get_project_passages(project_id: str) -> List[Dict[str, Any]]:
+    """List passages for a project with reading availability and image coverage summaries."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT p.passage_id, p.work, p.canonical_number, p.display_title, p.base_reading_id,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1) as total_readings,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1 AND rd.availability = 'present') as present_readings,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1 AND rd.region_ids_json != '[]') as image_backed_readings
+            FROM passages p
+            WHERE p.project_id = ?
+            ORDER BY CAST(p.canonical_number AS INTEGER), p.canonical_number;
             """,
             (project_id,)
         )
@@ -142,8 +204,182 @@ def get_project_passages(project_id: str) -> List[Dict[str, Any]]:
                 "canonical_number": r["canonical_number"],
                 "display_title": r["display_title"],
                 "base_reading_id": r["base_reading_id"],
+                "total_readings": r["total_readings"],
+                "present_readings": r["present_readings"],
+                "image_backed_readings": r["image_backed_readings"],
             })
         return passages
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}")
+@app.get("/api/passages/{passage_id}")
+def get_passage_detail(passage_id: str, project_id: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Get full passage details, active original readings, witness metadata,
+    annotations, and evidence image regions.
+    """
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+
+        # If project_id not provided, find the first project matching passage_id
+        if not project_id:
+            cur.execute("SELECT project_id FROM passages WHERE passage_id = ? LIMIT 1;", (passage_id,))
+            p_row = cur.fetchone()
+            if not p_row:
+                raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found")
+            project_id = p_row["project_id"]
+
+        # Fetch passage
+        cur.execute(
+            """
+            SELECT passage_id, project_id, work, canonical_number, display_title, base_reading_id
+            FROM passages
+            WHERE project_id = ? AND passage_id = ?;
+            """,
+            (project_id, passage_id)
+        )
+        passage_row = cur.fetchone()
+        if not passage_row:
+            raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found in project '{project_id}'")
+
+        # Fetch active readings joined with witness info
+        cur.execute(
+            """
+            SELECT rd.reading_id, rd.passage_id, rd.witness_id, rd.revision, rd.supersedes_reading_id,
+                   rd.availability, rd.original_text, rd.comparison_text, rd.region_ids_json,
+                   rd.transcription_method, rd.verification_status, rd.checked_by, rd.check_note,
+                   rd.annotation_review_status,
+                   w.label as witness_label, w.kind as witness_kind, w.title as witness_title,
+                   w.institution as witness_institution, w.shelfmark as witness_shelfmark,
+                   w.editor as witness_editor, w.year as witness_year, w.source_url as witness_source_url,
+                   w.source_relationship as witness_source_relationship, w.rights_note as witness_rights_note
+            FROM readings rd
+            JOIN witnesses w ON rd.project_id = w.project_id AND rd.witness_id = w.witness_id
+            WHERE rd.project_id = ? AND rd.passage_id = ? AND rd.is_active = 1
+            ORDER BY w.witness_id;
+            """,
+            (project_id, passage_id)
+        )
+        reading_rows = cur.fetchall()
+
+        # Collect reading IDs and region IDs
+        readings = []
+        needed_region_ids: set[str] = set()
+
+        for r in reading_rows:
+            reg_ids = json.loads(r["region_ids_json"])
+            needed_region_ids.update(reg_ids)
+
+            # Fetch annotations for this reading
+            cur.execute(
+                """
+                SELECT annotation_id, kind, start_grapheme, end_grapheme, note, region_ids_json
+                FROM annotations
+                WHERE project_id = ? AND reading_id = ?
+                ORDER BY start_grapheme;
+                """,
+                (project_id, r["reading_id"])
+            )
+            ann_rows = cur.fetchall()
+            annotations = []
+            for a in ann_rows:
+                ann_reg_ids = json.loads(a["region_ids_json"])
+                needed_region_ids.update(ann_reg_ids)
+                annotations.append({
+                    "annotation_id": a["annotation_id"],
+                    "kind": a["kind"],
+                    "start_grapheme": a["start_grapheme"],
+                    "end_grapheme": a["end_grapheme"],
+                    "note": a["note"],
+                    "region_ids": ann_reg_ids
+                })
+
+            readings.append({
+                "reading_id": r["reading_id"],
+                "witness_id": r["witness_id"],
+                "witness": {
+                    "witness_id": r["witness_id"],
+                    "label": r["witness_label"],
+                    "kind": r["witness_kind"],
+                    "title": r["witness_title"],
+                    "institution": r["witness_institution"],
+                    "shelfmark": r["witness_shelfmark"],
+                    "editor": r["witness_editor"],
+                    "year": r["witness_year"],
+                    "source_url": r["witness_source_url"],
+                    "source_relationship": r["witness_source_relationship"],
+                    "rights_note": r["witness_rights_note"],
+                },
+                "revision": r["revision"],
+                "supersedes_reading_id": r["supersedes_reading_id"],
+                "availability": r["availability"],
+                "original_text": r["original_text"],
+                "comparison_text": r["comparison_text"],
+                "region_ids": reg_ids,
+                "transcription_method": r["transcription_method"],
+                "verification_status": r["verification_status"],
+                "checked_by": r["checked_by"],
+                "check_note": r["check_note"],
+                "annotation_review_status": r["annotation_review_status"],
+                "annotations": annotations,
+                "is_base": (r["reading_id"] == passage_row["base_reading_id"])
+            })
+
+        # Fetch region objects
+        regions: Dict[str, Any] = {}
+        assets: Dict[str, Any] = {}
+
+        if needed_region_ids:
+            placeholders = ",".join("?" for _ in needed_region_ids)
+            cur.execute(
+                f"""
+                SELECT r.region_id, r.asset_id, r.witness_id, r.passage_id,
+                       r.x, r.y, r.width, r.height, r.granularity, r.folio_label, r.line_label,
+                       a.rel_path as asset_rel_path, a.width as asset_width, a.height as asset_height, a.sha256 as asset_sha256
+                FROM regions r
+                JOIN assets a ON r.project_id = a.project_id AND r.asset_id = a.asset_id
+                WHERE r.project_id = ? AND r.region_id IN ({placeholders});
+                """,
+                [project_id] + list(needed_region_ids)
+            )
+            reg_rows = cur.fetchall()
+            for rg in reg_rows:
+                regions[rg["region_id"]] = {
+                    "region_id": rg["region_id"],
+                    "asset_id": rg["asset_id"],
+                    "witness_id": rg["witness_id"],
+                    "passage_id": rg["passage_id"],
+                    "x": rg["x"],
+                    "y": rg["y"],
+                    "width": rg["width"],
+                    "height": rg["height"],
+                    "granularity": rg["granularity"],
+                    "folio_label": rg["folio_label"],
+                    "line_label": rg["line_label"],
+                }
+                assets[rg["asset_id"]] = {
+                    "asset_id": rg["asset_id"],
+                    "rel_path": rg["asset_rel_path"],
+                    "width": rg["asset_width"],
+                    "height": rg["asset_height"],
+                    "sha256": rg["asset_sha256"],
+                    "url": f"/api/assets/{project_id}/{rg['asset_id']}"
+                }
+
+        return {
+            "passage_id": passage_row["passage_id"],
+            "project_id": project_id,
+            "work": passage_row["work"],
+            "canonical_number": passage_row["canonical_number"],
+            "display_title": passage_row["display_title"],
+            "base_reading_id": passage_row["base_reading_id"],
+            "readings": readings,
+            "regions": regions,
+            "assets": assets
+        }
     finally:
         conn.close()
 
@@ -185,4 +421,3 @@ if frontend_dist.exists():
     from fastapi.staticfiles import StaticFiles
 
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="static_frontend")
-
