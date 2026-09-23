@@ -269,6 +269,7 @@ CREATE TABLE IF NOT EXISTS export_snapshots (
     generated_text TEXT NOT NULL,
     apparatus_json TEXT NOT NULL,
     content_hash TEXT NOT NULL,
+    snapshot_json TEXT,
     created_at TEXT NOT NULL,
     FOREIGN KEY (project_id, passage_id) REFERENCES passages(project_id, passage_id) ON DELETE CASCADE,
     FOREIGN KEY (alignment_id) REFERENCES alignment_runs(alignment_id) ON DELETE CASCADE
@@ -281,6 +282,11 @@ def init_db(db_path: Optional[Path] = None) -> None:
     conn = get_connection(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        # Safe migration for snapshot_json column if upgrading existing db
+        try:
+            conn.execute("ALTER TABLE export_snapshots ADD COLUMN snapshot_json TEXT;")
+        except Exception:
+            pass
         conn.commit()
     finally:
         conn.close()

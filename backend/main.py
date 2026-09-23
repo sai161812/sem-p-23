@@ -415,9 +415,153 @@ def get_asset(project_id: str, asset_id: str):
         conn.close()
 
 
+# --- Workflow & Decision Endpoints (Phase 2) ---
+from backend.workflow import (
+    WorkflowException,
+    ensure_whole_passage_unit,
+    save_draft_decision,
+    submit_decision,
+    review_decision
+)
+from backend.export_service import get_passage_edition, create_json_export
+from fastapi.responses import JSONResponse
+
+
+class DecisionPayload(BaseModel):
+    project_id: str
+    chosen_reading_or_unresolved: str
+    human_classification: str
+    reason: str
+    evidence_refs: List[str] = []
+    actor: str
+    expected_revision: Optional[int] = None
+
+
+class SubmitPayload(BaseModel):
+    project_id: str
+    actor: str
+
+
+class ReviewPayload(BaseModel):
+    project_id: str
+    action: str
+    actor: str
+    reason: Optional[str] = None
+
+
+class ExportPayload(BaseModel):
+    is_draft: bool = True
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/unit")
+def get_passage_unit(project_id: str, passage_id: str):
+    """Retrieve or initialize the whole-passage review unit for this passage."""
+    try:
+        return ensure_whole_passage_unit(project_id, passage_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/units/{unit_id}/decisions")
+def post_decision(unit_id: str, payload: DecisionPayload):
+    """Save a draft decision revision."""
+    try:
+        return save_draft_decision(
+            project_id=payload.project_id,
+            unit_id=unit_id,
+            chosen_reading_or_unresolved=payload.chosen_reading_or_unresolved,
+            human_classification=payload.human_classification,
+            reason=payload.reason,
+            evidence_refs=payload.evidence_refs,
+            actor=payload.actor,
+            expected_revision=payload.expected_revision
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/decisions/{decision_id}/submit")
+def post_submit_decision(decision_id: str, payload: SubmitPayload):
+    """Submit a draft decision for reviewer approval."""
+    try:
+        return submit_decision(
+            project_id=payload.project_id,
+            decision_id=decision_id,
+            actor=payload.actor
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/decisions/{decision_id}/review")
+def post_review_decision(decision_id: str, payload: ReviewPayload):
+    """Approve or return a submitted decision. Enforces author != reviewer."""
+    try:
+        return review_decision(
+            project_id=payload.project_id,
+            decision_id=decision_id,
+            action=payload.action,
+            actor=payload.actor,
+            reason=payload.reason
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/edition")
+def get_edition(project_id: str, passage_id: str):
+    """Get generated main text and critical apparatus."""
+    try:
+        return get_passage_edition(project_id, passage_id)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/projects/{project_id}/passages/{passage_id}/exports")
+def post_export_json(project_id: str, passage_id: str, payload: ExportPayload = ExportPayload()):
+    """Generate an immutable JSON snapshot for download."""
+    try:
+        snapshot = create_json_export(project_id, passage_id, is_draft=payload.is_draft)
+        return snapshot
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/exports/{export_id}/json")
+def download_export_json(export_id: str):
+    """Download a previously generated immutable JSON export snapshot."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT export_id, project_id, passage_id, snapshot_json FROM export_snapshots WHERE export_id = ?",
+            (export_id,)
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Export snapshot not found")
+
+        if row["snapshot_json"]:
+            snapshot = json.loads(row["snapshot_json"])
+        else:
+            snapshot = create_json_export(row["project_id"], row["passage_id"], is_draft=True)
+
+        return JSONResponse(
+            content=snapshot,
+            headers={
+                "Content-Disposition": f'attachment; filename="{export_id}.json"'
+            }
+        )
+    finally:
+        conn.close()
+
+
 # Serve built frontend static files if present (for single-server offline runtime)
 frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if frontend_dist.exists():
     from fastapi.staticfiles import StaticFiles
 
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="static_frontend")
+
