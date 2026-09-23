@@ -444,7 +444,7 @@ def get_asset(project_id: str, asset_id: str):
         conn.close()
 
 
-# --- Workflow & Decision Endpoints (Phase 2 & Phase 3) ---
+# --- Workflow & Decision Endpoints (Phase 2, 3 & 4) ---
 from backend.workflow import (
     WorkflowException,
     ensure_whole_passage_unit,
@@ -453,7 +453,12 @@ from backend.workflow import (
     get_unit_detail,
     save_draft_decision,
     submit_decision,
-    review_decision
+    review_decision,
+    correct_reading_revision,
+    review_reading_annotations,
+    record_passage_coverage_review,
+    get_passage_readiness,
+    get_passage_history
 )
 from backend.export_service import get_passage_edition, create_json_export
 from fastapi.responses import JSONResponse
@@ -479,6 +484,30 @@ class ReviewPayload(BaseModel):
     action: str
     actor: str
     reason: Optional[str] = None
+
+
+class SourceCorrectionPayload(BaseModel):
+    project_id: str
+    original_text: str
+    annotations: List[Dict[str, Any]] = []
+    correction_note: str
+    actor: str
+    expected_revision: Optional[int] = None
+
+
+class AnnotationReviewPayload(BaseModel):
+    project_id: str
+    actor: str
+    check_note: str
+    expected_revision: Optional[int] = None
+    confirm_regions: bool = True
+
+
+class CoverageReviewPayload(BaseModel):
+    project_id: str
+    actor: str
+    edition_policy_version: str = "sempathippu.policy.v1"
+    expected_alignment_id: Optional[str] = None
 
 
 class ExportPayload(BaseModel):
@@ -644,6 +673,112 @@ def download_export_json(export_id: str):
                 "Content-Disposition": f'attachment; filename="{export_id}.json"'
             }
         )
+    finally:
+        conn.close()
+
+
+@app.post("/api/projects/{project_id}/readings/{reading_id}/revisions")
+@app.post("/api/readings/{reading_id}/revisions")
+def post_reading_revision(reading_id: str, payload: SourceCorrectionPayload):
+    """
+    Correct a source reading transcription and replacement annotations.
+    Resets verification, flags annotations pending, and invalidates passage work.
+    """
+    try:
+        return correct_reading_revision(
+            project_id=payload.project_id,
+            reading_id=reading_id,
+            new_original_text=payload.original_text,
+            new_annotations=payload.annotations,
+            correction_note=payload.correction_note,
+            actor=payload.actor,
+            expected_revision=payload.expected_revision
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/projects/{project_id}/readings/{reading_id}/annotation-review")
+@app.post("/api/readings/{reading_id}/annotation-review")
+def post_annotation_review(reading_id: str, payload: AnnotationReviewPayload):
+    """
+    Confirm annotation and evidence region re-check for a reading revision.
+    Transitions annotation_review_status from 'pending' to 'checked'.
+    """
+    try:
+        return review_reading_annotations(
+            project_id=payload.project_id,
+            reading_id=reading_id,
+            actor=payload.actor,
+            check_note=payload.check_note,
+            expected_revision=payload.expected_revision,
+            confirm_regions=payload.confirm_regions
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/projects/{project_id}/passages/{passage_id}/coverage-review")
+@app.post("/api/passages/{passage_id}/coverage-review")
+def post_passage_coverage_review(passage_id: str, payload: CoverageReviewPayload):
+    """
+    Acknowledge full passage coverage and generated text snapshot.
+    Enforces distinct reviewer, zero pending annotations, and all units approved.
+    """
+    try:
+        return record_passage_coverage_review(
+            project_id=payload.project_id,
+            passage_id=passage_id,
+            actor=payload.actor,
+            edition_policy_version=payload.edition_policy_version,
+            expected_alignment_id=payload.expected_alignment_id
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/readiness")
+@app.get("/api/passages/{passage_id}/readiness")
+def get_readiness(passage_id: str, project_id: Optional[str] = None):
+    """
+    Get structured blockers and readiness status for reviewed export.
+    """
+    conn = get_connection()
+    try:
+        if not project_id:
+            cur = conn.cursor()
+            cur.execute("SELECT project_id FROM passages WHERE passage_id = ? LIMIT 1;", (passage_id,))
+            p_row = cur.fetchone()
+            if not p_row:
+                raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found")
+            project_id = p_row["project_id"]
+
+        return get_passage_readiness(project_id, passage_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/history")
+@app.get("/api/passages/{passage_id}/history")
+def get_history(passage_id: str, project_id: Optional[str] = None):
+    """
+    Get chronological audit and review history for a passage.
+    """
+    conn = get_connection()
+    try:
+        if not project_id:
+            cur = conn.cursor()
+            cur.execute("SELECT project_id FROM passages WHERE passage_id = ? LIMIT 1;", (passage_id,))
+            p_row = cur.fetchone()
+            if not p_row:
+                raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found")
+            project_id = p_row["project_id"]
+
+        return get_passage_history(project_id, passage_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
     finally:
         conn.close()
 

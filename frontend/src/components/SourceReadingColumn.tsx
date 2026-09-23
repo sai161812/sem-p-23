@@ -70,6 +70,9 @@ interface SourceReadingColumnProps {
   reviewUnits?: ReviewUnitSummary[];
   activeUnitId?: string | null;
   onSelectUnit?: (unitId: string) => void;
+  activeRole?: "editor_demo" | "reviewer_demo";
+  onOpenCorrection?: (reading: ReadingData) => void;
+  onOpenAnnotationReview?: (reading: ReadingData) => void;
 }
 
 export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
@@ -80,6 +83,9 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
   reviewUnits,
   activeUnitId,
   onSelectUnit,
+  activeRole,
+  onOpenCorrection,
+  onOpenAnnotationReview,
 }) => {
   const { witness } = reading;
   const isImageBacked = reading.region_ids && reading.region_ids.length > 0;
@@ -128,12 +134,32 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         </div>
 
         <div className="source-badges-row">
+          <span className="mini-badge" style={{ background: "#e2e8f0", color: "#334155" }}>
+            r{reading.revision}
+          </span>
           {reading.is_base && (
             <span className="mini-badge badge-base">Alignment Base</span>
           )}
           <span className="mini-badge badge-synthetic">
             {reading.verification_status}
           </span>
+          {reading.annotation_review_status === "pending" ? (
+            <span
+              className="mini-badge"
+              style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fde68a" }}
+              title="Pending reviewer annotation verification"
+            >
+              ⚠️ Unreviewed Annotations
+            </span>
+          ) : (
+            <span
+              className="mini-badge"
+              style={{ background: "#f0fdf4", color: "#166534", border: "1px solid #bbf7d0" }}
+              title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations checked"}
+            >
+              ✓ Checked
+            </span>
+          )}
           {isImageBacked ? (
             <button
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
@@ -144,6 +170,31 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
             </button>
           ) : (
             <span className="citation-only-badge">Citation Only (No Image)</span>
+          )}
+        </div>
+
+        <div className="source-action-bar" style={{ display: "flex", gap: "6px", marginTop: "6px", flexWrap: "wrap" }}>
+          {reading.availability === "present" && onOpenCorrection && activeRole === "editor_demo" && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ fontSize: "11px", padding: "2px 8px" }}
+              onClick={() => onOpenCorrection(reading)}
+              title="Correct diplomatic transcription or conditions"
+            >
+              ✏️ Correct Transcription
+            </button>
+          )}
+          {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ fontSize: "11px", padding: "2px 8px", borderColor: "#f59e0b", color: "#b45309" }}
+              onClick={() => onOpenAnnotationReview(reading)}
+              title="Review and check condition annotations"
+            >
+              🔍 Review Annotations
+            </button>
           )}
         </div>
       </div>

@@ -239,6 +239,7 @@ CREATE TABLE IF NOT EXISTS passage_reviews (
     reviewer_actor TEXT NOT NULL,
     reviewed_at TEXT NOT NULL,
     coverage_checked INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'current' CHECK(status IN ('current', 'stale')),
     FOREIGN KEY (project_id, passage_id) REFERENCES passages(project_id, passage_id) ON DELETE CASCADE,
     FOREIGN KEY (alignment_id) REFERENCES alignment_runs(alignment_id) ON DELETE CASCADE
 );
@@ -285,6 +286,11 @@ def init_db(db_path: Optional[Path] = None) -> None:
         # Safe migration for snapshot_json column if upgrading existing db
         try:
             conn.execute("ALTER TABLE export_snapshots ADD COLUMN snapshot_json TEXT;")
+        except Exception:
+            pass
+        # Safe migration for status column on passage_reviews
+        try:
+            conn.execute("ALTER TABLE passage_reviews ADD COLUMN status TEXT DEFAULT 'current';")
         except Exception:
             pass
         conn.commit()

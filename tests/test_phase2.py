@@ -18,7 +18,8 @@ from backend.workflow import (
     ensure_whole_passage_unit,
     save_draft_decision,
     submit_decision,
-    review_decision
+    review_decision,
+    record_passage_coverage_review
 )
 from backend.export_service import get_passage_edition, create_json_export
 
@@ -101,6 +102,9 @@ def test_complete_source_to_export_slice():
     assert len(edition["apparatus"]) == 1
     assert edition["apparatus"][0]["reviewer_actor"] == "reviewer_demo"
 
+    # 5b. Coverage review acknowledgment
+    record_passage_coverage_review("phase2_tamil_proj", "P_TAM_02", actor="reviewer_demo")
+
     # 6. JSON Export
     snapshot = create_json_export("phase2_tamil_proj", "P_TAM_02", is_draft=False)
     assert snapshot["schema_version"] == "sempathippu.demo.v1.1"
@@ -180,6 +184,7 @@ def test_tamil_survives_json_export_and_parsing_unchanged():
     )
     submit_decision("phase2_tamil_proj", d["decision_id"], actor="editor_demo")
     review_decision("phase2_tamil_proj", d["decision_id"], "approve", actor="reviewer_demo")
+    record_passage_coverage_review("phase2_tamil_proj", "P_TAM_01", actor="reviewer_demo")
 
     # Export to JSON
     snapshot = create_json_export("phase2_tamil_proj", "P_TAM_01", is_draft=False)
@@ -290,6 +295,13 @@ def test_http_api_endpoints_phase2():
     res = client.post(
         f"/api/decisions/{dec['decision_id']}/review",
         json={"project_id": "phase2_tamil_proj", "action": "approve", "actor": "reviewer_demo"}
+    )
+    assert res.status_code == 200
+
+    # 5b. POST coverage review (reviewer coverage acknowledgment)
+    res = client.post(
+        "/api/projects/phase2_tamil_proj/passages/P_TAM_01/coverage-review",
+        json={"project_id": "phase2_tamil_proj", "actor": "reviewer_demo"}
     )
     assert res.status_code == 200
 

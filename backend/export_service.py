@@ -297,12 +297,17 @@ def get_passage_edition(project_id: str, passage_id: str) -> Dict[str, Any]:
 def create_json_export(project_id: str, passage_id: str, is_draft: bool = True) -> Dict[str, Any]:
     """
     Generate and persist an immutable JSON snapshot for the given passage.
-    Enforces that reviewed export requires approved decisions on all units.
+    Enforces that reviewed export requires approved decisions on all units,
+    zero pending annotation reviews, and an active passage coverage review snapshot.
     """
-    edition_data = get_passage_edition(project_id, passage_id)
+    from backend.workflow import get_passage_readiness
 
-    if not is_draft and not edition_data["is_approved"]:
-        raise ValueError("Cannot create a reviewed export: passage has unapproved decisions.")
+    readiness = get_passage_readiness(project_id, passage_id)
+
+    if not is_draft and not readiness["is_ready_for_reviewed_export"]:
+        raise ValueError(f"Cannot create reviewed export: {'; '.join(readiness['blockers'])}")
+
+    edition_data = get_passage_edition(project_id, passage_id)
 
     conn = get_connection()
     try:
@@ -356,6 +361,11 @@ def create_json_export(project_id: str, passage_id: str, is_draft: bool = True) 
 
         now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
         export_id = f"EXP_{project_id}_{passage_id}_{int(datetime.datetime.now().timestamp() * 1000)}"
+        passage_review_id = (
+            readiness["current_coverage_review"]["passage_review_id"]
+            if readiness.get("current_coverage_review")
+            else None
+        )
 
         if curr_align and curr_align["algorithm_version"] == "fallback_whole_passage_v1":
             unit_info = ensure_whole_passage_unit(project_id, passage_id)
@@ -393,6 +403,7 @@ def create_json_export(project_id: str, passage_id: str, is_draft: bool = True) 
                 },
                 "decision_revision": latest_dec,
                 "review_event": latest_rev,
+                "coverage_review": readiness.get("current_coverage_review"),
                 "generated_text": edition_data["generated_text"],
                 "apparatus": edition_data["apparatus"],
                 "content_hash": edition_data["content_hash"]
@@ -436,6 +447,7 @@ def create_json_export(project_id: str, passage_id: str, is_draft: bool = True) 
                     "segments": align_data["segments"],
                     "review_units": align_data["units"]
                 },
+                "coverage_review": readiness.get("current_coverage_review"),
                 "generated_text": edition_data["generated_text"],
                 "apparatus": edition_data["apparatus"],
                 "content_hash": edition_data["content_hash"]
@@ -461,7 +473,7 @@ def create_json_export(project_id: str, passage_id: str, is_draft: bool = True) 
                     passage_id,
                     alignment_id_to_store,
                     json.dumps(dec_ids_to_store),
-                    None,
+                    passage_review_id,
                     proj["pack_version"],
                     1 if is_draft else 0,
                     edition_data["generated_text"],

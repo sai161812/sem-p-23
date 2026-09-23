@@ -9,6 +9,10 @@ import {
 import { AssetData, MeippuViewer, RegionData } from "./components/MeippuViewer";
 import { DecisionForm, UnitInfoData } from "./components/DecisionForm";
 import { EditionData, EditionPanel } from "./components/EditionPanel";
+import { ReadinessChecklist } from "./components/ReadinessChecklist";
+import { SourceCorrectionModal } from "./components/SourceCorrectionModal";
+import { AnnotationReviewModal } from "./components/AnnotationReviewModal";
+import { ReviewQueueModal } from "./components/ReviewQueueModal";
 
 interface HealthData {
   status: string;
@@ -71,6 +75,9 @@ export function App() {
 
   const [activeEvidenceReadingId, setActiveEvidenceReadingId] = useState<string | null>(null);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
+  const [correctingReading, setCorrectingReading] = useState<ReadingData | null>(null);
+  const [reviewingAnnotationReading, setReviewingAnnotationReading] = useState<ReadingData | null>(null);
+  const [isReviewQueueOpen, setIsReviewQueueOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -319,6 +326,15 @@ export function App() {
                   </div>
                 </div>
 
+                {/* Readiness Checklist & Governance Gate */}
+                <ReadinessChecklist
+                  projectId={selectedProjectId}
+                  passageId={passageDetail.passage_id}
+                  activeRole={role}
+                  onRefresh={refreshWorkflow}
+                  onOpenReviewQueue={() => setIsReviewQueueOpen(true)}
+                />
+
                 {/* Source Reading Columns Matrix */}
                 <div className="source-matrix">
                   {passageDetail.readings.map((reading) => (
@@ -344,6 +360,9 @@ export function App() {
                           setActiveUnitIndex(idx);
                         }
                       }}
+                      activeRole={role}
+                      onOpenCorrection={(r) => setCorrectingReading(r)}
+                      onOpenAnnotationReview={(r) => setReviewingAnnotationReading(r)}
                     />
                   ))}
                 </div>
@@ -401,6 +420,39 @@ export function App() {
             )}
           </div>
         </div>
+      )}
+
+      {/* Phase 4 Governance Modals */}
+      {correctingReading && (
+        <SourceCorrectionModal
+          projectId={selectedProjectId}
+          reading={correctingReading}
+          actor={role}
+          onClose={() => setCorrectingReading(null)}
+          onSuccess={refreshWorkflow}
+        />
+      )}
+
+      {reviewingAnnotationReading && (
+        <AnnotationReviewModal
+          projectId={selectedProjectId}
+          reading={reviewingAnnotationReading}
+          actor={role}
+          onClose={() => setReviewingAnnotationReading(null)}
+          onSuccess={refreshWorkflow}
+        />
+      )}
+
+      {isReviewQueueOpen && passageDetail && (
+        <ReviewQueueModal
+          projectId={selectedProjectId}
+          passageId={passageDetail.passage_id}
+          units={units}
+          activeRole={role}
+          onSelectUnit={(idx) => setActiveUnitIndex(idx)}
+          onClose={() => setIsReviewQueueOpen(false)}
+          onRefresh={refreshWorkflow}
+        />
       )}
     </div>
   );
