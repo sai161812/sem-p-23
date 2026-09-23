@@ -1420,6 +1420,20 @@ def record_passage_coverage_review(
                 400
             )
 
+        cur.execute(
+            """
+            SELECT reading_id FROM readings
+            WHERE project_id = ? AND passage_id = ? AND is_active = 1
+              AND transcription_method = 'ocr_draft' AND verification_status = 'unreviewed';
+            """,
+            (project_id, passage_id),
+        )
+        if cur.fetchall():
+            raise WorkflowException(
+                "Cannot record coverage review while the passage contains an unreviewed OCR draft.",
+                400,
+            )
+
         # Current alignment run
         cur.execute(
             """
@@ -1623,6 +1637,23 @@ def get_passage_readiness(project_id: str, passage_id: str) -> Dict[str, Any]:
         pending_checks = [{"reading_id": r["reading_id"], "witness_id": r["witness_id"]} for r in pending_rows]
         if pending_checks:
             blockers.append(f"Pending annotation check on {len(pending_checks)} reading(s): {', '.join(r['reading_id'] for r in pending_checks)}")
+
+        # OCR drafts are usable for comparison and draft decisions, but must never
+        # be represented as reviewed source transcriptions in a reviewed export.
+        cur.execute(
+            """
+            SELECT reading_id
+            FROM readings
+            WHERE project_id = ? AND passage_id = ? AND is_active = 1
+              AND transcription_method = 'ocr_draft' AND verification_status = 'unreviewed';
+            """,
+            (project_id, passage_id),
+        )
+        unreviewed_ocr = cur.fetchall()
+        if unreviewed_ocr:
+            blockers.append(
+                f"Unreviewed OCR draft on {len(unreviewed_ocr)} reading(s). Check the transcription against its source image before reviewed export."
+            )
 
         # 2. Check current alignment
         cur.execute(

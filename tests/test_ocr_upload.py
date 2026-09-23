@@ -65,6 +65,9 @@ def test_ocr_upload_previews_then_creates_isolated_unreviewed_project(tmp_path, 
         assert uploaded["transcription_method"] == "ocr_draft"
         assert uploaded["verification_status"] == "unreviewed"
         assert uploaded["region_ids"] == ["REG_OCR_UPLOAD"]
+        readiness = client.get(f"/api/projects/{project_id}/passages/TK_008/readiness").json()
+        assert readiness["is_ready_for_reviewed_export"] is False
+        assert any("Unreviewed OCR draft" in blocker for blocker in readiness["blockers"])
     with get_connection() as conn:
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
