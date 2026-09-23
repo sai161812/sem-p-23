@@ -10,6 +10,7 @@ import dataclasses
 import datetime
 import hashlib
 import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from backend.database import get_connection, transaction
@@ -217,12 +218,17 @@ def ensure_whole_passage_unit(project_id: str, passage_id: str) -> Dict[str, Any
         conn.close()
 
 
-def align_passage(project_id: str, passage_id: str, force_realign: bool = False) -> Dict[str, Any]:
+def align_passage(
+    project_id: str,
+    passage_id: str,
+    force_realign: bool = False,
+    db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
     """
     Compute or retrieve deterministic base-relative alignment and disjoint review units for a passage.
     Reuses current alignment run if input reading revisions/text hash match, unless force_realign is True.
     """
-    conn = get_connection()
+    conn = get_connection(db_path)
     try:
         cur = conn.cursor()
 
@@ -307,7 +313,7 @@ def align_passage(project_id: str, passage_id: str, force_realign: bool = False)
 
         algo_ver = "fallback_whole_passage_v1" if is_fallback else "deterministic_dp_grapheme_v1"
 
-        with transaction() as tx:
+        with transaction(db_path) as tx:
             # Mark previous alignment runs for this passage as stale
             tx.execute(
                 "UPDATE alignment_runs SET status = 'stale' WHERE project_id = ? AND passage_id = ?",

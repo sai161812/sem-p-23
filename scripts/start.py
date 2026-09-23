@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from backend.database import get_connection, init_db
 from backend.importer import import_pack
+from backend.workflow import align_passage
 
 
 DEFAULT_DEMO_MANIFEST = ROOT_DIR / "data" / "real_pack" / "manifest.json"
@@ -45,7 +46,36 @@ def ensure_demo_project(
         managed_assets_dir=managed_assets_dir,
         db_path=db_path,
     )
-    return {**result, "status": "created"}
+
+    conn = get_connection(db_path)
+    try:
+        passage_ids = [
+            row["passage_id"]
+            for row in conn.execute(
+                "SELECT passage_id FROM passages WHERE project_id = ? ORDER BY passage_id",
+                (DEFAULT_DEMO_PROJECT_ID,),
+            ).fetchall()
+        ]
+    finally:
+        conn.close()
+
+    for passage_id in passage_ids:
+        alignment = align_passage(
+            DEFAULT_DEMO_PROJECT_ID,
+            passage_id,
+            force_realign=True,
+            db_path=db_path,
+        )
+        if alignment["is_fallback"]:
+            raise RuntimeError(
+                f"Demo passage {passage_id} could not be prepared with fine-grained alignment"
+            )
+
+    return {
+        **result,
+        "status": "created",
+        "aligned_passages": len(passage_ids),
+    }
 
 
 def main():

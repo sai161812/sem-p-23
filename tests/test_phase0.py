@@ -50,6 +50,7 @@ def test_fresh_start_bootstraps_real_demo_once(tmp_path):
     created = ensure_demo_project(db_path=db_path, managed_assets_dir=assets_path)
     assert created["status"] == "created"
     assert created["project_id"] == DEFAULT_DEMO_PROJECT_ID
+    assert created["aligned_passages"] == 5
 
     conn = get_connection(db_path)
     try:
@@ -61,6 +62,20 @@ def test_fresh_start_bootstraps_real_demo_once(tmp_path):
         assert row["data_status"] == "real"
         assert row["is_demo_instance"] == 1
         assert conn.execute("SELECT COUNT(*) FROM passages").fetchone()[0] == 5
+        alignment_rows = conn.execute(
+            """
+            SELECT passage_id, algorithm_version
+            FROM alignment_runs
+            WHERE project_id = ? AND status = 'current'
+            ORDER BY passage_id
+            """,
+            (DEFAULT_DEMO_PROJECT_ID,),
+        ).fetchall()
+        assert len(alignment_rows) == 5
+        assert all(
+            alignment["algorithm_version"] == "deterministic_dp_grapheme_v1"
+            for alignment in alignment_rows
+        )
     finally:
         conn.close()
 
