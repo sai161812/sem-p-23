@@ -150,14 +150,15 @@ export function App() {
   };
 
   const handleOcrUploadCreated = async (projectId: string) => {
+    // The server has already created this project; close the form before any refresh can fail.
+    setIsOcrUploadOpen(false);
+    setSelectedProjectId(projectId);
     try {
       const response = await fetch("/api/projects");
       if (!response.ok) throw new Error("The new comparison was created, but the project list could not refresh.");
       setProjects(await response.json());
-      setSelectedProjectId(projectId);
-      setIsOcrUploadOpen(false);
     } catch (err: any) {
-      setError(err.message || "The new comparison was created, but could not be opened.");
+      setError(err.message || `Comparison ${projectId} was created. Refresh the page to see it in the collection list.`);
     }
   };
 
@@ -527,6 +528,9 @@ export function App() {
               </p>
               <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
                 This will clear in-progress editorial drafts, peer approvals, coverage records, and generated export snapshots.
+              </p>
+              <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
+                The source images, imported OCR, and other collections will remain.
               </p>
               {resetError && (
                 <div className="alert-box alert-error" style={{ fontSize: "12px", marginBottom: "12px" }}>

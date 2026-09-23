@@ -173,7 +173,7 @@ def create_ocr_comparison(
     base_passage = next(p for p in base["passages"] if p["passage_id"] == "TK_008")
     base_region = next(r for r in base["regions"] if r["region_id"] == "REG_CICT_8")
     base_reading = next(r for r in base["readings"] if r["reading_id"] == "R_CICT_8")
-    token = uuid.uuid4().hex[:8].upper()
+    token = uuid.uuid4().hex[:16].upper()
     project_id = f"OCR_KURAL8_{token}"
     pack_dir = get_upload_packs_dir() / project_id
     assets_dir = pack_dir / "assets"

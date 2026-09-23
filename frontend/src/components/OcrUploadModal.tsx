@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const DEMO_SOURCE = {
   label: "G. U. Pope · 1886 printed edition",
@@ -16,7 +16,7 @@ interface UploadPreview {
 
 interface OcrUploadModalProps {
   onClose: () => void;
-  onCreated: (projectId: string) => void;
+  onCreated: (projectId: string) => Promise<void> | void;
 }
 
 export const OcrUploadModal: React.FC<OcrUploadModalProps> = ({ onClose, onCreated }) => {
@@ -25,11 +25,14 @@ export const OcrUploadModal: React.FC<OcrUploadModalProps> = ({ onClose, onCreat
   const [preview, setPreview] = useState<UploadPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef(false);
   const imageUrl = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : null, [imageFile]);
   useEffect(() => () => { if (imageUrl) URL.revokeObjectURL(imageUrl); }, [imageUrl]);
 
   const request = async (mode: "preview" | "create", ocr: File | null = ocrFile, image: File | null = imageFile) => {
+    if (inFlight.current) return;
     if (!ocr || !image) { setError("Choose the OCR result and evidence image together."); return; }
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -57,11 +60,12 @@ export const OcrUploadModal: React.FC<OcrUploadModalProps> = ({ onClose, onCreat
         }
         setPreview(data.preview);
       } else {
-        onCreated(data.project_id);
+        await onCreated(data.project_id);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "The OCR files could not be opened.");
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };

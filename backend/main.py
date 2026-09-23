@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from backend.database import get_connection, get_db_path, get_managed_assets_dir, init_db
 from backend.bundled_pack import refresh_bundled_real_pack
-from backend.ocr_upload import OcrUploadError, create_ocr_comparison, validate_upload
+from backend.ocr_upload import MAX_IMAGE_BYTES, MAX_OCR_BYTES, OcrUploadError, create_ocr_comparison, validate_upload
 from backend.ocr_pack import MAX_PACK_BYTES, parse_ocr_pack
 
 DEMO_OCR_PACK = Path(__file__).resolve().parent.parent / "data" / "ocr_demo_pack" / "sempathippu-kural8-ocr.zip"
@@ -122,8 +122,8 @@ async def post_ocr_upload(
     if mode == "create" and not evidence_confirmed:
         raise HTTPException(status_code=400, detail="Confirm that the image rights and source details are accurate before creating the comparison.")
     try:
-        ocr_content = await ocr_file.read()
-        image_content = await evidence_image.read()
+        ocr_content = await ocr_file.read(MAX_OCR_BYTES + 1)
+        image_content = await evidence_image.read(MAX_IMAGE_BYTES + 1)
         if mode == "preview":
             return {"status": "preview", "preview": validate_upload(ocr_file.filename or "ocr", ocr_content, evidence_image.filename or "image", image_content)}
         parsed_year = None
