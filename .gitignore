@@ -28,6 +28,7 @@ dist-ssr/
 data/sempathippu.db
 data/managed_assets/
 data/demo/
+data/ocr_uploads/
 .audit-tests*/
 
 # OS / IDE

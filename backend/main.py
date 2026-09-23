@@ -9,13 +9,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, status
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.database import get_connection, get_db_path, get_managed_assets_dir, init_db
 from backend.bundled_pack import refresh_bundled_real_pack
+from backend.ocr_upload import OcrUploadError, create_ocr_comparison, validate_upload
 
 
 @asynccontextmanager
@@ -49,6 +50,48 @@ class HealthResponse(BaseModel):
     db_exists: bool
     version: str
     counts: Dict[str, int]
+
+
+@app.post("/api/ocr-upload")
+async def post_ocr_upload(
+    mode: str = Form(...),
+    ocr_file: UploadFile = File(...),
+    evidence_image: UploadFile = File(...),
+    source_label: str = Form(""),
+    source_title: str = Form(""),
+    source_url: str = Form(""),
+    rights_note: str = Form(""),
+    ocr_engine: str = Form(""),
+    redistribution: str = Form(""),
+    source_year: str = Form(""),
+    evidence_confirmed: bool = Form(False),
+) -> Dict[str, Any]:
+    """Preview or import one local OCR/image pair as an isolated Kural 8 demo."""
+    if mode not in {"preview", "create"}:
+        raise HTTPException(status_code=400, detail="Upload mode must be preview or create.")
+    if mode == "create" and not evidence_confirmed:
+        raise HTTPException(status_code=400, detail="Confirm that the image rights and source details are accurate before creating the comparison.")
+    try:
+        ocr_content = await ocr_file.read()
+        image_content = await evidence_image.read()
+        if mode == "preview":
+            return {"status": "preview", "preview": validate_upload(ocr_file.filename or "ocr", ocr_content, evidence_image.filename or "image", image_content)}
+        parsed_year = None
+        if source_year.strip():
+            try:
+                parsed_year = int(source_year)
+            except ValueError as exc:
+                raise OcrUploadError("Year must be a whole number.") from exc
+        result = create_ocr_comparison(
+            ocr_filename=ocr_file.filename or "ocr", ocr_content=ocr_content,
+            image_filename=evidence_image.filename or "image", image_content=image_content,
+            source_label=source_label, source_title=source_title, source_url=source_url,
+            rights_note=rights_note, ocr_engine=ocr_engine, redistribution=redistribution,
+            source_year=parsed_year,
+        )
+        return {"status": "created", **result}
+    except OcrUploadError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/health", response_model=HealthResponse)

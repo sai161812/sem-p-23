@@ -13,6 +13,7 @@ import { ReadinessChecklist } from "./components/ReadinessChecklist";
 import { SourceCorrectionModal } from "./components/SourceCorrectionModal";
 import { AnnotationReviewModal } from "./components/AnnotationReviewModal";
 import { ReviewQueueModal } from "./components/ReviewQueueModal";
+import { OcrUploadModal } from "./components/OcrUploadModal";
 
 interface ProjectData {
   project_id: string;
@@ -70,6 +71,7 @@ export function App() {
   const [correctingReading, setCorrectingReading] = useState<ReadingData | null>(null);
   const [reviewingAnnotationReading, setReviewingAnnotationReading] = useState<ReadingData | null>(null);
   const [isReviewQueueOpen, setIsReviewQueueOpen] = useState<boolean>(false);
+  const [isOcrUploadOpen, setIsOcrUploadOpen] = useState<boolean>(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState<boolean>(false);
   const [isResetting, setIsResetting] = useState<boolean>(false);
   const [resetError, setResetError] = useState<string | null>(null);
@@ -144,6 +146,18 @@ export function App() {
       }
     } catch (err: any) {
       setError(err.message);
+    }
+  };
+
+  const handleOcrUploadCreated = async (projectId: string) => {
+    try {
+      const response = await fetch("/api/projects");
+      if (!response.ok) throw new Error("The new comparison was created, but the project list could not refresh.");
+      setProjects(await response.json());
+      setSelectedProjectId(projectId);
+      setIsOcrUploadOpen(false);
+    } catch (err: any) {
+      setError(err.message || "The new comparison was created, but could not be opened.");
     }
   };
 
@@ -260,7 +274,7 @@ export function App() {
           <h1 className="brand-title brand-tamil-title" lang="ta">செம்பதிப்பு</h1>
         </div>
 
-        <div className="header-controls">
+          <div className="header-controls">
           <div className="control-group">
             <label htmlFor="project-select" className="control-label">Collection</label>
             <select
@@ -276,6 +290,10 @@ export function App() {
               ))}
             </select>
           </div>
+
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setIsOcrUploadOpen(true)}>
+            Import OCR evidence
+          </button>
 
           <div className="control-group">
             <label htmlFor="role-select" className="control-label">Role</label>
@@ -480,6 +498,9 @@ export function App() {
           onClose={() => setIsReviewQueueOpen(false)}
           onRefresh={refreshWorkflow}
         />
+      )}
+      {isOcrUploadOpen && (
+        <OcrUploadModal onClose={() => setIsOcrUploadOpen(false)} onCreated={handleOcrUploadCreated} />
       )}
 
       {/* Workspace Reset Modal */}
