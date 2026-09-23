@@ -11,7 +11,7 @@
 - **Python:** `3.12.x` (Tested with Python 3.12.10)
 - **Node.js:** `v20+` or `v24+` (Tested with Node v24.19.0, npm 11.17.0)
 - **Database:** SQLite 3 (bundled with Python; WAL mode with foreign keys enabled)
-- **Network Dependency:** **0%** — completely self-contained and offline runnable.
+- **Runtime Network Dependency:** None after dependencies are installed; the app runs locally and offline.
 
 ---
 
@@ -23,12 +23,11 @@
 pip install fastapi uvicorn pydantic jsonschema pillow regex pytest pytest-timeout httpx
 ```
 
-### Frontend Build
+### Frontend Dependencies
 ```powershell
-# Navigate to frontend and build production bundle
+# Install once; the recommended launcher builds the current interface each time
 cd frontend
 npm install
-npm run build
 cd ..
 ```
 
@@ -36,9 +35,25 @@ cd ..
 
 ## 3. Running the Application
 
-### Single-Port Offline Server (Recommended)
+### Live OCR demonstration on Windows (recommended)
+
+After completing the setup above, run this from the repository root:
+
+```powershell
+.\START_DEMO.cmd
+```
+
+The launcher builds the current interface, starts a matching server, and opens its URL. If an older server already occupies port 8770, it chooses another free port. **Use the new address printed by the launcher**, not an older browser tab; an old server can return “Method Not Allowed” for OCR uploads. Keep the terminal open during the demonstration.
+
+To show OCR integration, click **Import OCR files**. In the file chooser, open `data/ocr_demo_pack/ready_files/`, select both `kural8-ocr.xml` and `kural8-evidence.png` together (Ctrl+A in that folder), and click **Open**. After the preview appears, click **Create comparison**. The XML is raw Tesseract ALTO output, and the PNG is the image the model read. SEMPATHIPPU uses the uploaded bytes, attaches the known Pope 1886 source details for this one Kural 8 demonstration, and creates a separate comparison. The OCR remains an **unreviewed draft**; the original collection is unchanged. See [the demo-file notes](data/ocr_demo_pack/README.md) for provenance.
+
+### Manual single-port server
+
 FastAPI serves both the interactive React user interface and REST API on a single port:
 ```powershell
+cd frontend
+npm run build
+cd ..
 python scripts/start.py --demo
 ```
 Open your browser at: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
@@ -66,6 +81,7 @@ an intentionally empty database is required.
 4. **Editorial Governance:** Separate demonstration roles (`editor_demo` vs `reviewer_demo`), mandatory editorial justifications, invalidation cascades on revisions, and full-passage coverage snapshot reviews.
 5. **Lossless Exports:** Download verified critical editions with apparatus in structured JSON and namespace-adherent TEI/XML formats.
 6. **Isolated Demo Reset:** Reset demonstration state with explicit confirmation while keeping non-demo and persistent seed datasets untouched.
+7. **OCR File Import:** Preview and compare uploaded JSON/XML OCR output against its evidence image in a separate, unreviewed Kural 8 project.
 
 ---
 
@@ -114,5 +130,5 @@ Copy-Item data/sempathippu_backup.db data/sempathippu.db -Force
 
 - Authentic Tirukkural manuscript scans and transcriptions are derived from the Central Institute of Classical Tamil (CICT) digitized records (specimen `CICT-PLM-GT-001` via Zenodo 20793633) under CC BY 4.0.
 - Printed edition witness is derived from G. U. Pope's 1886 edition scans (Public Domain).
-- All real data readings are student-checked prototypes (`checked_by: Mohammed Yazer`). No institutional endorsement, palaeographic certification, or definitive critical edition claims are made.
+- Bundled real-data readings are student-checked prototypes (`checked_by: Mohammed Yazer`); newly uploaded OCR readings are explicitly **unreviewed**. No institutional endorsement, palaeographic certification, or definitive critical edition claims are made.
 - Gold answers and the holdout pack (`TK_006`) are strictly separated from runtime modules.
