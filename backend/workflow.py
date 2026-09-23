@@ -1773,3 +1773,148 @@ def get_passage_history(project_id: str, passage_id: str) -> List[Dict[str, Any]
     finally:
         conn.close()
 
+
+def reset_demo_instance(
+    project_id: str,
+    confirmed: bool,
+    actor: str = "demo_admin",
+    allow_non_demo_override: bool = False
+) -> Dict[str, Any]:
+    """
+    Reset an isolated demo project back to its clean initial state per PRD Section 13 & 15.
+    Requires explicit confirmation (`confirmed=True`).
+    Refuses to reset non-demo projects unless `allow_non_demo_override=True`.
+    Clears all decision revisions, review events, coverage reviews, export snapshots,
+    alignment runs, and custom reading revisions for the targeted demo project only.
+    Leaves other projects completely untouched.
+    """
+    if not confirmed:
+        raise WorkflowException("Confirmation required to reset demo instance. No changes made.", 400)
+
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT project_id, title, is_demo_instance, data_status FROM projects WHERE project_id = ?",
+            (project_id,)
+        )
+        p_row = cur.fetchone()
+        if not p_row:
+            raise WorkflowException(f"Project '{project_id}' not found", 404)
+
+        if not bool(p_row["is_demo_instance"]) and not allow_non_demo_override:
+            raise WorkflowException(
+                f"Project '{project_id}' is not an isolated demo instance. Non-demo projects are protected from accidental reset.",
+                403
+            )
+
+        # Clear project-specific editorial artifacts atomically
+        with transaction() as tx:
+            tx_cur = tx.cursor()
+
+            # 1. Delete export snapshots
+            tx_cur.execute("DELETE FROM export_snapshots WHERE project_id = ?", (project_id,))
+            deleted_exports = tx_cur.rowcount
+
+            # 2. Delete passage coverage reviews
+            tx_cur.execute("DELETE FROM passage_reviews WHERE project_id = ?", (project_id,))
+            deleted_coverage = tx_cur.rowcount
+
+            # 3. Delete review events for this project's decisions
+            tx_cur.execute(
+                """
+                DELETE FROM review_events
+                WHERE decision_id IN (
+                    SELECT decision_id FROM decision_revisions WHERE project_id = ?
+                )
+                """,
+                (project_id,)
+            )
+            deleted_review_events = tx_cur.rowcount
+
+            # 4. Delete decision revisions
+            tx_cur.execute("DELETE FROM decision_revisions WHERE project_id = ?", (project_id,))
+            deleted_decisions = tx_cur.rowcount
+
+            # 5. Delete review units and segments for this project's alignments
+            tx_cur.execute(
+                """
+                DELETE FROM review_units
+                WHERE alignment_id IN (
+                    SELECT alignment_id FROM alignment_runs WHERE project_id = ?
+                )
+                """,
+                (project_id,)
+            )
+            deleted_units = tx_cur.rowcount
+
+            tx_cur.execute(
+                """
+                DELETE FROM segments
+                WHERE alignment_id IN (
+                    SELECT alignment_id FROM alignment_runs WHERE project_id = ?
+                )
+                """,
+                (project_id,)
+            )
+
+            # 6. Delete alignment runs
+            tx_cur.execute("DELETE FROM alignment_runs WHERE project_id = ?", (project_id,))
+            deleted_alignments = tx_cur.rowcount
+
+            # 7. Reset readings: delete user-corrected revisions (>1), activate original revision 1
+            tx_cur.execute("DELETE FROM readings WHERE project_id = ? AND revision > 1", (project_id,))
+            tx_cur.execute(
+                """
+                UPDATE readings
+                SET is_active = 1,
+                    annotation_review_status = 'checked'
+                WHERE project_id = ? AND revision = 1
+                """,
+                (project_id,)
+            )
+
+            # 8. Record audit log event for demo reset
+            now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            tx_cur.execute(
+                """
+                INSERT INTO audit_events (
+                    project_id, entity_type, entity_id, action, actor,
+                    before_revision, after_revision, details_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    project_id,
+                    "demo_instance",
+                    project_id,
+                    "demo_reset",
+                    actor,
+                    None,
+                    1,
+                    json.dumps({
+                        "confirmed": True,
+                        "cleared_decisions": deleted_decisions,
+                        "cleared_review_events": deleted_review_events,
+                        "cleared_coverage_reviews": deleted_coverage,
+                        "cleared_exports": deleted_exports,
+                        "cleared_alignments": deleted_alignments
+                    }),
+                    now_iso
+                )
+            )
+
+        return {
+            "status": "ok",
+            "message": f"Demo project '{project_id}' successfully reset to clean state.",
+            "project_id": project_id,
+            "cleared_entities": {
+                "decisions": deleted_decisions,
+                "review_events": deleted_review_events,
+                "coverage_reviews": deleted_coverage,
+                "exports": deleted_exports,
+                "alignments": deleted_alignments
+            }
+        }
+    finally:
+        conn.close()
+

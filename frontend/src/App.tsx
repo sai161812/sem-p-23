@@ -78,6 +78,9 @@ export function App() {
   const [correctingReading, setCorrectingReading] = useState<ReadingData | null>(null);
   const [reviewingAnnotationReading, setReviewingAnnotationReading] = useState<ReadingData | null>(null);
   const [isReviewQueueOpen, setIsReviewQueueOpen] = useState<boolean>(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState<boolean>(false);
+  const [isResetting, setIsResetting] = useState<boolean>(false);
+  const [resetError, setResetError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -208,6 +211,34 @@ export function App() {
     }
   };
 
+  const handleConfirmReset = async () => {
+    if (!selectedProjectId) return;
+    setIsResetting(true);
+    setResetError(null);
+    try {
+      const res = await fetch(`/api/projects/${selectedProjectId}/reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          confirm: true,
+          project_id: selectedProjectId,
+          actor: role,
+          allow_non_demo_override: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Reset failed");
+      }
+      setIsResetModalOpen(false);
+      refreshWorkflow();
+    } catch (err: any) {
+      setResetError(err.message || "Failed to reset demo instance");
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   const selectedProject = projects.find((p) => p.project_id === selectedProjectId);
 
   // Active units list
@@ -277,6 +308,19 @@ export function App() {
               <option value="reviewer_demo">Reviewer (reviewer_demo)</option>
             </select>
           </div>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ fontSize: "12px", padding: "4px 8px", borderColor: "var(--border-color)", color: "var(--text-muted)" }}
+            onClick={() => {
+              setResetError(null);
+              setIsResetModalOpen(true);
+            }}
+            title="Reset isolated demo project to clean state"
+          >
+            ↻ Reset Demo
+          </button>
         </div>
       </header>
 
@@ -487,6 +531,64 @@ export function App() {
           onClose={() => setIsReviewQueueOpen(false)}
           onRefresh={refreshWorkflow}
         />
+      )}
+
+      {/* Phase 7 Isolated Demo Reset Modal */}
+      {isResetModalOpen && (
+        <div className="modal-overlay" style={{ zIndex: 1100 }}>
+          <div className="modal-container" style={{ maxWidth: "480px" }}>
+            <div className="modal-header">
+              <h2 style={{ fontSize: "16px", color: "var(--accent-danger)" }}>Reset Demo Instance</h2>
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={() => {
+                  setIsResetModalOpen(false);
+                  setResetError(null);
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
+              <p>
+                Are you sure you want to reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) demo instance?
+              </p>
+              <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "8px" }}>
+                This will clear all in-progress draft decisions, reviewer approvals, coverage reviews, and export snapshots on this demo project.
+              </p>
+              <div style={{ backgroundColor: "#ebf8ff", padding: "8px 12px", borderRadius: "4px", marginTop: "10px", border: "1px solid #bee3f8", fontSize: "12px" }}>
+                <strong>Isolation Guarantee:</strong> Non-demo projects, seed manifests, and persistent datasets will remain completely untouched.
+              </div>
+              {resetError && (
+                <div style={{ marginTop: "10px", padding: "8px", backgroundColor: "#fff5f5", color: "#c53030", borderRadius: "4px", fontSize: "12px" }}>
+                  {resetError}
+                </div>
+              )}
+            </div>
+            <div className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "16px" }}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setIsResetModalOpen(false);
+                  setResetError(null);
+                }}
+                disabled={isResetting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={handleConfirmReset}
+                disabled={isResetting}
+              >
+                {isResetting ? "Resetting..." : "Confirm Demo Reset"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

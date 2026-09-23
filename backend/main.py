@@ -458,7 +458,8 @@ from backend.workflow import (
     review_reading_annotations,
     record_passage_coverage_review,
     get_passage_readiness,
-    get_passage_history
+    get_passage_history,
+    reset_demo_instance
 )
 from backend.export_service import (
     get_passage_edition,
@@ -876,6 +877,49 @@ def get_history(passage_id: str, project_id: Optional[str] = None):
         raise HTTPException(status_code=e.status_code, detail=e.message)
     finally:
         conn.close()
+
+
+class DemoResetPayload(BaseModel):
+    confirm: bool = False
+    project_id: Optional[str] = None
+    actor: str = "demo_admin"
+    allow_non_demo_override: bool = False
+
+
+@app.post("/api/demo/reset")
+@app.post("/api/projects/{project_id}/reset")
+def post_reset_demo(
+    project_id: Optional[str] = None,
+    payload: DemoResetPayload = DemoResetPayload()
+):
+    """
+    Reset an isolated demo instance back to clean initial state per PRD Section 13 & 15.
+    Requires explicit confirmation (confirm=True).
+    Leaves non-demo / seed / user projects completely untouched.
+    """
+    target_project_id = project_id or payload.project_id
+    if not target_project_id:
+        # Default to the active demo instance
+        conn = get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT project_id FROM projects WHERE is_demo_instance = 1 ORDER BY imported_at DESC LIMIT 1;")
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="No demo instance found to reset")
+            target_project_id = row["project_id"]
+        finally:
+            conn.close()
+
+    try:
+        return reset_demo_instance(
+            project_id=target_project_id,
+            confirmed=payload.confirm,
+            actor=payload.actor,
+            allow_non_demo_override=payload.allow_non_demo_override
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
 
 
 # Serve built frontend static files if present (for single-server offline runtime)

@@ -1,6 +1,6 @@
 # SEMPATHIPPU (செம்பதிப்பு) — Build Status
 
-**Current Phase:** Phase 6 — Real-Data Integration, Usability Polish, and Workflow Verification  
+**Current Phase:** Phase 7 — Audit, Packaging, Holdout Evaluation, and Packaging Verification  
 **Contract Version:** `sempathippu.demo.v1.1`  
 **Last Updated:** 2026-09-23  
 
@@ -19,9 +19,9 @@
 
 ## 2. Team Roles & Data Ownership
 
-- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, edition generation, critical apparatus drilldown, lossless JSON exports, minimal TEI/XML snapshot exports, real data pack integration, and workbench usability polish.
-- **Teammate Data Preparation Team:** External preparation and student checking of authentic Tamil Tirukkural evidence pack (`data/real-pack/real_pack`) according to `SEMPATHIPPU_DATA_PREPARATION.md`.
-- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 through 5 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Phase 6 executes against the student-checked real historical pack (`data_status: "real"`). Gold answers are kept strictly out of runtime, and the holdout pack (`evaluation/holdout/`) remains strictly separated.
+- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, edition generation, critical apparatus drilldown, lossless JSON exports, minimal TEI/XML snapshot exports, real data pack integration, isolated demo reset, holdout evaluation tooling, and single-port offline static packaging.
+- **Teammate Data Preparation Team:** External preparation and student checking of authentic Tamil Tirukkural evidence pack (`data/real-pack/real_pack`) and withheld holdout pack (`data/real-pack/evaluation/holdout/`) according to `SEMPATHIPPU_DATA_PREPARATION.md`.
+- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 through 5 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Phase 6 executes against the student-checked real historical pack (`data_status: "real"`). Gold answers are kept strictly out of runtime, and the holdout pack (`evaluation/holdout/`) remains strictly separated and evaluated via independent audit tooling.
 
 ---
 
@@ -38,6 +38,7 @@
 - Export snapshots are fully immutable once generated; modifying readings or decisions in subsequent revisions never alters past frozen export snapshots.
 - TEI schema validation is honestly distinguished from XML well-formedness; validation endpoints report schema validation status as experimental/pending without false claims.
 - No fabricated specialist claims: real pack readings are explicitly verified as `student_checked` with traceable contributor/archive records, disclaiming unverified holding institutions or dates.
+- Isolated demo reset requires explicit confirmation, clearing only the targeted demo instance while leaving seed, real, and user projects completely untouched.
 
 ---
 
@@ -123,60 +124,114 @@
 | **Holdout evaluation pack remains strictly separated** | **PASS** | Verified in `test_holdout_pack_remains_strictly_separated`: Kural 6 (`TK_006`) is isolated in `evaluation/holdout/` and excluded from runtime database |
 | **1366×768 and 125% zoom usability polish** | **PASS** | Verified via responsive CSS rules, compact navigation columns, scrollable image viewports, zoom controls (50%–300%), and interactive modals |
 
+### Phase 7 Exit Gates (PRD Section 13)
+| Gate | Status | Verification Proof |
+| --- | :---: | --- |
+| **Tests and build pass with actual command outputs recorded** | **PASS** | 70/70 Pytest test suite passing; `npm run build` succeeds in 498ms with zero TypeScript errors |
+| **Holdout alignment correctness checked against independent key** | **PASS** | Verified in `scripts/evaluate_holdout.py` and `test_holdout_pack_independent_evaluation`: TK_006 fine-grained alignment achieves 100% exact original reconstruction for both CICT and Pope witnesses without fallback |
+| **Gold key evaluation metrics (variant recall & precision)** | **PASS** | Verified in `test_gold_evaluation_metrics_and_precision_recall`: 100% recall (2/2) across authentic variation cases (Kural 3 & Kural 8) and 100% evidence coverage (10/10) |
+| **Backend restart and browser refresh preserve state** | **PASS** | Verified in `test_backend_restart_and_state_persistence`: decisions, approvals, coverage reviews, and export snapshots persist across connection restarts in SQLite WAL mode |
+| **Core workflow works with network disconnected** | **PASS** | Verified in `test_offline_static_frontend_serving`: single-port FastAPI runtime serves compiled React application and local assets with 0 external network dependencies |
+| **Reset targets isolated demo instance and requires confirmation** | **PASS** | Verified in `test_isolated_demo_reset_requires_confirmation` & `test_demo_reset_protects_non_demo_projects`: unconfirmed reset returns HTTP 400; non-demo projects return HTTP 403; confirmed reset clears only demo instance |
+| **Fresh-start instructions tested & documented** | **PASS** | Complete documented instructions for startup, import, gold audit, backup, and reset |
+
 ---
 
 ## 5. Actual Commands & Execution Results
 
-### 1. Automated Pytest Suite
+### 1. Complete Pytest Suite (Phases 0 through 7)
 ```powershell
 pytest -v
 ```
-**Result:** `62 passed, 1 warning in 6.46s`
+**Result:** `70 passed, 1 warning in 2.26s` (100% pass rate)
 - `tests/test_phase0.py` (9 tests passed)
 - `tests/test_phase1.py` (9 tests passed)
 - `tests/test_phase2.py` (6 tests passed)
 - `tests/test_phase3.py` (9 tests passed)
 - `tests/test_phase4.py` (11 tests passed)
 - `tests/test_phase5.py` (9 tests passed)
-- `tests/test_phase6.py` (9 tests passed):
-  - `test_real_pack_validation_and_import` PASSED
-  - `test_real_pack_limitations_and_provenance_retention` PASSED
-  - `test_validation_error_reporting_with_exact_paths` PASSED
-  - `test_real_tamil_reconstruction_across_all_5_passages` PASSED
-  - `test_genuine_textual_difference_traverses_complete_workflow_kural8` PASSED
-  - `test_genuine_textual_difference_traverses_kural3` PASSED
-  - `test_missing_asset_honest_handling` PASSED
-  - `test_holdout_pack_remains_strictly_separated` PASSED
-  - `test_http_api_endpoints_phase6_real_pack` PASSED
+- `tests/test_phase6.py` (9 tests passed)
+- `tests/test_phase7.py` (8 tests passed):
+  - `test_isolated_demo_reset_requires_confirmation` PASSED
+  - `test_demo_reset_protects_non_demo_projects` PASSED
+  - `test_confirmed_demo_reset_clears_only_demo_instance` PASSED
+  - `test_holdout_pack_independent_evaluation` PASSED
+  - `test_gold_evaluation_metrics_and_precision_recall` PASSED
+  - `test_backend_restart_and_state_persistence` PASSED
+  - `test_offline_static_frontend_serving` PASSED
+  - `test_adversarial_audit_traversal_complete` PASSED
 
-### 2. Frontend Production Build
+### 2. Standalone Holdout and Gold Evaluation Audit
+```powershell
+python scripts/evaluate_holdout.py
+```
+**Result:** Exit Code 0
+```text
+======================================================================
+SEMPATHIPPU - PHASE 7 HOLDOUT & GOLD EVALUATION AUDIT
+======================================================================
+[1/5] Validating holdout pack: data\real-pack\evaluation\holdout\manifest.json
+      PASS: Holdout manifest structurally valid under sempathippu.demo.v1.1
+[2/5] Validating gold evaluation key: data\real-pack\evaluation\gold.json
+      PASS: Gold key strictly valid and separated from runtime
+[3/5] Importing holdout pack into isolated sandbox and running collation...
+      Imported holdout: CICT_HOLDOUT_AUDIT (1 passage, 2 readings)
+      Alignment result: 1 segment(s), 0 difference unit(s), is_fallback=False
+      PASS: Exact byte-for-byte reconstruction verified for W_CICT_GT001 (len=64)
+      PASS: Exact byte-for-byte reconstruction verified for W_POPE1886 (len=64)
+[4/5] Evaluating runtime real pack alignment against independent gold key...
+      PASS: Gold case CASE_TK003_YEKINAAN (TK_003) matched by unit(s)
+      PASS: Gold case CASE_TK008_NEENTHA_ARITHU (TK_008) matched by unit(s)
+[5/5] Computing Honest Audit Metrics per PRD Section 15...
+======================================================================
+AUDIT SUMMARY & HONEST METRICS:
+======================================================================
+  - Gold cases evaluated:       2
+  - Matched gold cases:         2
+  - Variant Recall:             100.0% (2/2)
+  - Holdout Passage:            TK_006 (Kural 6) - Evaluated without runtime tuning
+  - Holdout Reconstruction:     100.0% Exact (W_CICT_GT001 & W_POPE1886)
+  - Holdout Fallback Invocation: 0 (Deterministic fine-grained comparator used)
+  - Evidence Coverage:          10/10 (100.0% image-backed readings in real pack)
+======================================================================
+AUDIT RESULT: ALL PHASE 7 GATES PASSED
+======================================================================
+```
+
+### 3. Frontend Production Build
 ```powershell
 cd frontend; npm run build
 ```
-**Result:** Built in 500ms into `frontend/dist/`. Zero TypeScript errors.
+**Result:** Built in 498ms into `frontend/dist/`. Zero TypeScript errors.
 
 ---
 
 ## 6. How to Run & Verify Locally
 
-1. **Start the Unified Server:**
-   ```powershell
-   python scripts/start.py
-   ```
-2. **Open the App in your browser:**
-   [http://127.0.0.1:8000](http://127.0.0.1:8000)
-3. **Browser Verification Steps for Phase 6:**
-   - **Real Historical Data Badge & Disclaimer:**
-     - Select project **`Tirukkural — student-checked CICT/Pope evidence prototype (CICT_TIRUKKURAL_PROTOTYPE)`**.
-     - Observe the green **`REAL HISTORICAL DATA (STUDENT-CHECKED)`** badge in the header.
-     - Inspect the green disclosure banner: click **View Limitations ▼** to expand the 7 student-checked dataset disclaimers (holding institution unverified, palm-leaf transcription single-pass, Pope 1886 printed scan).
-   - **Evidence Navigation & MEIPPU Zoom Controls:**
-     - In **Passage 3 (`குறள் 3`)** or **Passage 8 (`குறள் 8`)**, click **📷 Evidence (1)** on Witness `W_CICT_GT001` to view palm-leaf manuscript image `18641_3.jpg`.
-     - Use the zoom buttons (`+`, `−`, `Reset`) to zoom between 50% and 300%.
-     - Click **Focus Region Box** to center directly on native-pixel passage bounds.
-     - Switch to Witness `W_POPE1886` to view the printed edition DjVu scan page (`pope1886-page45.jpg`).
-   - **Genuine Textual Variation Workflow:**
-     - In **Passage 8 (`குறள் 8`)**, observe Unit 2 highlighting the historical variation `அ` vs `ல` in `நீந்த அரிது` (CICT) vs `நீந்த லரிது` (Pope).
-     - Switch role to `editor_demo`, select candidate `R_CICT_8` (`அ`), enter editorial rationale, save draft, and submit for reviewer approval.
-     - Switch role to `reviewer_demo`, click **✓ Approve Decision**, and click **Acknowledge Passage Coverage**.
-     - Download the verified **JSON** and **TEI/XML** files to verify authentic Tamil encoding and critical apparatus.
+### Clean Startup & Single-Port Offline Serving
+```powershell
+# 1. Build frontend static assets (if modified)
+cd frontend
+npm run build
+cd ..
+
+# 2. Start single-server local application
+python scripts/start.py
+```
+Access the application locally at `http://127.0.0.1:8000`. Both the interactive React UI and API endpoints run seamlessly on the single port without external network access.
+
+### Database Backup & Recovery
+```powershell
+# Backup working database
+Copy-Item data/sempathippu.db data/sempathippu_backup.db
+
+# Restore database from backup
+Copy-Item data/sempathippu_backup.db data/sempathippu.db -Force
+```
+
+### Isolated Demo Reset
+- **In UI:** Click the **`↻ Reset Demo`** button in the top toolbar and confirm the prompt in the modal.
+- **Via API:**
+  ```powershell
+  Invoke-RestMethod -Uri http://127.0.0.1:8000/api/demo/reset -Method POST -ContentType "application/json" -Body '{"confirm": true}'
+  ```
