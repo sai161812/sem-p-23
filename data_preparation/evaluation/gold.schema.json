@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["purpose", "schema_version", "cases"],
+  "properties": {
+    "purpose": {"type": "string"},
+    "schema_version": {"const": "sempathippu.demo.v1.1"},
+    "cases": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/case"}
+    }
+  },
+  "$defs": {
+    "safe_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"},
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_grapheme", "end_grapheme"],
+      "properties": {
+        "start_grapheme": {"type": "integer", "minimum": 0},
+        "end_grapheme": {"type": "integer", "minimum": 0}
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reading_id", "span", "literal_excerpt"],
+      "properties": {
+        "reading_id": {"$ref": "#/$defs/safe_id"},
+        "span": {"$ref": "#/$defs/span"},
+        "literal_excerpt": {"type": "string"}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "passage_id",
+        "base_reading_id",
+        "compared_reading_id",
+        "base_span",
+        "members",
+        "operation",
+        "scholarly_type",
+        "classification_status",
+        "source_condition",
+        "reason",
+        "checked_by",
+        "source_region_ids"
+      ],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/safe_id"},
+        "passage_id": {"$ref": "#/$defs/safe_id"},
+        "base_reading_id": {"$ref": "#/$defs/safe_id"},
+        "compared_reading_id": {"$ref": "#/$defs/safe_id"},
+        "base_span": {"$ref": "#/$defs/span"},
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/member"}
+        },
+        "operation": {"enum": ["substitution", "insertion", "deletion", "equal"]},
+        "scholarly_type": {"type": ["string", "null"], "enum": ["orthographic", "substantive", "unclassified", null]},
+        "classification_status": {"enum": ["student_provisional", "specialist_confirmed"]},
+        "source_condition": {"enum": ["clear", "unclear", "damaged", "not_available"]},
+        "reason": {"type": "string"},
+        "checked_by": {"type": "string"},
+        "source_region_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/safe_id"}
+        }
+      }
+    }
+  }
+}

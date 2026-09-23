@@ -1,0 +1,18 @@
+{
+  "schema_version": "sempathippu.demo.v1.1",
+  "pack_id": "REAL_TEMPLATE",
+  "pack_version": 1,
+  "title": "NOT READY — real evidence pack template",
+  "data_status": "real",
+  "normalization_policy": "nfc_whitespace_v1",
+  "prepared_by": "Unassigned human preparer (template only)",
+  "limitations": [
+    "Template only: no historical witness, reading, asset, or evidence claim has been entered.",
+    "Do not distribute or present this as a verified historical data pack."
+  ],
+  "witnesses": [],
+  "passages": [],
+  "assets": [],
+  "regions": [],
+  "readings": []
+}

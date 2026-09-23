@@ -1,0 +1,30 @@
+{
+  "status": "synthetic software fixtures only; no historical claim",
+  "legend": {
+    "PASS": "fixture must validate successfully",
+    "EXPECTED-FAIL": "isolated regression test must be rejected with a specific error"
+  },
+  "cases": [
+    {"id": "starter", "fixture_path": "synthetic/manifest.json", "expected_result": "PASS", "rule": "exact PRD text-only starter remains importable"},
+    {"id": "agree", "fixture_path": "synthetic/full_test_pack/manifest.json#P_AGREE", "expected_result": "PASS", "rule": "all sources agree"},
+    {"id": "substitution", "fixture_path": "synthetic/full_test_pack/manifest.json#P_SUB", "expected_result": "PASS", "rule": "one substitution"},
+    {"id": "insertion_start", "fixture_path": "synthetic/full_test_pack/manifest.json#P_INS_START", "expected_result": "PASS", "rule": "insertion at start"},
+    {"id": "insertion_middle", "fixture_path": "synthetic/full_test_pack/manifest.json#P_INS_MID", "expected_result": "PASS", "rule": "insertion in middle"},
+    {"id": "insertion_end", "fixture_path": "synthetic/full_test_pack/manifest.json#P_INS_END", "expected_result": "PASS", "rule": "insertion at end"},
+    {"id": "deletion", "fixture_path": "synthetic/full_test_pack/manifest.json#P_DELETE", "expected_result": "PASS", "rule": "textual deletion counterpart"},
+    {"id": "repeated", "fixture_path": "synthetic/full_test_pack/manifest.json#P_REPEAT", "expected_result": "PASS", "rule": "repeated-token ambiguity"},
+    {"id": "whitespace", "fixture_path": "synthetic/full_test_pack/manifest.json#P_SPACE", "expected_result": "PASS", "rule": "original whitespace preserved and helper normalized"},
+    {"id": "unicode_nfc", "fixture_path": "synthetic/full_test_pack/manifest.json#P_NFC", "expected_result": "PASS", "rule": "canonical Unicode equivalence"},
+    {"id": "tamil_grapheme", "fixture_path": "synthetic/full_test_pack/manifest.json#P_TAMIL", "expected_result": "PASS", "rule": "generic Tamil extended grapheme rendering; not a quotation"},
+    {"id": "unclear", "fixture_path": "synthetic/full_test_pack/manifest.json#P_UNCLEAR", "expected_result": "PASS", "rule": "unclear marker covered by structured annotation"},
+    {"id": "damage", "fixture_path": "synthetic/full_test_pack/manifest.json#P_DAMAGE", "expected_result": "PASS", "rule": "damage condition remains separate from comparison"},
+    {"id": "unavailable", "fixture_path": "synthetic/full_test_pack/manifest.json#P_UNAVAILABLE", "expected_result": "PASS", "rule": "not_available is not omission"},
+    {"id": "reordered", "fixture_path": "synthetic/full_test_pack/manifest.json#P_REORDER", "expected_result": "PASS", "rule": "reordering remains literal input"},
+    {"id": "html_text", "fixture_path": "synthetic/full_test_pack/manifest.json#P_HTML", "expected_result": "PASS", "rule": "HTML-like source is data"},
+    {"id": "bad_hash", "fixture_path": "tests/test_data_tooling.py::test_bad_hash_wrong_dimensions_and_out_of_bounds_fail", "expected_result": "EXPECTED-FAIL", "rule": "hash mismatch rejected"},
+    {"id": "missing_asset", "fixture_path": "tests/test_data_tooling.py::test_unsafe_or_missing_asset_path_fails", "expected_result": "EXPECTED-FAIL", "rule": "missing local image rejected"},
+    {"id": "out_of_bounds", "fixture_path": "tests/test_data_tooling.py::test_bad_hash_wrong_dimensions_and_out_of_bounds_fail", "expected_result": "EXPECTED-FAIL", "rule": "region outside decoded image rejected"},
+    {"id": "duplicate_id", "fixture_path": "tests/test_data_tooling.py::test_core_failure_modes", "expected_result": "EXPECTED-FAIL", "rule": "duplicate global ID rejected"},
+    {"id": "dangling_reference", "fixture_path": "tests/test_data_tooling.py::test_core_failure_modes", "expected_result": "EXPECTED-FAIL", "rule": "dangling entity reference rejected"}
+  ]
+}

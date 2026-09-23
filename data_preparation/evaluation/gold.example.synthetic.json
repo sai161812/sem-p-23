@@ -1,0 +1,24 @@
+{
+  "purpose": "SYNTHETIC EVALUATION EXAMPLE ONLY — never a runtime input and no historical claim",
+  "schema_version": "sempathippu.demo.v1.1",
+  "cases": [
+    {
+      "case_id": "SYN_EQUAL_01",
+      "passage_id": "P_SYN_EQUAL",
+      "base_reading_id": "R_SYN_BASE",
+      "compared_reading_id": "R_SYN_OTHER",
+      "base_span": {"start_grapheme": 0, "end_grapheme": 5},
+      "members": [
+        {"reading_id": "R_SYN_BASE", "span": {"start_grapheme": 0, "end_grapheme": 5}, "literal_excerpt": "alpha"},
+        {"reading_id": "R_SYN_OTHER", "span": {"start_grapheme": 0, "end_grapheme": 5}, "literal_excerpt": "alpha"}
+      ],
+      "operation": "equal",
+      "scholarly_type": null,
+      "classification_status": "student_provisional",
+      "source_condition": "clear",
+      "reason": "Generated agreement-control example for gold-key structure testing",
+      "checked_by": "Synthetic fixture generator",
+      "source_region_ids": []
+    }
+  ]
+}
