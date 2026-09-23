@@ -14,14 +14,6 @@ import { SourceCorrectionModal } from "./components/SourceCorrectionModal";
 import { AnnotationReviewModal } from "./components/AnnotationReviewModal";
 import { ReviewQueueModal } from "./components/ReviewQueueModal";
 
-interface HealthData {
-  status: string;
-  database: string;
-  db_exists: boolean;
-  version: string;
-  counts: Record<string, number>;
-}
-
 interface ProjectData {
   project_id: string;
   pack_id: string;
@@ -62,7 +54,6 @@ interface PassageDetailResponse {
 export function App() {
   const passageRequest = useRef(0);
   const [role, setRole] = useState<"editor_demo" | "reviewer_demo">("editor_demo");
-  const [health, setHealth] = useState<HealthData | null>(null);
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [passages, setPassages] = useState<PassageSummary[]>([]);
@@ -117,10 +108,10 @@ export function App() {
       if (!healthRes.ok) throw new Error(`Health check failed: ${healthRes.status}`);
       if (!projectsRes.ok) throw new Error(`Projects fetch failed: ${projectsRes.status}`);
 
-      const healthData: HealthData = await healthRes.json();
+      const healthData: { status: string } = await healthRes.json();
+      if (healthData.status !== "ok") throw new Error("Collection database is unavailable");
       const projectsData: ProjectData[] = await projectsRes.json();
 
-      setHealth(healthData);
       setProjects(projectsData);
 
       if (projectsData.length > 0) {
@@ -269,20 +260,9 @@ export function App() {
           <h1 className="brand-title brand-tamil-title" lang="ta">செம்பதிப்பு</h1>
         </div>
 
-        <div className="header-context">
-          <span className="header-context-label">Active corpus</span>
-          <span className="header-meta-text">
-            {selectedProject ? selectedProject.title : "Critical Edition Workbench"}
-          </span>
-          <span className="header-meta-tag">v1.1</span>
-          {health?.status !== "ok" && (
-            <span className="header-offline-tag">Offline</span>
-          )}
-        </div>
-
         <div className="header-controls">
           <div className="control-group">
-            <label htmlFor="project-select" className="control-label">Project</label>
+            <label htmlFor="project-select" className="control-label">Collection</label>
             <select
               id="project-select"
               className="select-input"
@@ -320,7 +300,7 @@ export function App() {
               }}
               title="Reset workspace to clean initial state"
             >
-              Reset Workspace
+              Reset demo
             </button>
           )}
         </div>
@@ -328,7 +308,7 @@ export function App() {
 
       {loading && (
         <div className="state-loading">
-          Loading workbench data...
+          Opening collection...
         </div>
       )}
 
@@ -355,26 +335,19 @@ export function App() {
                 <div className="passage-header-card">
                   <div className="passage-header-top">
                     <div className="passage-title-group">
-                      <div className="passage-eyebrow">
-                        {passageDetail.work} · Passage {passageDetail.canonical_number}
+                      <div className="passage-eyebrow" lang="ta">
+                        {passageDetail.work === "Tirukkural" ? "திருக்குறள்" : passageDetail.work} / {passageDetail.canonical_number}
                       </div>
                       <h2 className="passage-main-title">
                         {passageDetail.display_title}
                       </h2>
                     </div>
-                    <div className="passage-header-tags">
-                      {passageDetail.alignment && (
-                        <span className="tag-neutral">
-                          Algorithm {passageDetail.alignment.algorithm_version}
-                        </span>
-                      )}
-                      <span className="tag-neutral">
-                        Base: {passageDetail.base_reading_id}
-                      </span>
-                    </div>
                   </div>
                   <div className="passage-meta-info">
-                    {passageDetail.readings.length} compared witnesses <span aria-hidden="true">·</span> {units.length} collation units
+                    {passageDetail.readings.length} sources compared <span aria-hidden="true">·</span> {units.length} {units.length === 1 ? "reading difference" : "reading differences"}
+                    {passageDetail.alignment && (
+                      <> <span aria-hidden="true">·</span> {passageDetail.alignment.is_fallback ? "Whole passage comparison" : "Detailed comparison"}</>
+                    )}
                   </div>
                 </div>
 

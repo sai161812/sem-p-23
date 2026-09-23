@@ -15,12 +15,14 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.database import get_connection, get_db_path, get_managed_assets_dir, init_db
+from backend.bundled_pack import refresh_bundled_real_pack
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Ensure database schema is initialized on startup."""
     init_db()
+    refresh_bundled_real_pack()
     yield
 
 

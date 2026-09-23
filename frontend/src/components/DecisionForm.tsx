@@ -260,17 +260,16 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Header */}
       <div className="workbench-header">
         <div>
-          <div className="section-kicker">Editorial judgement</div>
-          <h2 className="workbench-title">Editorial Decision Workbench</h2>
-          <div className="workbench-subtitle">
-            Collation Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}
-            <span className="tag-neutral">{status.toUpperCase()}</span>
+          <div className="section-kicker">Textual collation</div>
+          <h2 className="workbench-title">Choose the reading</h2>
+          <div className="workbench-subtitle" title={`Collation unit ${currentUnit.unit_id} · ${currentUnit.unit_type}`}>
+            Reading {activeUnitIndex + 1} of {activeUnits.length} · <span className="tag-neutral">{status.toUpperCase()}</span>
           </div>
         </div>
 
         {latest && (
           <div className="revision-text">
-            Revision {latest.revision} · {latest.actor}
+            Revision {latest.revision} · {latest.actor === "editor_demo" ? "Editor" : latest.actor === "reviewer_demo" ? "Reviewer" : latest.actor}
           </div>
         )}
       </div>
@@ -283,7 +282,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
       {/* Candidate Readings Options */}
       <div className="section-block">
-        <label className="section-label">Candidate Reading Selection:</label>
+        <label className="section-label">Compared readings</label>
         <div className="candidates-list">
           {currentUnit.candidates.map((cand) => {
             const isSelected = chosen === cand.candidate_id;
@@ -316,7 +315,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                       }}
                       title="Inspect witness facsimile evidence"
                     >
-                      Facsimile
+                      View image
                     </button>
                   )}
                 </div>
@@ -332,7 +331,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Editorial Classification & Reason */}
       <div className="section-grid">
         <div className="field-group">
-          <label className="field-label">Variant Classification:</label>
+          <label className="field-label">Type of difference</label>
           <select
             className="select-input"
             style={{ width: "100%", maxWidth: "360px" }}
@@ -349,12 +348,12 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
       <div className="field-group">
         <label className="field-label">
-          Editorial Rationale:
+          Reason for choice
         </label>
         <textarea
           className="textarea-input"
           rows={3}
-          placeholder="State philological rationale for chosen reading or unresolved state..."
+          placeholder="Explain the chosen reading or why the evidence remains uncertain..."
           value={reason}
           disabled={status === "approved" && activeRole === "editor_demo"}
           onChange={(e) => setReason(e.target.value)}
@@ -369,7 +368,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           onClick={handleSaveDraft}
           disabled={submitting}
         >
-          {latest ? "Save Draft Revision" : "Save Initial Draft"}
+          {latest ? "Save revision" : "Save draft"}
         </button>
 
         {latest && (status === "draft" || status === "returned") && (
@@ -394,7 +393,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
           {activeRole === latest.actor ? (
             <div className="alert-box alert-error">
-              <strong>Actor Conflict Safeguard:</strong> You authored this decision (<code>{latest.actor}</code>). Editorial policy requires peer review. Switch role in header to Reviewer.
+              You authored this decision. Another reviewer must approve it; switch to the Reviewer role only if a different person is reviewing.
             </div>
           ) : (
             <>
@@ -435,8 +434,8 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Historical Review Feedback Display */}
       {currentUnit.latest_review_event && (
         <div className="review-history-note">
-          Latest Review: <strong>{currentUnit.latest_review_event.action.toUpperCase()}</strong> by{" "}
-          <code>{currentUnit.latest_review_event.actor}</code> ({currentUnit.latest_review_event.reason})
+          Latest review: <strong>{currentUnit.latest_review_event.action === "approve" ? "Approved" : "Returned"}</strong> by{" "}
+          {currentUnit.latest_review_event.actor === "reviewer_demo" ? "Reviewer" : currentUnit.latest_review_event.actor} ({currentUnit.latest_review_event.reason})
         </div>
       )}
     </div>

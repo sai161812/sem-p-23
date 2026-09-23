@@ -89,6 +89,13 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 }) => {
   const { witness } = reading;
   const isImageBacked = reading.region_ids && reading.region_ids.length > 0;
+  const verificationLabel = reading.verification_status === "specialist_checked"
+    ? "Specialist checked"
+    : reading.verification_status === "student_checked"
+      ? "Transcription checked"
+      : reading.verification_status === "synthetic"
+        ? "Reference text"
+        : "Transcription unreviewed";
 
   const unitBySegId = React.useMemo(() => {
     const map: Record<string, string> = {};
@@ -113,9 +120,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         </div>
         <div className="source-title-row">
           <span className="witness-label">{witness.label}</span>
-          <span className="tag-neutral">
-            {witness.kind.replace("_", " ")}
-          </span>
+          <span className="witness-kind">{witness.kind.replace("_", " ")}</span>
         </div>
 
         <div className="witness-details">
@@ -136,55 +141,27 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
           )}
         </div>
 
-        <div className="source-badges-row">
-          <span className="tag-neutral">
-            r{reading.revision}
-          </span>
-          {reading.is_base && (
-            <span className="tag-neutral tag-base">Alignment Base</span>
-          )}
-          {reading.verification_status === "student_checked" ? (
-            <span
-              className="tag-neutral"
-              title={reading.check_note ? `Verified: ${reading.check_note}` : "Transcribed and verified against source witness"}
-            >
-              Collated & Verified
-            </span>
-          ) : reading.verification_status === "specialist_checked" ? (
-            <span className="tag-neutral">
-              Palaeographically Certified
-            </span>
-          ) : reading.verification_status === "synthetic" ? (
-            <span className="tag-neutral">
-              Reference Benchmark
-            </span>
-          ) : null}
+        <div className="source-review-line">
+          <span>{verificationLabel}</span>
+          <span aria-hidden="true" className="source-review-separator">/</span>
+          <span>{reading.annotation_review_status === "pending" ? "Annotations to review" : "Annotations checked"}</span>
+          <span aria-hidden="true" className="source-review-separator">/</span>
+          <span>Revision {reading.revision}</span>
+        </div>
 
-          {reading.annotation_review_status === "pending" ? (
-            <span className="tag-neutral tag-pending" title="Pending condition annotation review">
-              Annotation Review Pending
-            </span>
-          ) : (
-            <span className="tag-neutral" title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations verified"}>
-              Annotations Verified
-            </span>
-          )}
-
+        <div className="source-action-bar">
           {isImageBacked ? (
             <button
               type="button"
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
               onClick={onSelectForEvidence}
-              title="Inspect primary facsimile evidence"
+              title="Inspect source image"
             >
-              Facsimile ({reading.region_ids.length})
+              View source image
             </button>
           ) : (
-            <span className="tag-neutral" style={{ fontStyle: "italic" }}>Citation Only</span>
+            <span className="source-review-line">Citation only</span>
           )}
-        </div>
-
-        <div className="source-action-bar">
           {reading.availability === "present" && onOpenCorrection && activeRole === "editor_demo" && (
             <button
               type="button"
@@ -192,7 +169,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               onClick={() => onOpenCorrection(reading)}
               title="Correct diplomatic transcription or conditions"
             >
-              Edit Transcription
+              Edit text
             </button>
           )}
           {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
@@ -202,7 +179,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               onClick={() => onOpenAnnotationReview(reading)}
               title="Review and check condition annotations"
             >
-              Review Annotations
+              Review annotations
             </button>
           )}
         </div>

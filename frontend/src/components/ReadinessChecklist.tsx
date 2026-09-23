@@ -69,7 +69,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
 
   const handleCoverageReview = async () => {
     if (activeRole !== "reviewer_demo") {
-      alert("Only reviewer_demo can record full-passage coverage review.");
+      alert("Switch to the Reviewer role to record full-passage coverage review.");
       return;
     }
 
@@ -110,29 +110,18 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
     activeRole === "reviewer_demo" &&
     readiness.pending_annotation_checks.length === 0 &&
     unit_summary.total === unit_summary.approved;
-  const approvalPercent = unit_summary.total > 0
-    ? Math.round((unit_summary.approved / unit_summary.total) * 100)
-    : 100;
-
   return (
     <div className="card readiness-card">
       <div className="readiness-main-row">
         <div className="readiness-status-group">
           <span className={`readiness-state ${is_ready_for_reviewed_export ? "ready" : "blocked"}`}>
-            <span className="readiness-state-dot" aria-hidden="true" />
-            {is_ready_for_reviewed_export ? "Ready for Export" : `Export Blocked (${blockers.length})`}
+            {is_ready_for_reviewed_export ? "Ready to export" : "Review in progress"}
           </span>
-
-          <div className="readiness-progress-group">
-            <div className="readiness-progress" aria-label={`${approvalPercent}% of units approved`}>
-              <span style={{ width: `${approvalPercent}%` }} />
-            </div>
-            <span className="readiness-units-summary">
-              <strong>{unit_summary.approved}/{unit_summary.total}</strong> units approved
-              {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} pending review`}
-              {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} uncertainty`}
-            </span>
-          </div>
+          <span className="readiness-units-summary">
+            <strong>{unit_summary.approved} of {unit_summary.total}</strong> decisions approved
+            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} awaiting review`}
+            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} marked uncertain`}
+          </span>
         </div>
 
         <div className="readiness-actions-group">
@@ -152,7 +141,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="btn btn-ghost btn-sm"
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? "Hide Blockers" : `Blockers (${blockers.length})`}
+              {expanded ? "Hide requirements" : `View requirements (${blockers.length})`}
             </button>
           )}
 
@@ -173,7 +162,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
               className="tag-neutral"
               title={`Snapshot Hash: ${current_coverage_review.generated_text_hash}`}
             >
-              Coverage verified by <code>{current_coverage_review.reviewer_actor}</code>
+              Coverage verified by {current_coverage_review.reviewer_actor === "reviewer_demo" ? "Reviewer" : current_coverage_review.reviewer_actor}
             </span>
           )}
         </div>
@@ -188,7 +177,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
       {expanded && blockers.length > 0 && (
         <div className="readiness-blockers-drawer">
           <div className="blockers-heading">
-            Readiness Blockers:
+            Before export:
           </div>
           <ul className="blockers-list">
             {blockers.map((b, i) => (

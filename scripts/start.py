@@ -16,6 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from backend.database import get_connection, init_db
+from backend.bundled_pack import refresh_bundled_real_pack
 from backend.importer import import_pack
 from backend.workflow import align_passage
 
@@ -38,6 +39,7 @@ def ensure_demo_project(
         conn.close()
 
     if project_count:
+        refresh_bundled_real_pack(db_path, managed_assets_dir)
         return {"status": "existing", "project_count": project_count}
 
     result = import_pack(

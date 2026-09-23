@@ -4,26 +4,26 @@
   --bg-card: #fffefb;
   --bg-surface: #f1eee7;
   --bg-surface-hover: #e9e5dc;
-  --bg-ink: #172033;
+  --bg-ink: #342b24;
 
   --border-color: #ddd9cf;
   --border-dark: #c8c2b6;
   --border-subtle: #ebe8e0;
 
-  --text-main: #1d2433;
-  --text-muted: #5c6370;
-  --text-subtle: #7b807f;
+  --text-main: #302b26;
+  --text-muted: #675f56;
+  --text-subtle: #80786e;
   --text-inverse: #fffefb;
 
-  --accent-primary: #a24f32;
-  --accent-primary-hover: #843d27;
-  --accent-primary-light: #f8eee9;
-  --accent-primary-border: #dfb9a9;
-  --accent-secondary: #293247;
-  --accent-secondary-hover: #1d2433;
+  --accent-primary: #805039;
+  --accent-primary-hover: #68402e;
+  --accent-primary-light: #f3e9e0;
+  --accent-primary-border: #d6bca8;
+  --accent-secondary: #5b4a3c;
+  --accent-secondary-hover: #42352b;
 
   --status-neutral-bg: #f0eee8;
-  --status-neutral-text: #515866;
+  --status-neutral-text: #62594e;
   --status-neutral-border: #d9d5cc;
   --accent-success: #2f6f62;
   --accent-success-bg: #edf5f1;
@@ -38,8 +38,8 @@
   --radius-sm: 5px;
   --radius-md: 9px;
   --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(28, 34, 47, 0.05);
-  --shadow-md: 0 12px 32px rgba(28, 34, 47, 0.08);
+  --shadow-sm: 0 1px 2px rgba(51, 40, 29, 0.05);
+  --shadow-md: 0 12px 32px rgba(51, 40, 29, 0.08);
 
   --font-base: "Segoe UI Variable Text", "Nirmala UI", "Segoe UI", Arial, sans-serif;
   --font-display: "Segoe UI Variable Display", "Nirmala UI", "Segoe UI", Arial, sans-serif;
@@ -92,5 +92,5 @@ code, pre {
 
 ::selection {
   color: var(--text-main);
-  background: #f0d8ce;
+  background: #e8d0bc;
 }
