@@ -177,3 +177,12 @@ def get_asset(project_id: str, asset_id: str):
         return FileResponse(str(asset_file), media_type=media_type)
     finally:
         conn.close()
+
+
+# Serve built frontend static files if present (for single-server offline runtime)
+frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if frontend_dist.exists():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="static_frontend")
+

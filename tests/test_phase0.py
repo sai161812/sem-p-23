@@ -32,6 +32,14 @@ def test_health_endpoint():
     assert data["version"] == "sempathippu.demo.v1.1"
 
 
+def test_frontend_root_serving():
+    """Verify built frontend is served from root route."""
+    client = TestClient(app)
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "SEMPATHIPPU" in response.text
+
+
 def test_grapheme_segmentation():
     """Test extended grapheme cluster segmentation with Tamil characters and ASCII."""
     # Tamil word: தமிழ் (த, மி, ழ் = 3 graphemes)
