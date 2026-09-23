@@ -106,11 +106,11 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 
   return (
     <div className={`source-column ${isSelectedForEvidence ? "evidence-active" : ""}`}>
-      {/* Witness Header & Provenance */}
+      {/* Witness Header */}
       <div className="source-header">
         <div className="source-title-row">
           <span className="witness-label">{witness.label}</span>
-          <span className={`badge badge-kind badge-kind-${witness.kind}`}>
+          <span className="tag-neutral">
             {witness.kind.replace("_", " ")}
           </span>
         </div>
@@ -134,62 +134,50 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         </div>
 
         <div className="source-badges-row">
-          <span className="mini-badge badge-revision">
+          <span className="tag-neutral">
             r{reading.revision}
           </span>
           {reading.is_base && (
-            <span className="mini-badge badge-base">Alignment Base</span>
+            <span className="tag-neutral tag-base">Base</span>
           )}
           {reading.verification_status === "student_checked" ? (
             <span
-              className="mini-badge badge-student-checked"
-              title={reading.check_note ? `Checked by ${reading.checked_by || "Student reviewer"}: ${reading.check_note}` : "Student-checked prototype (no specialist certification)"}
+              className="tag-neutral"
+              title={reading.check_note ? `Checked by ${reading.checked_by || "Student reviewer"}: ${reading.check_note}` : "Student-checked prototype"}
             >
               Student Checked
             </span>
           ) : reading.verification_status === "specialist_checked" ? (
-            <span className="mini-badge badge-real">
+            <span className="tag-neutral">
               Specialist Checked
             </span>
           ) : reading.verification_status === "synthetic" ? (
-            <span className="mini-badge badge-synthetic">
+            <span className="tag-neutral">
               Synthetic
             </span>
-          ) : (
-            <span className="mini-badge badge-unverified">
-              {reading.verification_status}
-            </span>
-          )}
+          ) : null}
+
           {reading.annotation_review_status === "pending" ? (
-            <span
-              className="mini-badge badge-pending-review"
-              title="Pending reviewer annotation verification"
-            >
+            <span className="tag-neutral tag-pending" title="Pending reviewer annotation verification">
               Pending Review
             </span>
           ) : (
-            <span
-              className="mini-badge badge-verified"
-              title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations checked"}
-            >
+            <span className="tag-neutral" title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations checked"}>
               Verified
             </span>
           )}
+
           {isImageBacked ? (
             <button
               type="button"
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
               onClick={onSelectForEvidence}
-              title="Inspect MEIPPU facsimile evidence"
+              title="Inspect facsimile evidence"
             >
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style={{ marginRight: "4px" }}>
-                <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
-                <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/>
-              </svg>
-              Evidence ({reading.region_ids.length})
+              Facsimile ({reading.region_ids.length})
             </button>
           ) : (
-            <span className="citation-only-badge">Citation Only</span>
+            <span className="tag-neutral" style={{ fontStyle: "italic" }}>Citation Only</span>
           )}
         </div>
 
@@ -197,17 +185,17 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
           {reading.availability === "present" && onOpenCorrection && activeRole === "editor_demo" && (
             <button
               type="button"
-              className="btn btn-secondary btn-action-sm"
+              className="btn btn-secondary btn-sm"
               onClick={() => onOpenCorrection(reading)}
               title="Correct diplomatic transcription or conditions"
             >
-              Edit Transcription
+              Edit Text
             </button>
           )}
           {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
             <button
               type="button"
-              className="btn btn-outline btn-action-sm btn-action-amber"
+              className="btn btn-secondary btn-sm"
               onClick={() => onOpenAnnotationReview(reading)}
               title="Review and check condition annotations"
             >
@@ -234,8 +222,8 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                       return (
                         <span
                           key={seg.segment_id}
-                          className={`unit-slice-deletion ${isActive ? "unit-highlight-active" : ""}`}
-                          title={`Omission/deletion in this witness (Unit: ${unitId})`}
+                          className={`unit-slice-deletion ${isActive ? "unit-active" : ""}`}
+                          title={`Omission in this witness (Unit: ${unitId})`}
                           onClick={() => {
                             if (onSelectUnit) onSelectUnit(unitId);
                             onSelectForEvidence();
@@ -248,8 +236,8 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                     return (
                       <span
                         key={seg.segment_id}
-                        className={`unit-highlight ${isActive ? "unit-highlight-active" : "unit-highlight-inactive"}`}
-                        title={`Review Unit: ${unitId}`}
+                        className={`unit-highlight ${isActive ? "unit-active" : ""}`}
+                        title={`Unit: ${unitId}`}
                         onClick={() => {
                           if (onSelectUnit) onSelectUnit(unitId);
                           onSelectForEvidence();
@@ -273,11 +261,11 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
 
             {reading.annotations.length > 0 && (
               <div className="annotations-container">
-                <div className="annotations-title">Condition Annotations:</div>
+                <div className="annotations-title">Condition Annotations</div>
                 {reading.annotations.map((ann) => (
                   <div
                     key={ann.annotation_id}
-                    className={`annotation-chip annotation-${ann.kind}`}
+                    className="annotation-chip"
                   >
                     <div className="ann-chip-header">
                       <span className="ann-kind">{ann.kind.toUpperCase()}</span>
@@ -292,14 +280,14 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
         )}
 
         {reading.availability === "omitted_in_source" && (
-          <div className="availability-notice notice-omitted">
+          <div className="availability-notice">
             <div className="notice-title">Omitted in Source</div>
             <p className="notice-note">{reading.check_note}</p>
           </div>
         )}
 
         {reading.availability === "not_available" && (
-          <div className="availability-notice notice-unavailable">
+          <div className="availability-notice">
             <div className="notice-title">Source Not Available</div>
             <p className="notice-note">
               Passage is missing or not preserved in this witness. Excluded from comparison.

@@ -91,7 +91,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
         throw new Error(err.detail || "Coverage review failed");
       }
 
-      setCoverageMessage("Passage coverage acknowledged and snapshot recorded.");
+      setCoverageMessage("Passage coverage recorded.");
       fetchReadiness();
       onRefresh();
     } catch (err: any) {
@@ -115,16 +115,14 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
     <div className="card readiness-card">
       <div className="readiness-main-row">
         <div className="readiness-status-group">
-          <span
-            className={`status-badge ${is_ready_for_reviewed_export ? "status-approved" : "status-returned"}`}
-          >
-            {is_ready_for_reviewed_export ? "Ready for Reviewed Export" : `Export Blocked (${blockers.length} ${blockers.length === 1 ? "issue" : "issues"})`}
+          <span className="tag-neutral" style={{ fontWeight: 700 }}>
+            {is_ready_for_reviewed_export ? "Ready for Export" : `Export Blocked (${blockers.length})`}
           </span>
 
           <span className="readiness-units-summary">
             Units: <strong>{unit_summary.approved}/{unit_summary.total}</strong> approved
-            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} in review queue`}
-            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} reviewed uncertainty`}
+            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} pending review`}
+            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} uncertainty`}
           </span>
         </div>
 
@@ -132,7 +130,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
           {unit_summary.submitted > 0 && onOpenReviewQueue && (
             <button
               type="button"
-              className="btn btn-secondary btn-action-sm"
+              className="btn btn-secondary btn-sm"
               onClick={onOpenReviewQueue}
             >
               Review Queue ({unit_summary.submitted})
@@ -142,28 +140,28 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
           {!is_ready_for_reviewed_export && (
             <button
               type="button"
-              className="btn btn-outline btn-action-sm"
+              className="btn btn-ghost btn-sm"
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? "Hide Blockers" : `View Blockers (${blockers.length})`}
+              {expanded ? "Hide Blockers" : `Blockers (${blockers.length})`}
             </button>
           )}
 
           {canApproveCoverage && !readiness.has_current_coverage_review && (
             <button
               type="button"
-              className="btn btn-approve btn-action-sm"
+              className="btn btn-primary btn-sm"
               disabled={coverageLoading}
               onClick={handleCoverageReview}
-              title="Acknowledge full passage coverage and generated text snapshot as reviewer"
+              title="Acknowledge full passage coverage"
             >
-              {coverageLoading ? "Recording..." : "Acknowledge Passage Coverage"}
+              {coverageLoading ? "Recording..." : "Acknowledge Coverage"}
             </button>
           )}
 
           {readiness.has_current_coverage_review && current_coverage_review && (
             <span
-              className="mini-badge badge-verified"
+              className="tag-neutral"
               title={`Snapshot Hash: ${current_coverage_review.generated_text_hash}`}
             >
               Coverage verified by <code>{current_coverage_review.reviewer_actor}</code>
@@ -173,7 +171,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
       </div>
 
       {coverageMessage && (
-        <div className="readiness-message">
+        <div className="alert-box alert-neutral" style={{ marginTop: "8px", fontSize: "12px" }}>
           {coverageMessage}
         </div>
       )}
@@ -181,7 +179,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
       {expanded && blockers.length > 0 && (
         <div className="readiness-blockers-drawer">
           <div className="blockers-heading">
-            Outstanding Readiness Blockers:
+            Readiness Blockers:
           </div>
           <ul className="blockers-list">
             {blockers.map((b, i) => (

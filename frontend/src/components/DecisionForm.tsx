@@ -139,7 +139,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to save draft");
       }
 
-      setFeedbackMessage({ text: "Draft decision saved successfully.", type: "success" });
+      setFeedbackMessage({ text: "Draft decision saved.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -171,7 +171,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to submit decision");
       }
 
-      setFeedbackMessage({ text: "Decision submitted for reviewer approval.", type: "success" });
+      setFeedbackMessage({ text: "Decision submitted for review.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -198,7 +198,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           project_id: projectId,
           action,
           actor: activeRole,
-          reason: action === "return" ? returnReason.trim() : "Approved by reviewer demo",
+          reason: action === "return" ? returnReason.trim() : "Approved by reviewer",
         }),
       });
 
@@ -227,7 +227,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         <div className="unit-nav-bar">
           <button
             type="button"
-            className="unit-nav-btn"
+            className="btn btn-secondary btn-sm"
             disabled={activeUnitIndex <= 0}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex - 1)}
           >
@@ -237,10 +237,10 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           <div className="unit-nav-counter">
             <span className="unit-counter-text">Unit {activeUnitIndex + 1} of {activeUnits.length}</span>
             {currentUnit.operations && currentUnit.operations.map((op) => (
-              <span key={op} className="unit-ops-chip">{op}</span>
+              <span key={op} className="tag-neutral">{op}</span>
             ))}
             {currentUnit.condition_flags && currentUnit.condition_flags.map((f) => (
-              <span key={f} className={`annotation-chip annotation-${f}`} style={{ padding: "2px 8px", borderRadius: "12px", fontSize: "11px" }}>
+              <span key={f} className="tag-neutral">
                 {f.toUpperCase()}
               </span>
             ))}
@@ -248,7 +248,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
           <button
             type="button"
-            className="unit-nav-btn"
+            className="btn btn-secondary btn-sm"
             disabled={activeUnitIndex >= activeUnits.length - 1}
             onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex + 1)}
           >
@@ -263,33 +263,33 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           <h2 className="workbench-title">Editorial Decision Workbench</h2>
           <div className="workbench-subtitle">
             Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}
-            <span className={`status-badge status-${status}`}>{status.toUpperCase()}</span>
+            <span className="tag-neutral">{status.toUpperCase()}</span>
           </div>
         </div>
 
         {latest && (
-          <div className="revision-pill">
-            Revision <strong>r{latest.revision}</strong> · By <code>{latest.actor}</code>
+          <div className="revision-text">
+            r{latest.revision} · {latest.actor}
           </div>
         )}
       </div>
 
       {feedbackMessage && (
-        <div className={`alert-box alert-${feedbackMessage.type}`}>
+        <div className={`alert-box ${feedbackMessage.type === "success" ? "alert-neutral" : "alert-error"}`}>
           {feedbackMessage.text}
         </div>
       )}
 
       {/* Candidate Readings Options */}
       <div className="section-block">
-        <label className="section-label">Select Candidate Reading or Unresolved Outcome:</label>
+        <label className="section-label">Candidate Reading Selection:</label>
         <div className="candidates-list">
           {currentUnit.candidates.map((cand) => {
             const isSelected = chosen === cand.candidate_id;
             return (
               <div
                 key={cand.candidate_id}
-                className={`candidate-card ${isSelected ? "selected" : ""} ${cand.is_unresolved ? "unresolved-card" : ""}`}
+                className={`candidate-card ${isSelected ? "selected" : ""}`}
                 onClick={() => handleSelectCandidate(cand)}
               >
                 <div className="candidate-header">
@@ -306,7 +306,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                   {!cand.is_unresolved && cand.region_ids && cand.region_ids.length > 0 && (
                     <button
                       type="button"
-                      className="mini-evidence-btn"
+                      className="btn btn-ghost btn-sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onSelectCandidateEvidence) {
@@ -315,7 +315,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                       }}
                       title="Inspect witness evidence facsimile"
                     >
-                      View Evidence
+                      Facsimile
                     </button>
                   )}
                 </div>
@@ -331,9 +331,10 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Editorial Classification & Reason */}
       <div className="section-grid">
         <div className="field-group">
-          <label className="field-label">Scholarly Classification:</label>
+          <label className="field-label">Variant Classification:</label>
           <select
-            className="field-input"
+            className="select-input"
+            style={{ width: "100%", maxWidth: "360px" }}
             value={classification}
             disabled={status === "approved" && activeRole === "editor_demo"}
             onChange={(e) => setClassification(e.target.value as any)}
@@ -347,12 +348,12 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
       <div className="field-group">
         <label className="field-label">
-          Editorial Reason <span style={{ color: "var(--accent-danger)" }}>*</span>:
+          Editorial Reason:
         </label>
         <textarea
-          className="field-textarea"
+          className="textarea-input"
           rows={3}
-          placeholder="State rationale for chosen reading or uncertainty (mandatory for submission)..."
+          placeholder="State rationale for chosen reading or uncertainty..."
           value={reason}
           disabled={status === "approved" && activeRole === "editor_demo"}
           onChange={(e) => setReason(e.target.value)}
@@ -367,7 +368,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           onClick={handleSaveDraft}
           disabled={submitting}
         >
-          {latest ? "Save New Draft Revision" : "Save Initial Draft"}
+          {latest ? "Save Draft Revision" : "Save Initial Draft"}
         </button>
 
         {latest && (status === "draft" || status === "returned") && (
@@ -377,7 +378,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
             onClick={handleSubmitForReview}
             disabled={submitting}
           >
-            Submit for Reviewer Approval
+            Submit for Review
           </button>
         )}
       </div>
@@ -387,21 +388,21 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         <div className="reviewer-box">
           <div className="reviewer-header">
             <h4>Reviewer Actions</h4>
-            <span>Logged in as: <code>{activeRole}</code></span>
+            <span style={{ fontSize: "12px", color: "var(--text-subtle)" }}>Actor: <code>{activeRole}</code></span>
           </div>
 
           {activeRole === latest.actor ? (
             <div className="alert-box alert-error">
-              <strong>Actor Conflict Safeguard:</strong> You authored this decision (<code>{latest.actor}</code>). The same actor cannot review/approve their own work. Switch demo role in header to <code>reviewer_demo</code>.
+              <strong>Actor Conflict:</strong> You authored this decision (<code>{latest.actor}</code>). Switch role in header to <code>reviewer_demo</code> to review.
             </div>
           ) : (
             <>
-              <div className="field-group" style={{ marginBottom: "12px" }}>
-                <label className="field-label">Return Explanation (required only if returning):</label>
+              <div className="field-group" style={{ marginBottom: "10px" }}>
+                <label className="field-label">Return Note (required only if returning):</label>
                 <input
                   type="text"
-                  className="field-input"
-                  placeholder="Explain required editorial changes..."
+                  className="text-input"
+                  placeholder="Explain required changes..."
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
                 />
@@ -410,7 +411,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
               <div className="action-button-row">
                 <button
                   type="button"
-                  className="btn btn-approve"
+                  className="btn btn-primary"
                   onClick={() => handleReviewAction("approve")}
                   disabled={submitting}
                 >

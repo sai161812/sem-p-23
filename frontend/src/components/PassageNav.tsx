@@ -38,7 +38,7 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               onClick={() => onSelectPassage(p.passage_id)}
             >
               <div className="passage-item-top">
-                <span className="passage-num">Passage #{p.canonical_number}</span>
+                <span className="passage-num">#{p.canonical_number}</span>
                 <span className="passage-readings-count">
                   {p.present_readings}/{p.total_readings} witnesses
                 </span>
@@ -48,7 +48,7 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               </div>
               <div className="passage-item-badges">
                 {p.image_backed_readings > 0 && (
-                  <span className="mini-badge badge-image">
+                  <span className="tag-neutral" style={{ fontSize: "10px" }}>
                     {p.image_backed_readings} {p.image_backed_readings === 1 ? "facsimile" : "facsimiles"}
                   </span>
                 )}

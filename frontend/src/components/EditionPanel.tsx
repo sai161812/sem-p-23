@@ -120,43 +120,33 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
     <div className="edition-panel card">
       <div className="edition-header">
         <div className="edition-title-group">
-          <h3>Generated Critical Edition & Apparatus</h3>
-          {editionData.is_approved ? (
-            <span className="status-badge status-approved">Approved Edition</span>
-          ) : (
-            <span className="status-badge status-draft">Provisional Draft</span>
-          )}
-          <span className="mini-badge" style={{ background: "var(--bg-surface)", color: "var(--text-muted)", border: "1px solid var(--border-color)" }}>
-            TEI P5 Namespace
+          <h3>Critical Edition & Apparatus</h3>
+          <span className="tag-neutral">
+            {editionData.is_approved ? "Approved Edition" : "Provisional Draft"}
+          </span>
+          <span className="tag-neutral" style={{ fontStyle: "italic" }}>
+            TEI P5
           </span>
         </div>
 
         <div className="edition-actions">
           <button
             type="button"
-            className="btn btn-export"
+            className="btn btn-secondary btn-sm"
             onClick={() => handleDownloadExport("json", !editionData.is_approved)}
             disabled={downloading}
-            title="Download full lossless JSON snapshot"
+            title="Download full JSON snapshot"
           >
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style={{ marginRight: "4px" }}>
-              <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-              <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-            </svg>
             {downloading ? "Exporting..." : `Download JSON (${editionData.is_approved ? "Reviewed" : "Draft"})`}
           </button>
 
           <button
             type="button"
-            className="btn btn-secondary btn-tei-export"
+            className="btn btn-secondary btn-sm"
             onClick={() => handleDownloadExport("tei", !editionData.is_approved)}
             disabled={downloading}
-            title="Download standard TEI/XML with apparatus and facsimile zones"
+            title="Download TEI/XML"
           >
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" style={{ marginRight: "4px" }}>
-              <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-              <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-            </svg>
             {downloading ? "Exporting..." : `Download TEI/XML (${editionData.is_approved ? "Reviewed" : "Draft"})`}
           </button>
         </div>
@@ -164,7 +154,8 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
 
       {downloadMsg && (
         <div
-          className={`download-notice alert-box alert-${downloadMsg.type === "success" ? "success" : "error"}`}
+          className={`alert-box ${downloadMsg.type === "success" ? "alert-neutral" : "alert-error"}`}
+          style={{ marginTop: "10px" }}
         >
           {downloadMsg.text}
         </div>
@@ -172,24 +163,21 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
 
       {/* Main Text Display */}
       <div className="edition-text-box">
-        <div className="edition-text-label">Main Text (செம்பதிப்பு வாசகம்):</div>
+        <div className="edition-text-label">Main Text (செம்பதிப்பு வாசகம்)</div>
         <div className="tamil-text main-text-display">
           {editionData.generated_text}
         </div>
         <div className="edition-hash-row">
-          <span>SHA-256 Content Hash (UTF-8): <code>{editionData.content_hash}</code></span>
+          SHA-256: <code>{editionData.content_hash}</code>
         </div>
       </div>
 
-      {/* Critical Apparatus (பாடம் வேறுபாட்டுக் குறிப்புரை) */}
+      {/* Critical Apparatus */}
       <div className="apparatus-section">
         <div className="apparatus-header-row">
           <h4 className="apparatus-title">
             Critical Apparatus ({editionData.apparatus.length} Units)
           </h4>
-          <span className="apparatus-hint">
-            Select an entry to inspect scholarly classification, rationale, and review attribution
-          </span>
         </div>
 
         {editionData.apparatus.length === 0 ? (
@@ -211,18 +199,18 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
                   <span className="app-accepted-text tamil-text-sm">
                     {entry.accepted_reading}
                   </span>
-                  <span className="mini-badge badge-base">{entry.selection_source}</span>
-                  <span className={`status-badge status-${entry.status}`} style={{ fontSize: "10px", padding: "1px 6px" }}>
+                  <span className="tag-neutral">{entry.selection_source}</span>
+                  <span className="tag-neutral" style={{ fontSize: "10px" }}>
                     {entry.status.toUpperCase()}
                   </span>
                   <span className="app-expand-hint">
-                    {isExpanded ? "Collapse" : "Inspect Rationale"}
+                    {isExpanded ? "Collapse" : "Rationale"}
                   </span>
                 </div>
 
                 {/* Alternatives */}
                 <div className="app-alternatives-list">
-                  <span className="app-alt-label">Variants / Alternatives:</span>
+                  <span className="app-alt-label">Variants:</span>
                   {entry.alternatives.length === 0 ? (
                     <span className="app-no-variants">No other alternatives in this unit.</span>
                   ) : (
@@ -240,14 +228,14 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
                   <div className="app-conditions-row">
                     <span className="conditions-label">Conditions:</span>
                     {entry.condition_flags.map((f) => (
-                      <span key={f} className={`annotation-chip annotation-${f}`} style={{ fontSize: "10px", padding: "1px 6px" }}>
+                      <span key={f} className="tag-neutral" style={{ fontSize: "10px" }}>
                         {f.toUpperCase()}
                       </span>
                     ))}
                   </div>
                 )}
 
-                {/* Expanded Drilldown Details */}
+                {/* Expanded Details */}
                 {isExpanded && (
                   <div className="apparatus-drilldown">
                     <div>

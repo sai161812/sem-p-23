@@ -263,33 +263,28 @@ export function App() {
 
   return (
     <div className="app-container">
-      {/* Header */}
+      {/* Minimal Header */}
       <header className="header">
-        <div className="title-group">
-          <div className="brand-badge-wrapper">
-            <h1 className="brand-title">
-              SEMPATHIPPU <span className="brand-subtitle tamil-text">செம்பதிப்பு</span>
-            </h1>
-            <span className="badge badge-version">Contract v1.1</span>
-            {selectedProject && (
-              <span className={`badge ${selectedProject.data_status === "real" ? "badge-real" : "badge-synthetic"}`}>
-                {selectedProject.data_status === "real" ? "Historical Dataset" : "Synthetic Test Pack"}
-              </span>
-            )}
-            {health?.status === "ok" ? (
-              <span className="badge badge-online">System Ready</span>
-            ) : (
-              <span className="badge badge-offline">Offline</span>
-            )}
-          </div>
+        <div className="header-brand">
+          <h1 className="brand-title">
+            SEMPATHIPPU <span className="brand-tamil tamil-text">செம்பதிப்பு</span>
+          </h1>
+          <span className="header-meta-sep">/</span>
+          <span className="header-meta-text">
+            {selectedProject ? selectedProject.title : "Critical Edition Workbench"}
+          </span>
+          <span className="header-meta-tag">v1.1</span>
+          {health?.status !== "ok" && (
+            <span className="header-offline-tag">Offline</span>
+          )}
         </div>
 
         <div className="header-controls">
-          <div className="project-select-wrapper">
-            <label htmlFor="project-select" className="control-label">Project:</label>
+          <div className="control-group">
+            <label htmlFor="project-select" className="control-label">Project</label>
             <select
               id="project-select"
-              className="project-dropdown"
+              className="select-input"
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
             >
@@ -301,34 +296,30 @@ export function App() {
             </select>
           </div>
 
-          <div className="role-switcher">
-            <label htmlFor="role-select" className="control-label">Demo Role:</label>
+          <div className="control-group">
+            <label htmlFor="role-select" className="control-label">Role</label>
             <select
               id="role-select"
-              className="role-select"
+              className="select-input"
               value={role}
               onChange={(e) => setRole(e.target.value as any)}
             >
-              <option value="editor_demo">Editor (editor_demo)</option>
-              <option value="reviewer_demo">Reviewer (reviewer_demo)</option>
+              <option value="editor_demo">Editor</option>
+              <option value="reviewer_demo">Reviewer</option>
             </select>
           </div>
 
           {selectedProject?.is_demo_instance && (
             <button
               type="button"
-              className="btn btn-outline btn-reset"
+              className="btn btn-ghost btn-sm"
               onClick={() => {
                 setResetError(null);
                 setIsResetModalOpen(true);
               }}
-              title="Reset isolated demo project to clean initial state"
+              title="Reset demo project state"
             >
-              <svg className="btn-icon-svg" viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
-                <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
-                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
-              </svg>
-              <span>Reset Demo</span>
+              Reset Demo
             </button>
           )}
         </div>
@@ -342,8 +333,7 @@ export function App() {
 
       {error && (
         <div className="card alert-box alert-error" style={{ marginBottom: "16px" }}>
-          <h2 style={{ fontSize: "15px", fontWeight: 700, marginBottom: "4px" }}>System Notice</h2>
-          <p>{error}</p>
+          <strong>Notice:</strong> {error}
         </div>
       )}
 
@@ -368,17 +358,17 @@ export function App() {
                     </div>
                     <div className="passage-header-tags">
                       {passageDetail.alignment && (
-                        <span className={`mini-badge ${passageDetail.alignment.is_fallback ? "badge-synthetic" : "badge-base"}`}>
-                          Alignment: {passageDetail.alignment.algorithm_version}
+                        <span className="tag-neutral">
+                          Algorithm {passageDetail.alignment.algorithm_version}
                         </span>
                       )}
-                      <span className="mini-badge badge-base">
-                        Base Reading: {passageDetail.base_reading_id}
+                      <span className="tag-neutral">
+                        Base: {passageDetail.base_reading_id}
                       </span>
                     </div>
                   </div>
                   <div className="passage-meta-info">
-                    Work: {passageDetail.work} · Passage #{passageDetail.canonical_number} · {passageDetail.readings.length} Compared Witnesses · {units.length} Review Units
+                    {passageDetail.work} · Passage #{passageDetail.canonical_number} · {passageDetail.readings.length} Witnesses · {units.length} Review Units
                   </div>
                 </div>
 
@@ -437,7 +427,7 @@ export function App() {
                   />
                 )}
 
-                {/* Editorial Decision Form (Phase 2 & Phase 3 Workbench) */}
+                {/* Editorial Decision Form */}
                 {units.length > 0 ? (
                   <DecisionForm
                     units={units}
@@ -451,7 +441,7 @@ export function App() {
                 ) : (
                   <div className="card agreement-card">
                     <div className="agreement-header">
-                      <span className="status-badge status-approved">Complete Consensus</span>
+                      <span className="tag-neutral">Consensus</span>
                       <h3 className="agreement-title">
                         All Sources in Complete Agreement
                       </h3>
@@ -480,7 +470,7 @@ export function App() {
         </div>
       )}
 
-      {/* Phase 4 Governance Modals */}
+      {/* Governance Modals */}
       {correctingReading && (
         <SourceCorrectionModal
           projectId={selectedProjectId}
@@ -513,12 +503,12 @@ export function App() {
         />
       )}
 
-      {/* Phase 7 Isolated Demo Reset Modal */}
+      {/* Demo Reset Modal */}
       {isResetModalOpen && selectedProject?.is_demo_instance && (
         <div className="modal-backdrop">
-          <div className="modal-content" style={{ maxWidth: "480px" }}>
+          <div className="modal-content" style={{ maxWidth: "460px" }}>
             <div className="modal-header">
-              <h3 style={{ color: "var(--accent-danger)" }}>Reset Demo Instance</h3>
+              <h3>Reset Demo Instance</h3>
               <button
                 type="button"
                 className="close-btn"
@@ -528,28 +518,23 @@ export function App() {
                 }}
                 aria-label="Close modal"
               >
-                <svg viewBox="0 0 14 14" width="14" height="14" fill="currentColor">
-                  <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
-                </svg>
+                ×
               </button>
             </div>
             <div className="modal-body">
-              <p style={{ fontSize: "14px", marginBottom: "10px" }}>
-                Are you sure you want to reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) demo instance?
+              <p style={{ fontSize: "13px", marginBottom: "8px", color: "var(--text-main)" }}>
+                Reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) demo instance to its initial state?
               </p>
-              <p style={{ color: "var(--text-subtle)", fontSize: "13px", marginBottom: "12px" }}>
-                This will clear all in-progress draft decisions, reviewer approvals, coverage reviews, and export snapshots on this demo project.
+              <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
+                This will clear draft decisions, approvals, coverage reviews, and export snapshots for this demo project.
               </p>
-              <div className="alert-box" style={{ background: "var(--accent-primary-light)", borderColor: "var(--accent-primary-border)", color: "var(--accent-primary)", fontSize: "12px" }}>
-                <strong>Isolation Guarantee:</strong> Non-demo projects, seed manifests, and persistent datasets will remain completely untouched.
-              </div>
               {resetError && (
-                <div className="alert-box alert-error" style={{ marginTop: "10px", fontSize: "12px" }}>
+                <div className="alert-box alert-error" style={{ fontSize: "12px", marginBottom: "12px" }}>
                   {resetError}
                 </div>
               )}
             </div>
-            <div className="modal-actions" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "16px" }}>
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -567,7 +552,7 @@ export function App() {
                 onClick={handleConfirmReset}
                 disabled={isResetting}
               >
-                {isResetting ? "Resetting..." : "Confirm Demo Reset"}
+                {isResetting ? "Resetting..." : "Confirm Reset"}
               </button>
             </div>
           </div>

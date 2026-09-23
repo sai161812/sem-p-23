@@ -53,7 +53,7 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
       return;
     }
     if (!correctionNote.trim()) {
-      setError("Correction note explaining changes is mandatory.");
+      setError("Correction note is mandatory.");
       return;
     }
 
@@ -98,45 +98,43 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
 
   return (
     <div className="modal-backdrop">
-      <div className="modal-content" style={{ maxWidth: "650px", width: "95%" }}>
+      <div className="modal-content" style={{ maxWidth: "620px" }}>
         <div className="modal-header">
           <h3>Correct Source Reading — {reading.witness.label}</h3>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
-            <svg viewBox="0 0 14 14" width="12" height="12" fill="currentColor">
-              <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
-            </svg>
+            ×
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div className="alert-box alert-warning" style={{ fontSize: "12px" }}>
-            <strong>Governance Safeguard:</strong> Correcting this witness reading creates revision{" "}
-            <code>r{reading.revision + 1}</code>, resets verification status to unreviewed, requires explicit annotation
-            re-checking, and marks downstream passage alignments, units, decisions, and approvals as <strong>stale</strong>.
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div className="alert-box alert-neutral" style={{ fontSize: "12px" }}>
+            <strong>Notice:</strong> Correcting this witness reading creates revision{" "}
+            <code>r{reading.revision + 1}</code>, resets verification status to unreviewed, requires annotation
+            verification, and marks downstream passage decisions and approvals as <strong>stale</strong>.
           </div>
 
           {error && <div className="alert-box alert-error">{error}</div>}
 
           <div>
-            <label className="field-label">Corrected Diplomatic Transcription (Tamil):</label>
+            <label className="field-label">Corrected Diplomatic Transcription:</label>
             <textarea
-              className="field-textarea tamil-text"
+              className="textarea-input tamil-text"
               rows={3}
               value={originalText}
               onChange={(e) => setOriginalText(e.target.value)}
-              style={{ fontSize: "18px" }}
+              style={{ fontSize: "17px" }}
               required
             />
           </div>
 
           <div>
             <label className="field-label">
-              Correction Explanation Note <span style={{ color: "var(--accent-danger)" }}>*</span>:
+              Correction Explanation Note:
             </label>
             <input
               type="text"
-              className="field-input"
-              placeholder="Explain why transcription was corrected and how condition markers were moved..."
+              className="text-input"
+              placeholder="Explain why transcription was corrected..."
               value={correctionNote}
               onChange={(e) => setCorrectionNote(e.target.value)}
               required
@@ -146,11 +144,11 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
               <label className="field-label" style={{ margin: 0 }}>
-                Condition Annotations ({annotations.length}):
+                Condition Annotations ({annotations.length})
               </label>
               <button
                 type="button"
-                className="btn btn-secondary btn-action-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={handleAddAnnotation}
               >
                 Add Condition
@@ -162,21 +160,21 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                 key={idx}
                 style={{
                   display: "flex",
-                  gap: "8px",
+                  gap: "6px",
                   alignItems: "center",
                   background: "var(--bg-surface)",
-                  padding: "8px 10px",
-                  borderRadius: "var(--radius-md)",
+                  padding: "6px 8px",
+                  borderRadius: "var(--radius-sm)",
                   border: "1px solid var(--border-color)",
-                  marginBottom: "8px",
+                  marginBottom: "6px",
                   fontSize: "12px",
                 }}
               >
                 <select
                   value={ann.kind}
                   onChange={(e) => handleUpdateAnnotation(idx, "kind", e.target.value)}
-                  className="field-input"
-                  style={{ width: "95px", padding: "3px 6px" }}
+                  className="select-input"
+                  style={{ width: "90px", padding: "2px 6px" }}
                 >
                   <option value="unclear">unclear</option>
                   <option value="damage">damage</option>
@@ -188,8 +186,8 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   min={0}
                   value={ann.start_grapheme}
                   onChange={(e) => handleUpdateAnnotation(idx, "start_grapheme", Number(e.target.value))}
-                  className="field-input"
-                  style={{ width: "50px", padding: "3px 6px" }}
+                  className="text-input"
+                  style={{ width: "45px", padding: "2px 4px" }}
                 />
                 <span>–</span>
                 <input
@@ -197,17 +195,17 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   min={0}
                   value={ann.end_grapheme}
                   onChange={(e) => handleUpdateAnnotation(idx, "end_grapheme", Number(e.target.value))}
-                  className="field-input"
-                  style={{ width: "50px", padding: "3px 6px" }}
+                  className="text-input"
+                  style={{ width: "45px", padding: "2px 4px" }}
                 />
 
                 <input
                   type="text"
-                  placeholder="Annotation note"
+                  placeholder="Note"
                   value={ann.note}
                   onChange={(e) => handleUpdateAnnotation(idx, "note", e.target.value)}
-                  className="field-input"
-                  style={{ flex: 1, padding: "3px 8px" }}
+                  className="text-input"
+                  style={{ flex: 1, padding: "2px 6px" }}
                 />
 
                 <button
@@ -217,20 +215,18 @@ export const SourceCorrectionModal: React.FC<SourceCorrectionModalProps> = ({
                   title="Remove annotation"
                   aria-label="Remove annotation"
                 >
-                  <svg viewBox="0 0 14 14" width="11" height="11" fill="currentColor">
-                    <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
-                  </svg>
+                  ×
                 </button>
               </div>
             ))}
           </div>
 
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border-color)" }}>
+          <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Saving..." : "Save Corrected Revision"}
+              {submitting ? "Saving..." : "Save Revision"}
             </button>
           </div>
         </form>

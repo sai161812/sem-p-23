@@ -46,9 +46,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
         <div className="meippu-header">
           <h3>MEIPPU (மெய்ப்பீடு) Facsimile Viewer</h3>
           <button type="button" className="close-btn" onClick={onClose} title="Close panel" aria-label="Close">
-            <svg viewBox="0 0 14 14" width="12" height="12" fill="currentColor">
-              <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
-            </svg>
+            ×
           </button>
         </div>
         <div className="empty-message">
@@ -76,8 +74,8 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
       <div className="meippu-header">
         <div className="meippu-title-group">
           <h3>MEIPPU Facsimile Panel</h3>
-          <span className="mini-badge badge-witness">{witnessLabel}</span>
-          <span className="mini-badge badge-granularity">Granularity: {region.granularity}-level</span>
+          <span className="tag-neutral">{witnessLabel}</span>
+          <span className="tag-neutral">Granularity: {region.granularity}</span>
         </div>
         <div className="meippu-actions">
           <div className="zoom-controls-group">
@@ -89,9 +87,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               title="Zoom out"
               aria-label="Zoom out"
             >
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-                <path fillRule="evenodd" d="M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8z"/>
-              </svg>
+              −
             </button>
             <span className="zoom-indicator">{Math.round(zoomLevel * 100)}%</span>
             <button
@@ -102,9 +98,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               title="Zoom in"
               aria-label="Zoom in"
             >
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-                <path fillRule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
-              </svg>
+              +
             </button>
             <button
               type="button"
@@ -117,15 +111,13 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
           </div>
           <button
             type="button"
-            className={`zoom-toggle-btn ${zoomToRegion ? "active" : ""}`}
+            className={`btn btn-secondary btn-sm ${zoomToRegion ? "active" : ""}`}
             onClick={() => setZoomToRegion(!zoomToRegion)}
           >
-            {zoomToRegion ? "Show Full Image" : "Focus Region Box"}
+            {zoomToRegion ? "Show Full Image" : "Focus Region"}
           </button>
           <button type="button" className="close-btn" onClick={onClose} title="Close evidence panel" aria-label="Close">
-            <svg viewBox="0 0 14 14" width="12" height="12" fill="currentColor">
-              <path d="M1.4 1.4a1 1 0 0 1 1.4 0L7 5.6l4.2-4.2a1 1 0 1 1 1.4 1.4L8.4 7l4.2 4.2a1 1 0 0 1-1.4 1.4L7 8.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L5.6 7 1.4 2.8a1 1 0 0 1 0-1.4z"/>
-            </svg>
+            ×
           </button>
         </div>
       </div>
@@ -133,14 +125,13 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
       <div className="meippu-metadata-bar">
         <span><strong>Folio:</strong> {region.folio_label || "N/A"}</span>
         <span><strong>Line:</strong> {region.line_label || "N/A"}</span>
-        <span><strong>Native Region:</strong> ({region.x}, {region.y}) [{region.width}×{region.height} px]</span>
-        <span><strong>Asset Dimensions:</strong> {asset.width}×{asset.height} px</span>
+        <span><strong>Region:</strong> ({region.x}, {region.y}) [{region.width}×{region.height} px]</span>
+        <span><strong>Asset:</strong> {asset.width}×{asset.height} px</span>
       </div>
 
       {imgError ? (
-        <div className="meippu-error-banner alert-box alert-error">
-          <p><strong>Offline Facsimile Missing:</strong> Could not load local image asset <code>{asset.rel_path}</code>.</p>
-          <p style={{ fontSize: "12px", color: "var(--text-subtle)", marginTop: "4px" }}>Verify that the file exists in <code>data/managed_assets/</code> and the backend server is running.</p>
+        <div className="alert-box alert-error">
+          <strong>Offline Facsimile Missing:</strong> Could not load local image asset <code>{asset.rel_path}</code>. Verify that the file exists in <code>data/managed_assets/</code>.
         </div>
       ) : (
         <div
@@ -182,7 +173,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
           <strong>SHA-256:</strong> <code>{asset.sha256}</code>
         </span>
         <span className="disclaimer-mini">
-          Local managed evidence asset served strictly without remote dependencies.
+          Local managed evidence asset served without remote dependencies.
         </span>
       </div>
     </div>
