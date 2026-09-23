@@ -14,6 +14,11 @@ from typing import Generator, Optional
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "sempathippu.db"
 
 
+def get_managed_assets_dir() -> Path:
+    configured = os.getenv("SEMPATHIPPU_ASSETS_PATH")
+    return Path(configured).resolve() if configured else DEFAULT_DB_PATH.parent / "managed_assets"
+
+
 def get_db_path() -> Path:
     """Get the active database file path."""
     env_path = os.getenv("SEMPATHIPPU_DB_PATH")

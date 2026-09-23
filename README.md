@@ -39,9 +39,14 @@ cd ..
 ### Single-Port Offline Server (Recommended)
 FastAPI serves both the interactive React user interface and REST API on a single port:
 ```powershell
-python scripts/start.py
+python scripts/start.py --demo
 ```
 Open your browser at: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+
+`--demo` keeps rehearsal state in `data/demo/demo.db` and evidence in
+`data/demo/assets`, separate from older local projects and test runs. Subsequent
+starts preserve rehearsal work. The Reset Demo control clears only this marked
+demo project's editorial work. Omit `--demo` to open the original local database.
 
 On the first run, the start command automatically validates and imports the bundled
 student-checked real demonstration pack into an empty local database. All bundled
@@ -66,10 +71,13 @@ an intentionally empty database is required.
 
 ## 5. Automated Tests & Evaluation
 
-### Run Complete Pytest Suite (70 Tests)
+### Run Complete Pytest Suite
 ```powershell
 pytest -v
 ```
+
+Tests automatically use temporary databases and evidence directories; they do not
+write projects or copied images into the running application's data directories.
 
 ### Run Standalone Holdout and Gold Evaluation Audit
 ```powershell

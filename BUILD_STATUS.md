@@ -1,5 +1,9 @@
 # SEMPATHIPPU (செம்பதிப்பு) — Build Status
 
+> Latest verification: see [DEMO_READINESS.md](DEMO_READINESS.md) for the 23 September
+> demonstration audit, repaired issues, measured results, and remaining manual
+> reviewer acknowledgement. The older phase claims below are historical records.
+
 **Current Phase:** Phase 7 — Audit, Packaging, Holdout Evaluation, and Packaging Verification  
 **Contract Version:** `sempathippu.demo.v1.1`  
 **Last Updated:** 2026-09-23  

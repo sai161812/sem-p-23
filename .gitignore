@@ -27,6 +27,8 @@ dist-ssr/
 *.db-shm
 data/sempathippu.db
 data/managed_assets/
+data/demo/
+.audit-tests*/
 
 # OS / IDE
 .DS_Store

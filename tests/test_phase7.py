@@ -94,10 +94,11 @@ def test_demo_reset_protects_non_demo_projects(clean_test_db):
     manifest_path = Path("data/real_pack/manifest.json")
     import_pack(str(manifest_path), project_id="real_protected_proj", is_demo=False)
 
-    # Attempt to reset non-demo project without explicit override
+    # Attempt to bypass protection with the legacy override field. The API must
+    # ignore it and still protect the non-demo project.
     resp = client.post(
         "/api/projects/real_protected_proj/reset",
-        json={"confirm": True, "project_id": "real_protected_proj", "allow_non_demo_override": False}
+        json={"confirm": True, "project_id": "real_protected_proj", "allow_non_demo_override": True}
     )
     assert resp.status_code == 403
     assert "is not an isolated demo instance" in resp.json()["detail"]

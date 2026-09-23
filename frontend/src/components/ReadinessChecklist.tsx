@@ -33,6 +33,7 @@ interface ReadinessChecklistProps {
   passageId: string;
   activeRole: "editor_demo" | "reviewer_demo";
   onRefresh: () => void;
+  revision?: object | null;
   onOpenReviewQueue?: () => void;
 }
 
@@ -41,6 +42,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
   passageId,
   activeRole,
   onRefresh,
+  revision,
   onOpenReviewQueue,
 }) => {
   const [readiness, setReadiness] = useState<ReadinessData | null>(null);
@@ -63,7 +65,7 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
 
   useEffect(() => {
     fetchReadiness();
-  }, [projectId, passageId]);
+  }, [projectId, passageId, revision]);
 
   const handleCoverageReview = async () => {
     if (activeRole !== "reviewer_demo") {

@@ -1784,12 +1784,11 @@ def reset_demo_instance(
     project_id: str,
     confirmed: bool,
     actor: str = "demo_admin",
-    allow_non_demo_override: bool = False
 ) -> Dict[str, Any]:
     """
     Reset an isolated demo project back to its clean initial state per PRD Section 13 & 15.
     Requires explicit confirmation (`confirmed=True`).
-    Refuses to reset non-demo projects unless `allow_non_demo_override=True`.
+    Refuses to reset every project that is not explicitly marked as a demo instance.
     Clears all decision revisions, review events, coverage reviews, export snapshots,
     alignment runs, and custom reading revisions for the targeted demo project only.
     Leaves other projects completely untouched.
@@ -1808,7 +1807,7 @@ def reset_demo_instance(
         if not p_row:
             raise WorkflowException(f"Project '{project_id}' not found", 404)
 
-        if not bool(p_row["is_demo_instance"]) and not allow_non_demo_override:
+        if not bool(p_row["is_demo_instance"]):
             raise WorkflowException(
                 f"Project '{project_id}' is not an isolated demo instance. Non-demo projects are protected from accidental reset.",
                 403
@@ -1869,6 +1868,24 @@ def reset_demo_instance(
             deleted_alignments = tx_cur.rowcount
 
             # 7. Reset readings: delete user-corrected revisions (>1), activate original revision 1
+            # Follow each base reading's revision chain before removing revisions.
+            for passage in tx.execute(
+                "SELECT passage_id, base_reading_id FROM passages WHERE project_id = ?",
+                (project_id,),
+            ).fetchall():
+                base_id = passage["base_reading_id"]
+                while True:
+                    base = tx.execute(
+                        "SELECT supersedes_reading_id FROM readings WHERE project_id = ? AND reading_id = ?",
+                        (project_id, base_id),
+                    ).fetchone()
+                    if not base or not base["supersedes_reading_id"]:
+                        break
+                    base_id = base["supersedes_reading_id"]
+                tx.execute(
+                    "UPDATE passages SET base_reading_id = ? WHERE project_id = ? AND passage_id = ?",
+                    (base_id, project_id, passage["passage_id"]),
+                )
             tx_cur.execute("DELETE FROM readings WHERE project_id = ? AND revision > 1", (project_id,))
             tx_cur.execute(
                 """

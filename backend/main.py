@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from backend.database import get_connection, get_db_path, init_db
+from backend.database import get_connection, get_db_path, get_managed_assets_dir, init_db
 
 
 @asynccontextmanager
@@ -428,7 +428,7 @@ def get_asset(project_id: str, asset_id: str):
             raise HTTPException(status_code=404, detail="Asset not found in project")
 
         # Resolve asset file in managed assets dir
-        managed_dir = Path(__file__).resolve().parent.parent / "data" / "managed_assets" / project_id
+        managed_dir = get_managed_assets_dir() / project_id
         asset_file = (managed_dir / Path(row["rel_path"]).name).resolve()
 
         if not asset_file.exists():
@@ -883,7 +883,6 @@ class DemoResetPayload(BaseModel):
     confirm: bool = False
     project_id: Optional[str] = None
     actor: str = "demo_admin"
-    allow_non_demo_override: bool = False
 
 
 @app.post("/api/demo/reset")
@@ -916,7 +915,6 @@ def post_reset_demo(
             project_id=target_project_id,
             confirmed=payload.confirm,
             actor=payload.actor,
-            allow_non_demo_override=payload.allow_non_demo_override
         )
     except WorkflowException as e:
         raise HTTPException(status_code=e.status_code, detail=e.message)

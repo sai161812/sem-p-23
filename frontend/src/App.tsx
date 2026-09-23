@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { PassageNav, PassageSummary } from "./components/PassageNav";
 import {
@@ -60,6 +60,7 @@ interface PassageDetailResponse {
 }
 
 export function App() {
+  const passageRequest = useRef(0);
   const [role, setRole] = useState<"editor_demo" | "reviewer_demo">("editor_demo");
   const [health, setHealth] = useState<HealthData | null>(null);
   const [projects, setProjects] = useState<ProjectData[]>([]);
@@ -101,6 +102,7 @@ export function App() {
   // When selected passage changes, fetch detail & workflow
   useEffect(() => {
     if (selectedProjectId && selectedPassageId) {
+      setActiveUnitIndex(0);
       fetchPassageAll(selectedProjectId, selectedPassageId);
     }
   }, [selectedProjectId, selectedPassageId]);
@@ -158,27 +160,29 @@ export function App() {
 
 
   const fetchPassageAll = async (projId: string, passId: string) => {
+    const request = ++passageRequest.current;
     setActiveEvidenceReadingId(null);
     setActiveRegionId(null);
-    setActiveUnitIndex(0);
     try {
-      const [detailRes, unitRes, editionRes] = await Promise.all([
-        fetch(`/api/projects/${projId}/passages/${passId}`),
-        fetch(`/api/projects/${projId}/passages/${passId}/unit`),
-        fetch(`/api/projects/${projId}/passages/${passId}/edition`),
-      ]);
+      const detailRes = await fetch(`/api/projects/${projId}/passages/${passId}`);
 
       if (!detailRes.ok) throw new Error(`Failed to fetch passage ${passId}`);
       const detail: PassageDetailResponse = await detailRes.json();
+      if (request !== passageRequest.current) return;
       setPassageDetail(detail);
 
-      if (unitRes.ok) {
-        const unit: UnitInfoData = await unitRes.json();
-        setUnitInfo(unit);
-      }
+      setUnitInfo(null);
+
+      // Edition generation must follow alignment creation in the detail request.
+      const editionRes = await fetch(`/api/projects/${projId}/passages/${passId}/edition`);
 
       if (editionRes.ok) {
         const edition: EditionData = await editionRes.json();
+        if (request !== passageRequest.current) return;
+        const readinessRes = await fetch(`/api/projects/${projId}/passages/${passId}/readiness`);
+        const readiness = readinessRes.ok ? await readinessRes.json() : null;
+        if (request !== passageRequest.current) return;
+        edition.is_approved = readiness?.is_ready_for_reviewed_export === true;
         setEditionData(edition);
       }
 
@@ -213,6 +217,10 @@ export function App() {
 
   const handleConfirmReset = async () => {
     if (!selectedProjectId) return;
+    if (!selectedProject?.is_demo_instance) {
+      setResetError("Only isolated demo projects can be reset.");
+      return;
+    }
     setIsResetting(true);
     setResetError(null);
     try {
@@ -223,7 +231,6 @@ export function App() {
           confirm: true,
           project_id: selectedProjectId,
           actor: role,
-          allow_non_demo_override: true,
         }),
       });
       const data = await res.json();
@@ -309,18 +316,20 @@ export function App() {
             </select>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-outline"
-            style={{ fontSize: "12px", padding: "4px 8px", borderColor: "var(--border-color)", color: "var(--text-muted)" }}
-            onClick={() => {
-              setResetError(null);
-              setIsResetModalOpen(true);
-            }}
-            title="Reset isolated demo project to clean state"
-          >
-            ↻ Reset Demo
-          </button>
+          {selectedProject?.is_demo_instance && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ fontSize: "12px", padding: "4px 8px", borderColor: "var(--border-color)", color: "var(--text-muted)" }}
+              onClick={() => {
+                setResetError(null);
+                setIsResetModalOpen(true);
+              }}
+              title="Reset isolated demo project to clean state"
+            >
+              ↻ Reset Demo
+            </button>
+          )}
         </div>
       </header>
 
@@ -406,6 +415,7 @@ export function App() {
 
                 {/* Readiness Checklist & Governance Gate */}
                 <ReadinessChecklist
+                  revision={editionData}
                   projectId={selectedProjectId}
                   passageId={passageDetail.passage_id}
                   activeRole={role}
@@ -534,7 +544,7 @@ export function App() {
       )}
 
       {/* Phase 7 Isolated Demo Reset Modal */}
-      {isResetModalOpen && (
+      {isResetModalOpen && selectedProject?.is_demo_instance && (
         <div className="modal-overlay" style={{ zIndex: 1100 }}>
           <div className="modal-container" style={{ maxWidth: "480px" }}>
             <div className="modal-header">

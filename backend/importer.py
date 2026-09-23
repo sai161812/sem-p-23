@@ -11,7 +11,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from backend.database import get_connection, init_db, transaction
+from backend.database import get_connection, get_managed_assets_dir, init_db, transaction
 from backend.validation import ValidationError, validate_pack_file
 
 
@@ -64,7 +64,7 @@ def import_pack(
         conn.close()
 
     # 3. Setup managed assets directory
-    base_assets_dir = managed_assets_dir or (Path(__file__).resolve().parent.parent / "data" / "managed_assets")
+    base_assets_dir = managed_assets_dir or get_managed_assets_dir()
     project_assets_dir = base_assets_dir / actual_project_id
 
     copied_files: list[Path] = []

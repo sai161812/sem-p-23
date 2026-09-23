@@ -5,6 +5,7 @@ Starts the FastAPI backend and serves both API and static frontend on http://127
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -83,12 +84,17 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="Host address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="Port (default: 8000)")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload for development")
+    parser.add_argument("--demo", action="store_true", help="Use a separate persistent rehearsal database and evidence directory")
     parser.add_argument(
         "--no-bootstrap",
         action="store_true",
         help="Start without importing the real demo pack into an empty database",
     )
     args = parser.parse_args()
+
+    if args.demo:
+        os.environ["SEMPATHIPPU_DB_PATH"] = str(ROOT_DIR / "data" / "demo" / "demo.db")
+        os.environ["SEMPATHIPPU_ASSETS_PATH"] = str(ROOT_DIR / "data" / "demo" / "assets")
 
     if not args.no_bootstrap:
         bootstrap = ensure_demo_project()
