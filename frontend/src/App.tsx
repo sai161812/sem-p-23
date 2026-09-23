@@ -237,7 +237,7 @@ export function App() {
       setIsResetModalOpen(false);
       refreshWorkflow();
     } catch (err: any) {
-      setResetError(err.message || "Failed to reset demo instance");
+      setResetError(err.message || "Failed to reset workspace");
     } finally {
       setIsResetting(false);
     }
@@ -317,9 +317,9 @@ export function App() {
                 setResetError(null);
                 setIsResetModalOpen(true);
               }}
-              title="Reset demo project state"
+              title="Reset workspace to clean initial state"
             >
-              Reset Demo
+              Reset Workspace
             </button>
           )}
         </div>
@@ -368,7 +368,7 @@ export function App() {
                     </div>
                   </div>
                   <div className="passage-meta-info">
-                    {passageDetail.work} · Passage #{passageDetail.canonical_number} · {passageDetail.readings.length} Witnesses · {units.length} Review Units
+                    {passageDetail.work} · Passage {passageDetail.canonical_number} · {passageDetail.readings.length} Compared Witnesses · {units.length} Collation Units
                   </div>
                 </div>
 
@@ -503,12 +503,12 @@ export function App() {
         />
       )}
 
-      {/* Demo Reset Modal */}
+      {/* Workspace Reset Modal */}
       {isResetModalOpen && selectedProject?.is_demo_instance && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: "460px" }}>
             <div className="modal-header">
-              <h3>Reset Demo Instance</h3>
+              <h3>Reset Workspace State</h3>
               <button
                 type="button"
                 className="close-btn"
@@ -523,10 +523,10 @@ export function App() {
             </div>
             <div className="modal-body">
               <p style={{ fontSize: "13px", marginBottom: "8px", color: "var(--text-main)" }}>
-                Reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) demo instance to its initial state?
+                Reset the <strong>{selectedProject?.title}</strong> ({selectedProjectId}) workspace to its initial clean state?
               </p>
               <p style={{ color: "var(--text-subtle)", fontSize: "12px", marginBottom: "12px" }}>
-                This will clear draft decisions, approvals, coverage reviews, and export snapshots for this demo project.
+                This will clear in-progress editorial drafts, peer approvals, coverage records, and generated export snapshots.
               </p>
               {resetError && (
                 <div className="alert-box alert-error" style={{ fontSize: "12px", marginBottom: "12px" }}>

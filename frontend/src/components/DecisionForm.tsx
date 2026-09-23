@@ -171,7 +171,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to submit decision");
       }
 
-      setFeedbackMessage({ text: "Decision submitted for review.", type: "success" });
+      setFeedbackMessage({ text: "Decision submitted for peer review.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -184,7 +184,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
     if (!latest) return;
 
     if (action === "return" && !returnReason.trim()) {
-      setFeedbackMessage({ text: "Please provide a reason when returning a decision.", type: "error" });
+      setFeedbackMessage({ text: "Please provide an editorial return reason.", type: "error" });
       return;
     }
 
@@ -262,14 +262,14 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         <div>
           <h2 className="workbench-title">Editorial Decision Workbench</h2>
           <div className="workbench-subtitle">
-            Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}
+            Collation Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}
             <span className="tag-neutral">{status.toUpperCase()}</span>
           </div>
         </div>
 
         {latest && (
           <div className="revision-text">
-            r{latest.revision} · {latest.actor}
+            Revision {latest.revision} · {latest.actor}
           </div>
         )}
       </div>
@@ -313,7 +313,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
                           onSelectCandidateEvidence(cand.witness_id, cand.region_ids || []);
                         }
                       }}
-                      title="Inspect witness evidence facsimile"
+                      title="Inspect witness facsimile evidence"
                     >
                       Facsimile
                     </button>
@@ -348,12 +348,12 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
 
       <div className="field-group">
         <label className="field-label">
-          Editorial Reason:
+          Editorial Rationale:
         </label>
         <textarea
           className="textarea-input"
           rows={3}
-          placeholder="State rationale for chosen reading or uncertainty..."
+          placeholder="State philological rationale for chosen reading or unresolved state..."
           value={reason}
           disabled={status === "approved" && activeRole === "editor_demo"}
           onChange={(e) => setReason(e.target.value)}
@@ -387,22 +387,22 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {status === "submitted" && latest && (
         <div className="reviewer-box">
           <div className="reviewer-header">
-            <h4>Reviewer Actions</h4>
-            <span style={{ fontSize: "12px", color: "var(--text-subtle)" }}>Actor: <code>{activeRole}</code></span>
+            <h4>Peer Reviewer Actions</h4>
+            <span style={{ fontSize: "12px", color: "var(--text-subtle)" }}>Active Actor: <code>{activeRole}</code></span>
           </div>
 
           {activeRole === latest.actor ? (
             <div className="alert-box alert-error">
-              <strong>Actor Conflict:</strong> You authored this decision (<code>{latest.actor}</code>). Switch role in header to <code>reviewer_demo</code> to review.
+              <strong>Actor Conflict Safeguard:</strong> You authored this decision (<code>{latest.actor}</code>). Editorial policy requires peer review. Switch role in header to Reviewer.
             </div>
           ) : (
             <>
               <div className="field-group" style={{ marginBottom: "10px" }}>
-                <label className="field-label">Return Note (required only if returning):</label>
+                <label className="field-label">Return Feedback (required only if returning for revision):</label>
                 <input
                   type="text"
                   className="text-input"
-                  placeholder="Explain required changes..."
+                  placeholder="State required revisions..."
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
                 />

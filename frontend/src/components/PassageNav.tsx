@@ -38,7 +38,7 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               onClick={() => onSelectPassage(p.passage_id)}
             >
               <div className="passage-item-top">
-                <span className="passage-num">#{p.canonical_number}</span>
+                <span className="passage-num">Passage {p.canonical_number}</span>
                 <span className="passage-readings-count">
                   {p.present_readings}/{p.total_readings} witnesses
                 </span>

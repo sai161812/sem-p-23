@@ -69,14 +69,14 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
     <div className="modal-backdrop">
       <div className="modal-content" style={{ maxWidth: "720px", maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
         <div className="modal-header">
-          <h3>Review Queue — Submitted Editorial Decisions</h3>
+          <h3>Editorial Review Queue — Submitted Decisions</h3>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close modal">
             ×
           </button>
         </div>
 
         <div style={{ padding: "8px 0", fontSize: "12px", color: "var(--text-subtle)", borderBottom: "1px solid var(--border-color)" }}>
-          Actor: <code>{activeRole}</code> · <strong>{submittedUnits.length}</strong> unit(s) awaiting review
+          Active Reviewer: <code>{activeRole}</code> · <strong>{submittedUnits.length}</strong> collation unit(s) awaiting review
         </div>
 
         <div style={{ flex: 1, overflowY: "auto", padding: "12px 0", display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -100,7 +100,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "6px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <span style={{ fontWeight: "bold", fontSize: "13px" }}>Unit #{index + 1}</span>
+                      <span style={{ fontWeight: "bold", fontSize: "13px" }}>Unit {index + 1}</span>
                       <code style={{ fontSize: "11px" }}>{unit.unit_id}</code>
                       <span className="tag-neutral" style={{ fontSize: "10px" }}>
                         SUBMITTED
@@ -120,7 +120,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                   </div>
 
                   <div style={{ fontSize: "13px", marginBottom: "4px" }}>
-                    <strong>Chosen:</strong>{" "}
+                    <strong>Accepted Reading:</strong>{" "}
                     <span className="tamil-text" style={{ fontWeight: "bold", marginLeft: "4px" }}>
                       {chosenCandidate ? chosenCandidate.text : latest?.chosen_reading_or_unresolved}
                     </span>{" "}
@@ -128,7 +128,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                   </div>
 
                   <div style={{ fontSize: "12px", color: "var(--text-subtle)", marginBottom: "8px" }}>
-                    <strong>Reason:</strong> <em>"{latest?.reason}"</em> · <strong>Submitted by:</strong>{" "}
+                    <strong>Editorial Rationale:</strong> <em>"{latest?.reason}"</em> · <strong>Submitted by:</strong>{" "}
                     <code>{latest?.actor}</code> (r{latest?.revision})
                   </div>
 
@@ -140,11 +140,11 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
 
                   {isSelfAuthored ? (
                     <div className="alert-box alert-neutral" style={{ fontSize: "11px", margin: 0, padding: "6px 10px" }}>
-                      <strong>Self-Approval Blocked:</strong> You authored this decision (<code>{latest?.actor}</code>). Switch role to <code>reviewer_demo</code> to approve.
+                      <strong>Peer Review Policy:</strong> You authored this decision (<code>{latest?.actor}</code>). Switch active role to Reviewer to approve.
                     </div>
                   ) : activeRole !== "reviewer_demo" ? (
                     <div style={{ fontSize: "12px", color: "var(--text-subtle)" }}>
-                      Switch role to <code>reviewer_demo</code> to approve or return this decision.
+                      Switch role to Reviewer to approve or return this decision.
                     </div>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "6px" }}>
@@ -152,7 +152,7 @@ export const ReviewQueueModal: React.FC<ReviewQueueModalProps> = ({
                         <input
                           type="text"
                           className="text-input"
-                          placeholder="Return reason (if rejecting)..."
+                          placeholder="Return rationale (if rejecting)..."
                           style={{ fontSize: "12px", padding: "4px 8px" }}
                           value={returnReasons[unit.unit_id] || ""}
                           onChange={(e) =>

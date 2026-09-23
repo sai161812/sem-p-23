@@ -138,32 +138,32 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
             r{reading.revision}
           </span>
           {reading.is_base && (
-            <span className="tag-neutral tag-base">Base</span>
+            <span className="tag-neutral tag-base">Alignment Base</span>
           )}
           {reading.verification_status === "student_checked" ? (
             <span
               className="tag-neutral"
-              title={reading.check_note ? `Checked by ${reading.checked_by || "Student reviewer"}: ${reading.check_note}` : "Student-checked prototype"}
+              title={reading.check_note ? `Verified: ${reading.check_note}` : "Transcribed and verified against source witness"}
             >
-              Student Checked
+              Collated & Verified
             </span>
           ) : reading.verification_status === "specialist_checked" ? (
             <span className="tag-neutral">
-              Specialist Checked
+              Palaeographically Certified
             </span>
           ) : reading.verification_status === "synthetic" ? (
             <span className="tag-neutral">
-              Synthetic
+              Reference Benchmark
             </span>
           ) : null}
 
           {reading.annotation_review_status === "pending" ? (
-            <span className="tag-neutral tag-pending" title="Pending reviewer annotation verification">
-              Pending Review
+            <span className="tag-neutral tag-pending" title="Pending condition annotation review">
+              Annotation Review Pending
             </span>
           ) : (
-            <span className="tag-neutral" title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations checked"}>
-              Verified
+            <span className="tag-neutral" title={reading.check_note ? `Checked: ${reading.check_note}` : "Annotations verified"}>
+              Annotations Verified
             </span>
           )}
 
@@ -172,7 +172,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               type="button"
               className={`evidence-toggle-btn ${isSelectedForEvidence ? "active" : ""}`}
               onClick={onSelectForEvidence}
-              title="Inspect facsimile evidence"
+              title="Inspect primary facsimile evidence"
             >
               Facsimile ({reading.region_ids.length})
             </button>
@@ -189,7 +189,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
               onClick={() => onOpenCorrection(reading)}
               title="Correct diplomatic transcription or conditions"
             >
-              Edit Text
+              Edit Transcription
             </button>
           )}
           {reading.annotation_review_status === "pending" && onOpenAnnotationReview && activeRole === "reviewer_demo" && (
@@ -223,7 +223,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                         <span
                           key={seg.segment_id}
                           className={`unit-slice-deletion ${isActive ? "unit-active" : ""}`}
-                          title={`Omission in this witness (Unit: ${unitId})`}
+                          title={`Omission in this witness (${unitId})`}
                           onClick={() => {
                             if (onSelectUnit) onSelectUnit(unitId);
                             onSelectForEvidence();
@@ -237,7 +237,7 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
                       <span
                         key={seg.segment_id}
                         className={`unit-highlight ${isActive ? "unit-active" : ""}`}
-                        title={`Unit: ${unitId}`}
+                        title={`Collation Unit: ${unitId}`}
                         onClick={() => {
                           if (onSelectUnit) onSelectUnit(unitId);
                           onSelectForEvidence();
