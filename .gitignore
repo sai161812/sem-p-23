@@ -35,3 +35,11 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Local development / temporary files
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+_manual_test/
+scratch/
