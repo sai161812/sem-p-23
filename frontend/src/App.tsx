@@ -263,13 +263,18 @@ export function App() {
 
   return (
     <div className="app-container">
-      {/* Minimal Header */}
+      {/* Product header */}
       <header className="header">
         <div className="header-brand">
-          <h1 className="brand-title">
-            SEMPATHIPPU <span className="brand-tamil tamil-text">செம்பதிப்பு</span>
-          </h1>
-          <span className="header-meta-sep">/</span>
+          <div className="brand-mark" aria-hidden="true">செ</div>
+          <div className="brand-copy">
+            <span className="brand-kicker">SEMPATHIPPU</span>
+            <h1 className="brand-title">Critical Edition Studio</h1>
+          </div>
+        </div>
+
+        <div className="header-context">
+          <span className="header-context-label">Active corpus</span>
           <span className="header-meta-text">
             {selectedProject ? selectedProject.title : "Critical Edition Workbench"}
           </span>
@@ -353,8 +358,13 @@ export function App() {
                 {/* Passage Title Bar */}
                 <div className="passage-header-card">
                   <div className="passage-header-top">
-                    <div className="passage-main-title">
-                      {passageDetail.display_title}
+                    <div className="passage-title-group">
+                      <div className="passage-eyebrow">
+                        {passageDetail.work} · Passage {passageDetail.canonical_number}
+                      </div>
+                      <h2 className="passage-main-title">
+                        {passageDetail.display_title}
+                      </h2>
                     </div>
                     <div className="passage-header-tags">
                       {passageDetail.alignment && (
@@ -368,7 +378,7 @@ export function App() {
                     </div>
                   </div>
                   <div className="passage-meta-info">
-                    {passageDetail.work} · Passage {passageDetail.canonical_number} · {passageDetail.readings.length} Compared Witnesses · {units.length} Collation Units
+                    {passageDetail.readings.length} compared witnesses <span aria-hidden="true">·</span> {units.length} collation units
                   </div>
                 </div>
 

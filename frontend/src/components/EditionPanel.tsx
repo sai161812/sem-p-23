@@ -120,6 +120,7 @@ export const EditionPanel: React.FC<EditionPanelProps> = ({
     <div className="edition-panel card">
       <div className="edition-header">
         <div className="edition-title-group">
+          <span className="section-kicker">Publication output</span>
           <h3>Critical Edition & Apparatus</h3>
           <span className="tag-neutral">
             {editionData.is_approved ? "Approved Edition" : "Provisional Draft"}

@@ -260,6 +260,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       {/* Header */}
       <div className="workbench-header">
         <div>
+          <div className="section-kicker">Editorial judgement</div>
           <h2 className="workbench-title">Editorial Decision Workbench</h2>
           <div className="workbench-subtitle">
             Collation Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}

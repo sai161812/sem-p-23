@@ -1,48 +1,50 @@
 :root {
-  /* Minimalist Monochromatic & Neutral Palette (Zero neon / dark blue / green) */
-  --bg-main: #fafafa;
-  --bg-card: #ffffff;
-  --bg-surface: #f4f4f5;
-  --bg-surface-hover: #e4e4e7;
-  
-  --border-color: #e4e4e7;
-  --border-dark: #d4d4d8;
-  --border-subtle: #f4f4f5;
-  
-  --text-main: #18181b;
-  --text-muted: #52525b;
-  --text-subtle: #71717a;
-  --text-inverse: #ffffff;
-  
-  /* Neutral Accent Palette */
-  --accent-primary: #18181b;
-  --accent-primary-hover: #27272a;
-  --accent-primary-light: #f4f4f5;
-  --accent-primary-border: #d4d4d8;
-  
-  --accent-secondary: #3f3f46;
-  --accent-secondary-hover: #27272a;
-  
-  /* Minimal Status Colors (Muted, non-screaming) */
-  --status-neutral-bg: #f4f4f5;
-  --status-neutral-text: #3f3f46;
-  --status-neutral-border: #e4e4e7;
-  
-  --accent-danger: #991b1b;
-  --accent-danger-bg: #fef2f2;
-  --accent-danger-border: #fecaca;
-  
-  --accent-warning: #78350f;
-  --accent-warning-bg: #fffbeb;
-  --accent-warning-border: #fef3c7;
-  
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 6px;
-  
-  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-tamil: "Tiro Tamil", "Mukta Malar", "Nirmala UI", "Latha", system-ui, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Archival editorial palette: paper, ink, indigo, and restrained status tones. */
+  --bg-main: #f3f1eb;
+  --bg-card: #fffefb;
+  --bg-surface: #f1eee7;
+  --bg-surface-hover: #e9e5dc;
+  --bg-ink: #172033;
+
+  --border-color: #ddd9cf;
+  --border-dark: #c8c2b6;
+  --border-subtle: #ebe8e0;
+
+  --text-main: #1d2433;
+  --text-muted: #5c6370;
+  --text-subtle: #7b807f;
+  --text-inverse: #fffefb;
+
+  --accent-primary: #4055a8;
+  --accent-primary-hover: #33458d;
+  --accent-primary-light: #eef0fb;
+  --accent-primary-border: #c8cfef;
+  --accent-secondary: #293247;
+  --accent-secondary-hover: #1d2433;
+
+  --status-neutral-bg: #f0eee8;
+  --status-neutral-text: #515866;
+  --status-neutral-border: #d9d5cc;
+  --accent-success: #2f6f62;
+  --accent-success-bg: #edf5f1;
+  --accent-success-border: #bcd8cf;
+  --accent-danger: #9b3c35;
+  --accent-danger-bg: #fbefec;
+  --accent-danger-border: #e7c2bd;
+  --accent-warning: #98612a;
+  --accent-warning-bg: #fbf1df;
+  --accent-warning-border: #e8cf9f;
+
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(28, 34, 47, 0.05);
+  --shadow-md: 0 12px 32px rgba(28, 34, 47, 0.08);
+
+  --font-base: Inter, Aptos, "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-tamil: "Nirmala UI", "Tiro Tamil", "Mukta Malar", Latha, serif;
+  --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
 * {
@@ -51,19 +53,31 @@
   padding: 0;
 }
 
+html {
+  background: var(--bg-main);
+}
+
 body {
+  min-width: 320px;
   font-family: var(--font-base);
-  background-color: var(--bg-main);
+  background: var(--bg-main);
   color: var(--text-main);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+
 .tamil-text {
   font-family: var(--font-tamil);
-  font-size: 19px;
-  line-height: 1.75;
+  font-size: 20px;
+  line-height: 1.8;
 }
 
 .tamil-text-sm {
@@ -73,5 +87,10 @@ body {
 
 code, pre {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.88em;
+}
+
+::selection {
+  color: var(--text-main);
+  background: #dfe3f7;
 }

@@ -108,6 +108,9 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
     <div className={`source-column ${isSelectedForEvidence ? "evidence-active" : ""}`}>
       {/* Witness Header */}
       <div className="source-header">
+        <div className="source-overline">
+          {reading.is_base ? "Base witness" : "Comparison witness"}
+        </div>
         <div className="source-title-row">
           <span className="witness-label">{witness.label}</span>
           <span className="tag-neutral">

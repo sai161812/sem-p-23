@@ -110,20 +110,29 @@ export const ReadinessChecklist: React.FC<ReadinessChecklistProps> = ({
     activeRole === "reviewer_demo" &&
     readiness.pending_annotation_checks.length === 0 &&
     unit_summary.total === unit_summary.approved;
+  const approvalPercent = unit_summary.total > 0
+    ? Math.round((unit_summary.approved / unit_summary.total) * 100)
+    : 100;
 
   return (
     <div className="card readiness-card">
       <div className="readiness-main-row">
         <div className="readiness-status-group">
-          <span className="tag-neutral" style={{ fontWeight: 700 }}>
+          <span className={`readiness-state ${is_ready_for_reviewed_export ? "ready" : "blocked"}`}>
+            <span className="readiness-state-dot" aria-hidden="true" />
             {is_ready_for_reviewed_export ? "Ready for Export" : `Export Blocked (${blockers.length})`}
           </span>
 
-          <span className="readiness-units-summary">
-            Units: <strong>{unit_summary.approved}/{unit_summary.total}</strong> approved
-            {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} pending review`}
-            {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} uncertainty`}
-          </span>
+          <div className="readiness-progress-group">
+            <div className="readiness-progress" aria-label={`${approvalPercent}% of units approved`}>
+              <span style={{ width: `${approvalPercent}%` }} />
+            </div>
+            <span className="readiness-units-summary">
+              <strong>{unit_summary.approved}/{unit_summary.total}</strong> units approved
+              {unit_summary.submitted > 0 && ` · ${unit_summary.submitted} pending review`}
+              {readiness.reviewed_uncertainty_count > 0 && ` · ${readiness.reviewed_uncertainty_count} uncertainty`}
+            </span>
+          </div>
         </div>
 
         <div className="readiness-actions-group">

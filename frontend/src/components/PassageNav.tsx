@@ -25,7 +25,11 @@ export const PassageNav: React.FC<PassageNavProps> = ({
   return (
     <nav className="passage-nav" aria-label="Passage Selector">
       <div className="nav-header">
-        <h3 className="nav-heading">Passages ({passages.length})</h3>
+        <span className="nav-kicker">Corpus navigator</span>
+        <div className="nav-title-row">
+          <h3 className="nav-heading">Passages</h3>
+          <span className="nav-count">{passages.length}</span>
+        </div>
       </div>
       <div className="passage-list">
         {passages.map((p) => {
@@ -36,11 +40,12 @@ export const PassageNav: React.FC<PassageNavProps> = ({
               type="button"
               className={`passage-nav-item ${isSelected ? "selected" : ""}`}
               onClick={() => onSelectPassage(p.passage_id)}
+              aria-label={`Passage ${p.canonical_number}: ${p.display_title}`}
             >
               <div className="passage-item-top">
-                <span className="passage-num">Passage {p.canonical_number}</span>
+                <span className="passage-num">{p.canonical_number}</span>
                 <span className="passage-readings-count">
-                  {p.present_readings}/{p.total_readings} witnesses
+                  {p.present_readings} of {p.total_readings} witnesses
                 </span>
               </div>
               <div className="passage-item-title tamil-text-sm">
