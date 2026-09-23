@@ -17,6 +17,7 @@ No CICT approval, endorsement, partnership or project verification is claimed.
 - Image licence: CC BY 4.0, confirmed by linked Zenodo API `metadata.license.id = cc-by-4.0`. Transcription licence: CC BY 4.0 in the actual specimen.
 - Licence: https://creativecommons.org/licenses/by/4.0/ . Redistribution status: permitted with attribution and appropriate change notices.
 - Local original: `assets/18641_3.jpg`, unchanged. MD5 matches Zenodo's advertised 48865c16c8101189bb2a74f014a1de19. SHA-256 in manifest and image ledger.
+- Display excerpts: `assets/cict-kural-{3,4,5,7,8}.jpg`, each recorded in the manifest as a derivative of the unchanged local original with an independent SHA-256 hash and crop note.
 - Preparation: source JSON parsed/reformatted into acquisition snapshot; body strings unchanged. Comparison strings apply NFC/whitespace normalization. Region coordinates are new AI preparation, not CICT-certified annotations. Source's `single-pass` is not a project human check.
 
 ## W_POPE1886 — printed edition
@@ -32,7 +33,8 @@ No CICT approval, endorsement, partnership or project verification is claimed.
 - Image 46: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Tirukural_-_tr._Pope_-_1886.djvu/page46-1920px-Tirukural_-_tr._Pope_-_1886.djvu.jpg .
 - Rights evidence: Wikimedia identifies a public-domain original (Pope died 1908) and mechanical scan under PD-scan; IA identifies NOT_IN_COPYRIGHT in the US. Public-domain mark: https://creativecommons.org/publicdomain/mark/1.0/ .
 - Redistribution: permitted for the scan/public-domain text. We did not import a modern community transcription or treat the website footer's text licence as the scan licence.
-- Preparation: downloaded repository JPEG renderings unchanged; AI visual draft Tamil transcriptions and new region boxes. No human verification. No claim that these JPEGs are the original DjVu source bytes.
+- Preparation: downloaded repository JPEG renderings unchanged; AI-assisted draft Tamil transcriptions were corrected and student-checked against the scans by Mohammed Yazer. Passage crops and region records are project preparation, not source annotations. No specialist certification is claimed, and the JPEGs are not presented as the original DjVu source bytes.
+- Display excerpts: `assets/pope1886-kural-{3,4,5,7,8}.jpg`, each recorded as a derivative of its unchanged page-45 or page-46 parent with an independent SHA-256 hash and crop note.
 - Wikimedia mirror, Internet Archive item, English translation and Tamil text are NOT four separate witnesses.
 
 ## Evaluation copies

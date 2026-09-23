@@ -1,5 +1,5 @@
 :root {
-  /* Archival editorial palette: paper, ink, indigo, and restrained status tones. */
+  /* Archival editorial palette: paper, ink, terracotta, and restrained status tones. */
   --bg-main: #f3f1eb;
   --bg-card: #fffefb;
   --bg-surface: #f1eee7;
@@ -15,10 +15,10 @@
   --text-subtle: #7b807f;
   --text-inverse: #fffefb;
 
-  --accent-primary: #4055a8;
-  --accent-primary-hover: #33458d;
-  --accent-primary-light: #eef0fb;
-  --accent-primary-border: #c8cfef;
+  --accent-primary: #a24f32;
+  --accent-primary-hover: #843d27;
+  --accent-primary-light: #f8eee9;
+  --accent-primary-border: #dfb9a9;
   --accent-secondary: #293247;
   --accent-secondary-hover: #1d2433;
 
@@ -41,9 +41,9 @@
   --shadow-sm: 0 1px 2px rgba(28, 34, 47, 0.05);
   --shadow-md: 0 12px 32px rgba(28, 34, 47, 0.08);
 
-  --font-base: Inter, Aptos, "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-tamil: "Nirmala UI", "Tiro Tamil", "Mukta Malar", Latha, serif;
+  --font-base: "Segoe UI Variable Text", "Nirmala UI", "Segoe UI", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Nirmala UI", "Segoe UI", Arial, sans-serif;
+  --font-tamil: "Nirmala UI", Latha, Vijaya, "Segoe UI", sans-serif;
   --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -92,5 +92,5 @@ code, pre {
 
 ::selection {
   color: var(--text-main);
-  background: #dfe3f7;
+  background: #f0d8ce;
 }

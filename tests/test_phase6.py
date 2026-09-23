@@ -305,10 +305,16 @@ def test_http_api_endpoints_phase6_real_pack():
     assert d_res.status_code == 200
     p_detail = d_res.json()
     assert len(p_detail["readings"]) == 2
-    assert "A_CICT_18641_3" in p_detail["assets"]
+    assert {"A_CICT_K3", "A_POPE_K3"} == set(p_detail["assets"])
+
+    # Each passage exposes its own provenance-linked evidence excerpts rather
+    # than reusing the same full parent scan in the viewer.
+    d4_res = client.get("/api/projects/cict_real_proj/passages/TK_004")
+    assert d4_res.status_code == 200
+    assert {"A_CICT_K4", "A_POPE_K4"} == set(d4_res.json()["assets"])
 
     # Asset serving
-    a_res = client.get("/api/assets/cict_real_proj/A_CICT_18641_3")
+    a_res = client.get("/api/assets/cict_real_proj/A_CICT_K3")
     assert a_res.status_code == 200
     assert a_res.headers["content-type"] in ["image/jpeg", "image/png"]
     assert len(a_res.content) > 1000

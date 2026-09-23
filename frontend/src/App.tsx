@@ -266,11 +266,7 @@ export function App() {
       {/* Product header */}
       <header className="header">
         <div className="header-brand">
-          <div className="brand-mark" aria-hidden="true">செ</div>
-          <div className="brand-copy">
-            <span className="brand-kicker">SEMPATHIPPU</span>
-            <h1 className="brand-title">Critical Edition Studio</h1>
-          </div>
+          <h1 className="brand-title brand-tamil-title" lang="ta">செம்பதிப்பு</h1>
         </div>
 
         <div className="header-context">

@@ -1,12 +1,12 @@
-# Tirukkural: student-checked real-evidence prototype
+# Tirukkural: CICT manuscript and Pope 1886 collation
 
-Work: Tirukkural. Contract: `sempathippu.demo.v1.1`. Pack: `CICT_TIRUKKURAL_PROTOTYPE`, version 1.
+Work: Tirukkural. Contract: `sempathippu.demo.v1.1`. Pack: `CICT_TIRUKKURAL_PROTOTYPE`, version 2.
 
 This is a 24-hour student hackathon evidence pack, NOT a definitive Tirukkural critical edition or specialist-certified publication. All 10 runtime readings have been visually inspected and student-checked by a student team member (`Mohammed Yazer`) against linked source evidence.
 
 ## Included
 
-Five passages: 3, 4, 5, 7, 8. Each has two image-backed readings: CICT specimen GT-001 (manuscript witness) and G. U. Pope's 1886 printed edition. Three local images, ten passage regions, ten readings. Kural 6 is separately reserved in `../evaluation/holdout/`.
+Five passages: 3, 4, 5, 7, 8. Each has two image-backed readings: CICT specimen GT-001 (manuscript witness) and G. U. Pope's 1886 printed edition. Three parent scans and ten provenance-linked passage excerpts are bundled alongside ten regions and ten readings. Kural 6 is separately reserved in `../evaluation/holdout/`.
 
 CICT Digital Library is the primary manuscript source repository. It is not an endorser, project partner or project verifier. No branding or logos are included.
 
@@ -22,9 +22,9 @@ CICT Digital Library is the primary manuscript source repository. It is not an e
 
 ## Evidence and uncertainty
 
-Downloaded image bytes are unchanged. The manuscript original is 3076 x 407; Pope repository-rendered JPEGs are 1920 x 3168. Hashes and dimensions were computed directly from local files.
+Downloaded parent-image bytes are unchanged. The manuscript original is 3076 x 407; Pope repository-rendered JPEGs are 1920 x 3168. Ten passage excerpts are explicitly recorded as derivatives of those parents, with their own hashes, dimensions and crop notes.
 
-Regions use native-image coordinates, not display coordinates. CICT boxes encompass the line context bands; printed boxes encompass both Tamil lines.
+Runtime regions cover the complete derivative excerpt at native coordinates `(0, 0)`. CICT excerpts encompass the line context bands; printed excerpts encompass both Tamil lines.
 
 Kurals 1–2 and 9–10 remain deferred candidates. Kural 6 is reserved as holdout.
 

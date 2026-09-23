@@ -61,6 +61,12 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
   const boxTop = (region.y / asset.height) * 100;
   const boxWidth = (region.width / asset.width) * 100;
   const boxHeight = (region.height / asset.height) * 100;
+  const isWholeAsset =
+    region.x === 0 &&
+    region.y === 0 &&
+    region.width === asset.width &&
+    region.height === asset.height;
+  const passageLabel = region.passage_id.replace(/^TK_0*/, "Kural ");
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 3.0));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
@@ -73,7 +79,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
     <div className="meippu-panel">
       <div className="meippu-header">
         <div className="meippu-title-group">
-          <h3>MEIPPU Facsimile Panel</h3>
+          <h3>Evidence · {passageLabel}</h3>
           <span className="tag-neutral">{witnessLabel}</span>
           <span className="tag-neutral">Granularity: {region.granularity}</span>
         </div>
@@ -109,13 +115,15 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               Reset
             </button>
           </div>
-          <button
-            type="button"
-            className={`btn btn-secondary btn-sm ${zoomToRegion ? "active" : ""}`}
-            onClick={() => setZoomToRegion(!zoomToRegion)}
-          >
-            {zoomToRegion ? "Show Full Image" : "Focus Region"}
-          </button>
+          {!isWholeAsset && (
+            <button
+              type="button"
+              className={`btn btn-secondary btn-sm ${zoomToRegion ? "active" : ""}`}
+              onClick={() => setZoomToRegion(!zoomToRegion)}
+            >
+              {zoomToRegion ? "Show Full Image" : "Focus Region"}
+            </button>
+          )}
           <button type="button" className="close-btn" onClick={onClose} title="Close evidence panel" aria-label="Close">
             ×
           </button>
@@ -125,6 +133,7 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
       <div className="meippu-metadata-bar">
         <span><strong>Folio:</strong> {region.folio_label || "N/A"}</span>
         <span><strong>Line:</strong> {region.line_label || "N/A"}</span>
+        <span><strong>Excerpt:</strong> {asset.rel_path.split("/").pop()}</span>
         <span><strong>Region:</strong> ({region.x}, {region.y}) [{region.width}×{region.height} px]</span>
         <span><strong>Asset:</strong> {asset.width}×{asset.height} px</span>
       </div>
@@ -154,16 +163,18 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
               className="evidence-image"
               onError={() => setImgError(true)}
             />
-            <div
-              className="evidence-overlay-box"
-              style={{
-                left: `${boxLeft}%`,
-                top: `${boxTop}%`,
-                width: `${boxWidth}%`,
-                height: `${boxHeight}%`,
-              }}
-              title={`Region ${region.region_id} (${region.granularity}): x=${region.x}, y=${region.y}, w=${region.width}, h=${region.height}`}
-            />
+            {!isWholeAsset && (
+              <div
+                className="evidence-overlay-box"
+                style={{
+                  left: `${boxLeft}%`,
+                  top: `${boxTop}%`,
+                  width: `${boxWidth}%`,
+                  height: `${boxHeight}%`,
+                }}
+                title={`Region ${region.region_id} (${region.granularity}): x=${region.x}, y=${region.y}, w=${region.width}, h=${region.height}`}
+              />
+            )}
           </div>
         </div>
       )}
