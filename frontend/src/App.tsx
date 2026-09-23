@@ -3,6 +3,8 @@ import "./App.css";
 import { PassageNav, PassageSummary } from "./components/PassageNav";
 import { ReadingData, SourceReadingColumn } from "./components/SourceReadingColumn";
 import { AssetData, MeippuViewer, RegionData } from "./components/MeippuViewer";
+import { DecisionForm, UnitInfoData } from "./components/DecisionForm";
+import { EditionData, EditionPanel } from "./components/EditionPanel";
 
 interface HealthData {
   status: string;
@@ -51,6 +53,10 @@ export function App() {
   const [selectedPassageId, setSelectedPassageId] = useState<string | null>(null);
   const [passageDetail, setPassageDetail] = useState<PassageDetailResponse | null>(null);
 
+  // Phase 2 Workflow states
+  const [unitInfo, setUnitInfo] = useState<UnitInfoData | null>(null);
+  const [editionData, setEditionData] = useState<EditionData | null>(null);
+
   const [activeEvidenceReadingId, setActiveEvidenceReadingId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,10 +73,10 @@ export function App() {
     }
   }, [selectedProjectId]);
 
-  // When selected passage changes, fetch passage detail
+  // When selected passage changes, fetch detail & workflow
   useEffect(() => {
     if (selectedProjectId && selectedPassageId) {
-      fetchPassageDetail(selectedProjectId, selectedPassageId);
+      fetchPassageAll(selectedProjectId, selectedPassageId);
     }
   }, [selectedProjectId, selectedPassageId]);
 
@@ -93,7 +99,6 @@ export function App() {
       setProjects(projectsData);
 
       if (projectsData.length > 0) {
-        // Default to tamil_demo if available, else first project
         const preferred = projectsData.find((p) => p.project_id === "tamil_demo") || projectsData[0];
         setSelectedProjectId(preferred.project_id);
       }
@@ -115,27 +120,50 @@ export function App() {
       } else {
         setSelectedPassageId(null);
         setPassageDetail(null);
+        setUnitInfo(null);
+        setEditionData(null);
       }
     } catch (err: any) {
       setError(err.message);
     }
   };
 
-  const fetchPassageDetail = async (projId: string, passId: string) => {
+  const fetchPassageAll = async (projId: string, passId: string) => {
     setActiveEvidenceReadingId(null);
     try {
-      const res = await fetch(`/api/projects/${projId}/passages/${passId}`);
-      if (!res.ok) throw new Error(`Failed to fetch passage ${passId}`);
-      const data: PassageDetailResponse = await res.json();
-      setPassageDetail(data);
+      const [detailRes, unitRes, editionRes] = await Promise.all([
+        fetch(`/api/projects/${projId}/passages/${passId}`),
+        fetch(`/api/projects/${projId}/passages/${passId}/unit`),
+        fetch(`/api/projects/${projId}/passages/${passId}/edition`),
+      ]);
 
-      // Auto-select first image-backed reading if available
-      const firstImageReading = data.readings.find((r) => r.region_ids && r.region_ids.length > 0);
+      if (!detailRes.ok) throw new Error(`Failed to fetch passage ${passId}`);
+      const detail: PassageDetailResponse = await detailRes.json();
+      setPassageDetail(detail);
+
+      if (unitRes.ok) {
+        const unit: UnitInfoData = await unitRes.json();
+        setUnitInfo(unit);
+      }
+
+      if (editionRes.ok) {
+        const edition: EditionData = await editionRes.json();
+        setEditionData(edition);
+      }
+
+      // Auto-select first image-backed reading
+      const firstImageReading = detail.readings.find((r) => r.region_ids && r.region_ids.length > 0);
       if (firstImageReading) {
         setActiveEvidenceReadingId(firstImageReading.reading_id);
       }
     } catch (err: any) {
       setError(err.message);
+    }
+  };
+
+  const refreshWorkflow = () => {
+    if (selectedProjectId && selectedPassageId) {
+      fetchPassageAll(selectedProjectId, selectedPassageId);
     }
   };
 
@@ -271,6 +299,25 @@ export function App() {
                     asset={activeAsset}
                     witnessLabel={activeReading?.witness.label || "Selected Witness"}
                     onClose={() => setActiveEvidenceReadingId(null)}
+                  />
+                )}
+
+                {/* Editorial Decision Form (Phase 2 Workbench) */}
+                {unitInfo && (
+                  <DecisionForm
+                    unitInfo={unitInfo}
+                    activeRole={role}
+                    projectId={selectedProjectId}
+                    onRefresh={refreshWorkflow}
+                  />
+                )}
+
+                {/* Generated Edition & Critical Apparatus */}
+                {editionData && (
+                  <EditionPanel
+                    editionData={editionData}
+                    projectId={selectedProjectId}
+                    passageId={passageDetail.passage_id}
                   />
                 )}
               </>
