@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.database import get_connection
 from backend.validation import (
     ValidationError,
     compute_nfc_whitespace_v1,
@@ -16,6 +17,7 @@ from backend.validation import (
     validate_pack_file,
 )
 from backend.importer import import_pack, ImportException
+from scripts.start import DEFAULT_DEMO_PROJECT_ID, ensure_demo_project
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -38,6 +40,32 @@ def test_frontend_root_serving():
     response = client.get("/")
     assert response.status_code == 200
     assert "SEMPATHIPPU" in response.text
+
+
+def test_fresh_start_bootstraps_real_demo_once(tmp_path):
+    """The documented start path seeds an empty DB without overwriting it later."""
+    db_path = tmp_path / "fresh_start.db"
+    assets_path = tmp_path / "managed_assets"
+
+    created = ensure_demo_project(db_path=db_path, managed_assets_dir=assets_path)
+    assert created["status"] == "created"
+    assert created["project_id"] == DEFAULT_DEMO_PROJECT_ID
+
+    conn = get_connection(db_path)
+    try:
+        row = conn.execute(
+            "SELECT data_status, is_demo_instance FROM projects WHERE project_id = ?",
+            (DEFAULT_DEMO_PROJECT_ID,),
+        ).fetchone()
+        assert row is not None
+        assert row["data_status"] == "real"
+        assert row["is_demo_instance"] == 1
+        assert conn.execute("SELECT COUNT(*) FROM passages").fetchone()[0] == 5
+    finally:
+        conn.close()
+
+    existing = ensure_demo_project(db_path=db_path, managed_assets_dir=assets_path)
+    assert existing == {"status": "existing", "project_count": 1}
 
 
 def test_grapheme_segmentation():

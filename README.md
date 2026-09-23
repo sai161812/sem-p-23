@@ -43,6 +43,11 @@ python scripts/start.py
 ```
 Open your browser at: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
 
+On the first run, the start command automatically validates and imports the bundled
+student-checked real demonstration pack into an empty local database. Existing
+databases are never overwritten. Use `--no-bootstrap` only when an intentionally
+empty database is required.
+
 *(To run on a custom port or host: `python scripts/start.py --host 127.0.0.1 --port 8080`)*
 
 ---
