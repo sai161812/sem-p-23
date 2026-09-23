@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import { PassageNav, PassageSummary } from "./components/PassageNav";
-import { ReadingData, SourceReadingColumn } from "./components/SourceReadingColumn";
+import {
+  AlignedSegmentData,
+  ReadingData,
+  SourceReadingColumn,
+} from "./components/SourceReadingColumn";
 import { AssetData, MeippuViewer, RegionData } from "./components/MeippuViewer";
 import { DecisionForm, UnitInfoData } from "./components/DecisionForm";
 import { EditionData, EditionPanel } from "./components/EditionPanel";
@@ -42,6 +46,13 @@ interface PassageDetailResponse {
   readings: ReadingData[];
   regions: Record<string, RegionData>;
   assets: Record<string, AssetData>;
+  alignment?: {
+    alignment_id: string;
+    algorithm_version: string;
+    is_fallback: boolean;
+    segments: AlignedSegmentData[];
+    units: UnitInfoData[];
+  } | null;
 }
 
 export function App() {
@@ -53,11 +64,13 @@ export function App() {
   const [selectedPassageId, setSelectedPassageId] = useState<string | null>(null);
   const [passageDetail, setPassageDetail] = useState<PassageDetailResponse | null>(null);
 
-  // Phase 2 Workflow states
+  // Phase 2 & 3 Workflow states
   const [unitInfo, setUnitInfo] = useState<UnitInfoData | null>(null);
+  const [activeUnitIndex, setActiveUnitIndex] = useState<number>(0);
   const [editionData, setEditionData] = useState<EditionData | null>(null);
 
   const [activeEvidenceReadingId, setActiveEvidenceReadingId] = useState<string | null>(null);
+  const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -130,6 +143,8 @@ export function App() {
 
   const fetchPassageAll = async (projId: string, passId: string) => {
     setActiveEvidenceReadingId(null);
+    setActiveRegionId(null);
+    setActiveUnitIndex(0);
     try {
       const [detailRes, unitRes, editionRes] = await Promise.all([
         fetch(`/api/projects/${projId}/passages/${passId}`),
@@ -155,6 +170,7 @@ export function App() {
       const firstImageReading = detail.readings.find((r) => r.region_ids && r.region_ids.length > 0);
       if (firstImageReading) {
         setActiveEvidenceReadingId(firstImageReading.reading_id);
+        setActiveRegionId(firstImageReading.region_ids[0]);
       }
     } catch (err: any) {
       setError(err.message);
@@ -167,12 +183,34 @@ export function App() {
     }
   };
 
+  const handleSelectCandidateEvidence = (witnessId: string, regionIds: string[]) => {
+    const rd = passageDetail?.readings.find((r) => r.witness_id === witnessId);
+    if (rd) {
+      setActiveEvidenceReadingId(rd.reading_id);
+      if (regionIds && regionIds.length > 0) {
+        setActiveRegionId(regionIds[0]);
+      } else if (rd.region_ids && rd.region_ids.length > 0) {
+        setActiveRegionId(rd.region_ids[0]);
+      }
+    }
+  };
+
   const selectedProject = projects.find((p) => p.project_id === selectedProjectId);
+
+  // Active units list
+  const units: UnitInfoData[] =
+    passageDetail?.alignment?.units && passageDetail.alignment.units.length > 0
+      ? passageDetail.alignment.units
+      : unitInfo
+      ? [unitInfo]
+      : [];
+
+  const currentUnit = units[activeUnitIndex] || units[0] || null;
 
   // Active evidence region & asset calculation
   const activeReading = passageDetail?.readings.find((r) => r.reading_id === activeEvidenceReadingId);
-  const activeRegionId = activeReading?.region_ids?.[0];
-  const activeRegion = (activeRegionId && passageDetail?.regions[activeRegionId]) || null;
+  const effectiveRegionId = activeRegionId || activeReading?.region_ids?.[0] || null;
+  const activeRegion = (effectiveRegionId && passageDetail?.regions[effectiveRegionId]) || null;
   const activeAsset = (activeRegion && passageDetail?.assets[activeRegion.asset_id]) || null;
 
   return (
@@ -265,12 +303,19 @@ export function App() {
                     <div className="passage-main-title">
                       {passageDetail.display_title}
                     </div>
-                    <span className="mini-badge badge-base">
-                      Base Reading: {passageDetail.base_reading_id}
-                    </span>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                      {passageDetail.alignment && (
+                        <span className={`mini-badge ${passageDetail.alignment.is_fallback ? "badge-synthetic" : "badge-base"}`}>
+                          Alignment: {passageDetail.alignment.algorithm_version}
+                        </span>
+                      )}
+                      <span className="mini-badge badge-base">
+                        Base Reading: {passageDetail.base_reading_id}
+                      </span>
+                    </div>
                   </div>
                   <div className="passage-meta-info">
-                    Work: {passageDetail.work} · Passage #{passageDetail.canonical_number} · {passageDetail.readings.length} Compared Witnesses
+                    Work: {passageDetail.work} · Passage #{passageDetail.canonical_number} · {passageDetail.readings.length} Compared Witnesses · {units.length} Review Units
                   </div>
                 </div>
 
@@ -284,8 +329,19 @@ export function App() {
                       onSelectForEvidence={() => {
                         if (activeEvidenceReadingId === reading.reading_id) {
                           setActiveEvidenceReadingId(null);
+                          setActiveRegionId(null);
                         } else {
                           setActiveEvidenceReadingId(reading.reading_id);
+                          setActiveRegionId(reading.region_ids?.[0] || null);
+                        }
+                      }}
+                      segments={passageDetail.alignment?.segments}
+                      reviewUnits={units}
+                      activeUnitId={currentUnit?.unit_id}
+                      onSelectUnit={(unitId) => {
+                        const idx = units.findIndex((u) => u.unit_id === unitId);
+                        if (idx !== -1) {
+                          setActiveUnitIndex(idx);
                         }
                       }}
                     />
@@ -298,18 +354,33 @@ export function App() {
                     region={activeRegion}
                     asset={activeAsset}
                     witnessLabel={activeReading?.witness.label || "Selected Witness"}
-                    onClose={() => setActiveEvidenceReadingId(null)}
+                    onClose={() => {
+                      setActiveEvidenceReadingId(null);
+                      setActiveRegionId(null);
+                    }}
                   />
                 )}
 
-                {/* Editorial Decision Form (Phase 2 Workbench) */}
-                {unitInfo && (
+                {/* Editorial Decision Form (Phase 2 & Phase 3 Workbench) */}
+                {units.length > 0 ? (
                   <DecisionForm
-                    unitInfo={unitInfo}
+                    units={units}
+                    activeUnitIndex={activeUnitIndex}
+                    onNavigateUnit={setActiveUnitIndex}
                     activeRole={role}
                     projectId={selectedProjectId}
                     onRefresh={refreshWorkflow}
+                    onSelectCandidateEvidence={handleSelectCandidateEvidence}
                   />
+                ) : (
+                  <div className="card" style={{ padding: "16px", background: "#f0fdf4", border: "1px solid #bbf7d0" }}>
+                    <h3 style={{ color: "#166534", margin: "0 0 6px 0", fontSize: "15px" }}>
+                      ✓ All Sources in Complete Agreement
+                    </h3>
+                    <p style={{ margin: 0, fontSize: "13px", color: "#15803d" }}>
+                      No textual variations or condition annotations detected for this passage. The text is verified for critical edition assembly.
+                    </p>
+                  </div>
                 )}
 
                 {/* Generated Edition & Critical Apparatus */}

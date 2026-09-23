@@ -5,7 +5,9 @@ export interface CandidateData {
   witness_id: string;
   witness_label: string;
   text: string;
+  raw_text?: string;
   is_unresolved: boolean;
+  region_ids?: string[];
 }
 
 export interface DecisionRevisionData {
@@ -32,6 +34,12 @@ export interface UnitInfoData {
   unit_id: string;
   alignment_id: string;
   passage_id: string;
+  segment_ids?: string[];
+  base_interval_start?: number;
+  base_interval_end?: number;
+  operations?: string[];
+  condition_flags?: string[];
+  evidence_region_ids?: string[];
   review_status: "open" | "draft" | "submitted" | "approved" | "returned" | "stale";
   unit_type: string;
   candidates: CandidateData[];
@@ -40,23 +48,38 @@ export interface UnitInfoData {
 }
 
 interface DecisionFormProps {
-  unitInfo: UnitInfoData;
+  units?: UnitInfoData[];
+  unitInfo?: UnitInfoData;
+  activeUnitIndex?: number;
+  onNavigateUnit?: (index: number) => void;
   activeRole: "editor_demo" | "reviewer_demo";
   projectId: string;
   onRefresh: () => void;
+  onSelectCandidateEvidence?: (witnessId: string, regionIds: string[]) => void;
 }
 
 export const DecisionForm: React.FC<DecisionFormProps> = ({
+  units,
   unitInfo,
+  activeUnitIndex = 0,
+  onNavigateUnit,
   activeRole,
   projectId,
   onRefresh,
+  onSelectCandidateEvidence,
 }) => {
-  const latest = unitInfo.latest_decision;
-  const status = unitInfo.review_status;
+  const activeUnits = units && units.length > 0 ? units : (unitInfo ? [unitInfo] : []);
+  const currentUnit = activeUnits[activeUnitIndex] || activeUnits[0];
+
+  if (!currentUnit) {
+    return null;
+  }
+
+  const latest = currentUnit.latest_decision;
+  const status = currentUnit.review_status;
 
   const [chosen, setChosen] = useState<string>(
-    latest?.chosen_reading_or_unresolved || unitInfo.candidates[0]?.candidate_id || ""
+    latest?.chosen_reading_or_unresolved || currentUnit.candidates[0]?.candidate_id || ""
   );
   const [classification, setClassification] = useState<"orthographic" | "substantive" | "unclassified">(
     latest?.human_classification || "substantive"
@@ -66,14 +89,27 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
-  // Sync state if latest decision changes
+  // Sync state when currentUnit changes
   React.useEffect(() => {
     if (latest) {
       setChosen(latest.chosen_reading_or_unresolved);
       setClassification(latest.human_classification);
       setReason(latest.reason);
+    } else {
+      setChosen(currentUnit.candidates[0]?.candidate_id || "");
+      setClassification("substantive");
+      setReason("");
     }
-  }, [latest?.decision_id]);
+    setReturnReason("");
+    setFeedbackMessage(null);
+  }, [currentUnit.unit_id, latest?.decision_id]);
+
+  const handleSelectCandidate = (cand: CandidateData) => {
+    setChosen(cand.candidate_id);
+    if (onSelectCandidateEvidence && !cand.is_unresolved) {
+      onSelectCandidateEvidence(cand.witness_id, cand.region_ids || []);
+    }
+  };
 
   const handleSaveDraft = async () => {
     if (!reason.trim()) {
@@ -84,7 +120,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
     setSubmitting(true);
     setFeedbackMessage(null);
     try {
-      const res = await fetch(`/api/units/${unitInfo.unit_id}/decisions`, {
+      const res = await fetch(`/api/units/${currentUnit.unit_id}/decisions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -92,7 +128,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           chosen_reading_or_unresolved: chosen,
           human_classification: classification,
           reason: reason.trim(),
-          evidence_refs: [],
+          evidence_refs: currentUnit.evidence_region_ids || [],
           actor: activeRole,
           expected_revision: latest ? latest.revision : null,
         }),
@@ -135,7 +171,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
         throw new Error(err.detail || "Failed to submit decision");
       }
 
-      setFeedbackMessage({ text: "Decision submitted for review.", type: "success" });
+      setFeedbackMessage({ text: "Decision submitted for reviewer approval.", type: "success" });
       onRefresh();
     } catch (err: any) {
       setFeedbackMessage({ text: err.message, type: "error" });
@@ -148,7 +184,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
     if (!latest) return;
 
     if (action === "return" && !returnReason.trim()) {
-      setFeedbackMessage({ text: "Explanation is required when returning a decision.", type: "error" });
+      setFeedbackMessage({ text: "Please provide a reason when returning a decision.", type: "error" });
       return;
     }
 
@@ -162,7 +198,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
           project_id: projectId,
           action,
           actor: activeRole,
-          reason: action === "return" ? returnReason.trim() : null,
+          reason: action === "return" ? returnReason.trim() : "Approved by reviewer demo",
         }),
       });
 
@@ -172,7 +208,7 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
       }
 
       setFeedbackMessage({
-        text: `Decision ${action === "approve" ? "approved" : "returned"} successfully.`,
+        text: `Decision successfully ${action === "approve" ? "approved" : "returned"}.`,
         type: "success",
       });
       setReturnReason("");
@@ -184,172 +220,215 @@ export const DecisionForm: React.FC<DecisionFormProps> = ({
     }
   };
 
-  const isAuthor = latest?.actor === activeRole;
-  const isApproved = status === "approved";
-  const isSubmitted = status === "submitted";
-
   return (
-    <div className="decision-workbench card">
-      <div className="decision-header">
-        <div className="decision-title-group">
-          <h3>Editorial Workbench: Whole-Passage Review Unit</h3>
-          <span className="mini-badge badge-phase">Phase 2 Slice</span>
-          <span className={`badge badge-status-${status}`}>Status: {status.toUpperCase()}</span>
+    <div className="card decision-workbench-card">
+      {/* Unit Navigation Bar (Phase 3 Controls) */}
+      {activeUnits.length > 1 && (
+        <div className="unit-nav-bar">
+          <button
+            className="unit-nav-btn"
+            disabled={activeUnitIndex <= 0}
+            onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex - 1)}
+          >
+            ← Previous Unit
+          </button>
+
+          <div className="unit-nav-counter">
+            <span>Unit {activeUnitIndex + 1} of {activeUnits.length}</span>
+            {currentUnit.operations && currentUnit.operations.map((op) => (
+              <span key={op} className="unit-ops-chip">{op}</span>
+            ))}
+            {currentUnit.condition_flags && currentUnit.condition_flags.map((f) => (
+              <span key={f} className={`annotation-chip annotation-${f}`} style={{ padding: "2px 6px" }}>
+                [{f.toUpperCase()}]
+              </span>
+            ))}
+          </div>
+
+          <button
+            className="unit-nav-btn"
+            disabled={activeUnitIndex >= activeUnits.length - 1}
+            onClick={() => onNavigateUnit && onNavigateUnit(activeUnitIndex + 1)}
+          >
+            Next Unit →
+          </button>
         </div>
+      )}
+
+      {/* Header */}
+      <div className="workbench-header">
+        <div>
+          <h2 className="workbench-title">Editorial Decision Workbench</h2>
+          <div className="workbench-subtitle">
+            Unit: <code>{currentUnit.unit_id}</code> · Type: <code>{currentUnit.unit_type}</code> · Status:{" "}
+            <span className={`status-badge status-${status}`}>{status.toUpperCase()}</span>
+          </div>
+        </div>
+
         {latest && (
-          <div className="decision-rev-badge">
-            Revision #{latest.revision} (by <code>{latest.actor}</code>)
+          <div className="revision-pill">
+            Revision <strong>r{latest.revision}</strong> · By <code>{latest.actor}</code>
           </div>
         )}
       </div>
 
       {feedbackMessage && (
-        <div className={`feedback-alert alert-${feedbackMessage.type}`}>
+        <div className={`alert-box alert-${feedbackMessage.type}`}>
           {feedbackMessage.text}
         </div>
       )}
 
-      {/* Candidate Selection */}
-      <div className="form-section">
-        <label className="section-label">Select Candidate Reading or Retain Uncertainty:</label>
+      {/* Candidate Readings Options */}
+      <div className="section-block">
+        <label className="section-label">Select Candidate Reading or Unresolved Outcome:</label>
         <div className="candidates-list">
-          {unitInfo.candidates.map((cand) => {
-            const isChecked = chosen === cand.candidate_id;
+          {currentUnit.candidates.map((cand) => {
+            const isSelected = chosen === cand.candidate_id;
             return (
-              <label
+              <div
                 key={cand.candidate_id}
-                className={`candidate-card ${isChecked ? "selected" : ""} ${
-                  cand.is_unresolved ? "candidate-unresolved" : ""
-                }`}
+                className={`candidate-card ${isSelected ? "selected" : ""} ${cand.is_unresolved ? "unresolved-card" : ""}`}
+                onClick={() => handleSelectCandidate(cand)}
               >
-                <input
-                  type="radio"
-                  name="candidate"
-                  value={cand.candidate_id}
-                  checked={isChecked}
-                  onChange={() => setChosen(cand.candidate_id)}
-                  disabled={submitting}
-                />
-                <div className="candidate-content">
-                  <div className="candidate-header">
-                    <span className="cand-witness-label">{cand.witness_label}</span>
-                    {cand.is_unresolved && <span className="mini-badge badge-danger">Uncertainty</span>}
+                <div className="candidate-header">
+                  <div className="radio-group">
+                    <input
+                      type="radio"
+                      name={`candidate_${currentUnit.unit_id}`}
+                      value={cand.candidate_id}
+                      checked={isSelected}
+                      onChange={() => handleSelectCandidate(cand)}
+                    />
+                    <span className="candidate-label">{cand.witness_label}</span>
                   </div>
-                  <div className="candidate-text tamil-text-sm">{cand.text}</div>
+                  {!cand.is_unresolved && cand.region_ids && cand.region_ids.length > 0 && (
+                    <button
+                      type="button"
+                      className="mini-evidence-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onSelectCandidateEvidence) {
+                          onSelectCandidateEvidence(cand.witness_id, cand.region_ids || []);
+                        }
+                      }}
+                      title="Inspect witness evidence image"
+                    >
+                      📷 View Evidence
+                    </button>
+                  )}
                 </div>
-              </label>
+                <div className="candidate-text tamil-text">
+                  {cand.text}
+                </div>
+              </div>
             );
           })}
         </div>
       </div>
 
-      {/* Classification & Reason */}
-      <div className="form-grid">
-        <div className="form-group">
-          <label className="section-label">Human Classification:</label>
+      {/* Editorial Classification & Reason */}
+      <div className="section-grid">
+        <div className="field-group">
+          <label className="field-label">Scholarly Classification:</label>
           <select
-            className="input-select"
+            className="field-input"
             value={classification}
+            disabled={status === "approved" && activeRole === "editor_demo"}
             onChange={(e) => setClassification(e.target.value as any)}
-            disabled={submitting}
           >
-            <option value="substantive">Substantive (பொருள் வேறுபாடு)</option>
-            <option value="orthographic">Orthographic (எழுத்துப் போலி / வரிவடிவ வேறுபாடு)</option>
-            <option value="unclassified">Unclassified (வகைப்படுத்தப்படாதது)</option>
+            <option value="substantive">Substantive Variant (பொருள் வேறுபாடு)</option>
+            <option value="orthographic">Orthographic Variant (எழுத்து வேறுபாடு)</option>
+            <option value="unclassified">Unclassified / Unresolved (வகைப்படுத்தப்படாதது)</option>
           </select>
-        </div>
-
-        <div className="form-group">
-          <label className="section-label">
-            Editorial Reason (Required):
-            <span className="char-count"> {reason.length}/2000</span>
-          </label>
-          <textarea
-            className="input-textarea"
-            rows={3}
-            placeholder="Enter scholarly or pedagogical reasoning for this decision..."
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            disabled={submitting}
-            maxLength={2000}
-          />
         </div>
       </div>
 
+      <div className="field-group">
+        <label className="field-label">
+          Editorial Reason <span style={{ color: "var(--accent-danger)" }}>*</span>:
+        </label>
+        <textarea
+          className="field-textarea"
+          rows={3}
+          placeholder="State rationale for chosen reading or uncertainty (mandatory for submission)..."
+          value={reason}
+          disabled={status === "approved" && activeRole === "editor_demo"}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </div>
+
       {/* Editor Actions */}
-      <div className="form-actions-bar">
+      <div className="action-button-row">
         <button
           className="btn btn-secondary"
           onClick={handleSaveDraft}
           disabled={submitting}
         >
-          {isApproved ? "Save New Draft Revision" : "Save Draft"}
+          {latest ? "Save New Draft Revision" : "Save Initial Draft"}
         </button>
 
-        <button
-          className="btn btn-primary"
-          onClick={handleSubmitForReview}
-          disabled={submitting || !latest || isSubmitted || isApproved}
-          title={!latest ? "Save draft first" : isSubmitted ? "Already submitted" : "Submit draft for review"}
-        >
-          Submit for Review
-        </button>
+        {latest && (status === "draft" || status === "returned") && (
+          <button
+            className="btn btn-primary"
+            onClick={handleSubmitForReview}
+            disabled={submitting}
+          >
+            Submit for Reviewer Approval
+          </button>
+        )}
       </div>
 
-      {/* Reviewer Approval Card (Visible when submitted) */}
-      {isSubmitted && (
-        <div className="reviewer-card">
-          <h4>Reviewer Decision Gate</h4>
-          <p className="reviewer-instructions">
-            Review submitted revision #{latest?.revision} authored by <code>{latest?.actor}</code>.
-          </p>
+      {/* Reviewer Section */}
+      {status === "submitted" && latest && (
+        <div className="reviewer-box">
+          <div className="reviewer-header">
+            <h4>Reviewer Actions</h4>
+            <span>Logged in as: <code>{activeRole}</code></span>
+          </div>
 
-          {isAuthor ? (
-            <div className="actor-warning">
-              ⚠️ You are currently using demo role <strong>{activeRole}</strong> (the author). In-app governance requires a distinct reviewer. Switch to <strong>reviewer_demo</strong> in the top header to approve.
+          {activeRole === latest.actor ? (
+            <div className="alert-box alert-error">
+              <strong>Actor Conflict Safeguard:</strong> You authored this decision (<code>{latest.actor}</code>). The same actor cannot review/approve their own work. Switch demo role in header to <code>reviewer_demo</code>.
             </div>
           ) : (
-            <div className="actor-verified">
-              ✓ Verified: Acting as separate reviewer <strong>{activeRole}</strong>.
-            </div>
+            <>
+              <div className="field-group" style={{ marginBottom: "12px" }}>
+                <label className="field-label">Return Explanation (required only if returning):</label>
+                <input
+                  type="text"
+                  className="field-input"
+                  placeholder="Explain required editorial changes..."
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                />
+              </div>
+
+              <div className="action-button-row">
+                <button
+                  className="btn btn-approve"
+                  onClick={() => handleReviewAction("approve")}
+                  disabled={submitting}
+                >
+                  ✓ Approve Decision
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() => handleReviewAction("return")}
+                  disabled={submitting}
+                >
+                  ✕ Return with Feedback
+                </button>
+              </div>
+            </>
           )}
-
-          <div className="reviewer-actions">
-            <button
-              className="btn btn-approve"
-              onClick={() => handleReviewAction("approve")}
-              disabled={submitting || isAuthor}
-              title={isAuthor ? "Author cannot self-approve" : "Approve decision"}
-            >
-              ✓ Approve Decision
-            </button>
-
-            <div className="return-section">
-              <input
-                type="text"
-                className="input-text"
-                placeholder="Reason for returning to editor..."
-                value={returnReason}
-                onChange={(e) => setReturnReason(e.target.value)}
-                disabled={submitting}
-              />
-              <button
-                className="btn btn-return"
-                onClick={() => handleReviewAction("return")}
-                disabled={submitting || !returnReason.trim()}
-              >
-                ↩ Return with Reason
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Review History Event */}
-      {unitInfo.latest_review_event && (
+      {/* Historical Review Feedback Display */}
+      {currentUnit.latest_review_event && (
         <div className="review-history-note">
-          <strong>Latest Review:</strong> {unitInfo.latest_review_event.action.toUpperCase()} by <code>{unitInfo.latest_review_event.actor}</code> ({new Date(unitInfo.latest_review_event.created_at).toLocaleString()})
-          {unitInfo.latest_review_event.reason && <span> — Note: "{unitInfo.latest_review_event.reason}"</span>}
+          Latest Review: <strong>{currentUnit.latest_review_event.action.toUpperCase()}</strong> by{" "}
+          <code>{currentUnit.latest_review_event.actor}</code> ({currentUnit.latest_review_event.reason})
         </div>
       )}
     </div>

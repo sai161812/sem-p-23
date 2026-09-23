@@ -369,6 +369,34 @@ def get_passage_detail(passage_id: str, project_id: Optional[str] = None) -> Dic
                     "url": f"/api/assets/{project_id}/{rg['asset_id']}"
                 }
 
+        # Current alignment
+        alignment_data = None
+        try:
+            cur.execute(
+                """
+                SELECT alignment_id, algorithm_version, status
+                FROM alignment_runs
+                WHERE project_id = ? AND passage_id = ? AND status = 'current'
+                ORDER BY created_at DESC
+                LIMIT 1;
+                """,
+                (project_id, passage_id)
+            )
+            curr_align = cur.fetchone()
+            if curr_align and curr_align["algorithm_version"] == "fallback_whole_passage_v1":
+                unit_data = ensure_whole_passage_unit(project_id, passage_id)
+                alignment_data = {
+                    "alignment_id": curr_align["alignment_id"],
+                    "algorithm_version": curr_align["algorithm_version"],
+                    "is_fallback": True,
+                    "segments": [],
+                    "units": [unit_data]
+                }
+            else:
+                alignment_data = align_passage(project_id, passage_id)
+        except Exception:
+            alignment_data = None
+
         return {
             "passage_id": passage_row["passage_id"],
             "project_id": project_id,
@@ -378,7 +406,8 @@ def get_passage_detail(passage_id: str, project_id: Optional[str] = None) -> Dic
             "base_reading_id": passage_row["base_reading_id"],
             "readings": readings,
             "regions": regions,
-            "assets": assets
+            "assets": assets,
+            "alignment": alignment_data
         }
     finally:
         conn.close()
@@ -415,10 +444,13 @@ def get_asset(project_id: str, asset_id: str):
         conn.close()
 
 
-# --- Workflow & Decision Endpoints (Phase 2) ---
+# --- Workflow & Decision Endpoints (Phase 2 & Phase 3) ---
 from backend.workflow import (
     WorkflowException,
     ensure_whole_passage_unit,
+    align_passage,
+    get_passage_units,
+    get_unit_detail,
     save_draft_decision,
     submit_decision,
     review_decision
@@ -453,9 +485,67 @@ class ExportPayload(BaseModel):
     is_draft: bool = True
 
 
+class AlignPayload(BaseModel):
+    force: bool = False
+
+
+@app.post("/api/projects/{project_id}/passages/{passage_id}/align")
+@app.post("/api/passages/{passage_id}/align")
+def post_align_passage(passage_id: str, project_id: Optional[str] = None, payload: AlignPayload = AlignPayload()):
+    """Compute or refresh deterministic base-relative alignment and disjoint review units."""
+    conn = get_connection()
+    try:
+        if not project_id:
+            cur = conn.cursor()
+            cur.execute("SELECT project_id FROM passages WHERE passage_id = ? LIMIT 1;", (passage_id,))
+            p_row = cur.fetchone()
+            if not p_row:
+                raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found")
+            project_id = p_row["project_id"]
+
+        return align_passage(project_id, passage_id, force_realign=payload.force)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/units")
+def get_units_list(project_id: str, passage_id: str):
+    """Retrieve all review units for a passage."""
+    try:
+        return get_passage_units(project_id, passage_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.get("/api/units/{unit_id}")
+def get_single_unit(unit_id: str, project_id: Optional[str] = None):
+    """Get detail for a specific review unit."""
+    try:
+        if not project_id:
+            conn = get_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT a.project_id FROM review_units u JOIN alignment_runs a ON u.alignment_id = a.alignment_id WHERE u.unit_id = ?",
+                    (unit_id,)
+                )
+                row = cur.fetchone()
+                if not row:
+                    raise HTTPException(status_code=404, detail=f"Unit '{unit_id}' not found")
+                project_id = row["project_id"]
+            finally:
+                conn.close()
+
+        return get_unit_detail(project_id, unit_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
 @app.get("/api/projects/{project_id}/passages/{passage_id}/unit")
 def get_passage_unit(project_id: str, passage_id: str):
-    """Retrieve or initialize the whole-passage review unit for this passage."""
+    """Retrieve primary or fallback review unit for this passage."""
     try:
         return ensure_whole_passage_unit(project_id, passage_id)
     except WorkflowException as e:

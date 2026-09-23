@@ -42,19 +42,61 @@ export interface ReadingData {
   is_base: boolean;
 }
 
+export interface SegmentSliceData {
+  text: string;
+  start_grapheme: number;
+  end_grapheme: number;
+}
+
+export interface AlignedSegmentData {
+  segment_id: string;
+  order_index: number;
+  base_interval_start: number;
+  base_interval_end: number;
+  is_equal: boolean;
+  witness_spans: Record<string, SegmentSliceData>;
+}
+
+export interface ReviewUnitSummary {
+  unit_id: string;
+  segment_ids?: string[];
+}
+
 interface SourceReadingColumnProps {
   reading: ReadingData;
   isSelectedForEvidence: boolean;
   onSelectForEvidence: () => void;
+  segments?: AlignedSegmentData[];
+  reviewUnits?: ReviewUnitSummary[];
+  activeUnitId?: string | null;
+  onSelectUnit?: (unitId: string) => void;
 }
 
 export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
   reading,
   isSelectedForEvidence,
   onSelectForEvidence,
+  segments,
+  reviewUnits,
+  activeUnitId,
+  onSelectUnit,
 }) => {
   const { witness } = reading;
   const isImageBacked = reading.region_ids && reading.region_ids.length > 0;
+
+  const unitBySegId = React.useMemo(() => {
+    const map: Record<string, string> = {};
+    if (reviewUnits) {
+      for (const u of reviewUnits) {
+        if (u.segment_ids) {
+          for (const sid of u.segment_ids) {
+            map[sid] = u.unit_id;
+          }
+        }
+      }
+    }
+    return map;
+  }, [reviewUnits]);
 
   return (
     <div className={`source-column ${isSelectedForEvidence ? "evidence-active" : ""}`}>
@@ -110,9 +152,56 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
       <div className="source-body">
         {reading.availability === "present" && (
           <div className="reading-text-container">
-            <div className="tamil-text source-text">
-              {reading.original_text}
+            <div className="tamil-text source-text aligned-reading-text">
+              {segments && segments.length > 0 ? (
+                segments.map((seg) => {
+                  const slice = seg.witness_spans[reading.witness_id];
+                  const sliceText = slice ? slice.text : "";
+                  const unitId = unitBySegId[seg.segment_id];
+
+                  if (unitId) {
+                    const isActive = unitId === activeUnitId;
+                    if (sliceText === "") {
+                      return (
+                        <span
+                          key={seg.segment_id}
+                          className={`unit-slice-deletion ${isActive ? "unit-highlight-active" : ""}`}
+                          title={`Omission/deletion in this witness (Unit: ${unitId})`}
+                          onClick={() => {
+                            if (onSelectUnit) onSelectUnit(unitId);
+                            onSelectForEvidence();
+                          }}
+                        >
+                          [விடுபட்டது]
+                        </span>
+                      );
+                    }
+                    return (
+                      <span
+                        key={seg.segment_id}
+                        className={`unit-highlight ${isActive ? "unit-highlight-active" : "unit-highlight-inactive"}`}
+                        title={`Review Unit: ${unitId}`}
+                        onClick={() => {
+                          if (onSelectUnit) onSelectUnit(unitId);
+                          onSelectForEvidence();
+                        }}
+                      >
+                        {sliceText}
+                      </span>
+                    );
+                  }
+
+                  return (
+                    <span key={seg.segment_id} className="equal-text">
+                      {sliceText}
+                    </span>
+                  );
+                })
+              ) : (
+                reading.original_text
+              )}
             </div>
+
             {reading.annotations.length > 0 && (
               <div className="annotations-container">
                 <div className="annotations-title">Condition Annotations:</div>
