@@ -17,6 +17,9 @@ from pydantic import BaseModel
 from backend.database import get_connection, get_db_path, get_managed_assets_dir, init_db
 from backend.bundled_pack import refresh_bundled_real_pack
 from backend.ocr_upload import OcrUploadError, create_ocr_comparison, validate_upload
+from backend.ocr_pack import MAX_PACK_BYTES, parse_ocr_pack
+
+DEMO_OCR_PACK = Path(__file__).resolve().parent.parent / "data" / "ocr_demo_pack" / "sempathippu-kural8-ocr.zip"
 
 
 @asynccontextmanager
@@ -50,6 +53,36 @@ class HealthResponse(BaseModel):
     db_exists: bool
     version: str
     counts: Dict[str, int]
+
+
+@app.post("/api/ocr-pack")
+async def post_ocr_pack(mode: str = Form(...), pack_file: UploadFile = File(...)) -> Dict[str, Any]:
+    """Preview or create a Kural 8 comparison from one verified ZIP pack."""
+    if mode not in {"preview", "create"}:
+        raise HTTPException(status_code=400, detail="Upload mode must be preview or create.")
+    try:
+        content = await pack_file.read(MAX_PACK_BYTES + 1)
+        pack = parse_ocr_pack(pack_file.filename or "", content)
+        if mode == "preview":
+            return {"status": "preview", "preview": pack.preview}
+        source = pack.metadata["source"]
+        result = create_ocr_comparison(
+            ocr_filename="ocr.xml", ocr_content=pack.ocr_content,
+            image_filename="evidence.png", image_content=pack.image_content,
+            source_label=source["label"], source_title=source["title"], source_url=source["url"],
+            rights_note=source["rights_note"], ocr_engine=pack.metadata["ocr"]["engine"],
+            redistribution=source["redistribution"], source_year=source["year"], source_pack=content,
+        )
+        return {"status": "created", **result}
+    except OcrUploadError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/ocr-pack/demo")
+def get_demo_ocr_pack() -> FileResponse:
+    if not DEMO_OCR_PACK.is_file():
+        raise HTTPException(status_code=404, detail="Demo OCR pack is not installed.")
+    return FileResponse(DEMO_OCR_PACK, media_type="application/zip", filename=DEMO_OCR_PACK.name)
 
 
 @app.post("/api/ocr-upload")

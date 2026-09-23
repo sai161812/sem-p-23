@@ -292,7 +292,7 @@ export function App() {
           </div>
 
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setIsOcrUploadOpen(true)}>
-            Import OCR evidence
+            Import OCR pack
           </button>
 
           <div className="control-group">

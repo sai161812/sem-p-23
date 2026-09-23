@@ -78,6 +78,8 @@ def parse_ocr_payload(filename: str, content: bytes) -> dict[str, str]:
         return {"text": text, "engine": str(engine), "format": "JSON"}
 
     if suffix == ".xml":
+        if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
+            raise OcrUploadError("OCR XML must not contain document type or entity declarations.")
         try:
             root = ET.fromstring(content)
         except ET.ParseError as exc:
@@ -120,10 +122,12 @@ def validate_upload(ocr_filename: str, ocr_content: bytes, image_filename: str, 
             image.verify()
         with Image.open(BytesIO(image_content)) as image:
             width, height = image.size
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise OcrUploadError("Evidence file is not a readable JPG or PNG image.") from exc
     if width < 32 or height < 32:
         raise OcrUploadError("Evidence image is too small to inspect.")
+    if width * height > 50_000_000:
+        raise OcrUploadError("Evidence image is too large to inspect safely.")
     return {
         **parsed,
         "text_preview": parsed["text"][:600],
@@ -147,6 +151,7 @@ def create_ocr_comparison(
     ocr_engine: str,
     redistribution: str,
     source_year: int | None = None,
+    source_pack: bytes | None = None,
 ) -> dict[str, Any]:
     """Create an isolated Kural 8 project from validated local uploads."""
     preview = validate_upload(ocr_filename, ocr_content, image_filename, image_content)
@@ -180,6 +185,8 @@ def create_ocr_comparison(
         (assets_dir / image_name).write_bytes(image_content)
         raw_ocr_name = f"ocr-source-{token.lower()}{Path(ocr_filename).suffix.lower()}"
         (pack_dir / raw_ocr_name).write_bytes(ocr_content)
+        if source_pack is not None:
+            (pack_dir / "source-pack.zip").write_bytes(source_pack)
         uploaded_asset_id = "A_OCR_UPLOAD"
         uploaded_witness_id = "W_OCR_UPLOAD"
         uploaded_reading_id = "R_OCR_UPLOAD"
@@ -197,6 +204,7 @@ def create_ocr_comparison(
                 "One-passage local OCR upload demonstration.",
                 "Uploaded OCR is unreviewed and must not be treated as a verified source transcription.",
                 f"Raw OCR payload retained as {raw_ocr_name} alongside this local upload pack.",
+                *(["Original single-file OCR pack retained as source-pack.zip."] if source_pack is not None else []),
             ],
             "witnesses": [base_witness, {
                 "witness_id": uploaded_witness_id, "label": source_label.strip(), "kind": "printed_edition",
