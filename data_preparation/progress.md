@@ -1,5 +1,40 @@
 # SEMPATHIPPU Data Preparation — Progress
 
+## Current acquisition handoff — 2026-09-23
+
+Final integrity audit: 50 tests passed (0.67s), all acquisition CSVs parsed (10 passage candidates, 4 source rows, 3 asset rows); downloaded manuscript MD5 matches Zenodo, item licence cc-by-4.0 confirmed. Added narrowly scoped .gitattributes to keep audited manifest LF bytes and JPEG bytes stable across Windows/Linux checkouts. Branch checked yazer-data; fetched target and found no divergence before commit.
+
+REAL HISTORICAL DATA ACQUISITION — UNREVIEWED PROTOTYPE BUILT. This supersedes earlier empty-template status below. Runtime: TK_003, TK_004, TK_005, TK_007, TK_008; CICT GT-001 + Pope 1886; 3 assets, 10 readings, 10 regions. All source imports and AI drafts unreviewed; checked_by null. CICT shelfmark/institution/date unknown. Rights and native-image hashes/dimensions recorded. No endorsements.
+
+User clarification: specialist/shelfmark absence must not halt prototype construction. Followed: literal imported_transcription for CICT; printed image text ocr_draft; no invented student/specialist review. Preferred third source not found; no separate CICT leaf or Wiki mirror double-counted.
+
+TK_006 reserved as separate structurally valid holdout (2 readings/regions/assets); copies byte-identical to originals. No expected holdout differences generated. Shared images/acquisition text mean passage-level withholding only.
+
+Validation: runtime and holdout VALID; synthetic VALID; empty gold GOLD VALID. Final test suite 50 passed. Three initially failing tests assumed real_pack would remain empty; moved that template to a dedicated fixture and preserved checks. No validator/schema/application changes. Four new integrity tests added.
+
+DEMO BLOCKED: 10 unreviewed runtime readings plus null holding institution. Freeze command correctly REFUSED; no release metadata created. Gold remains empty because no independently checked answer key exists. Confirmed historical variants/agreements/damage cases: 0; two literal difference candidates in evaluation/REVIEW_CANDIDATES.md are not certified variants.
+
+All first student, second-reader and specialist checks pending/unavailable; source genealogy and exact region/transcription fidelity remain limitations. Offline image files are bundled with permission evidence; actual app/font/projector/network-disabled audit not performed.
+
+Full handoff: reports/REAL_PACK_VALIDATION.md. Raw validation outputs: reports/acquisition-validation-2026-09-23.txt. Exact source/access problems and external-research leads: acquisition/snapshots/README.md. Next work is student review, not specialist certification or invented metadata.
+
+## 2026-09-23 acquisition update
+
+- Passage TK_008: two present image-linked readings added, CICT literal import plus Pope scan AI draft; both unreviewed and checked_by null. Native-pixel broad regions added. Structural/semantic validation VALID (5 passages). No human check or historical variant certification. Initial TK_003 also validated before expansion.
+
+- Passage TK_007: two present image-linked readings added, CICT literal import plus Pope scan AI draft; both unreviewed and checked_by null. Native-pixel broad regions added. Structural/semantic validation VALID (4 passages). No human check or historical variant certification. Initial TK_003 also validated before expansion.
+
+- Passage TK_005: two present image-linked readings added, CICT literal import plus Pope scan AI draft; both unreviewed and checked_by null. Native-pixel broad regions added. Structural/semantic validation VALID (3 passages). No human check or historical variant certification. Initial TK_003 also validated before expansion.
+
+- Passage TK_004: two present image-linked readings added, CICT literal import plus Pope scan AI draft; both unreviewed and checked_by null. Native-pixel broad regions added. Structural/semantic validation VALID (2 passages). No human check or historical variant certification. Initial TK_003 also validated before expansion.
+
+- CICT homepage retrieved directly after browsing-tool size-limit failure. Embedded specimen CICT-PLM-GT-001 saved as a JSON extraction with source strings preserved.
+- Linked Zenodo record 20793633 and original 18641_3.jpg retrieved; record licence CC BY 4.0. Image decoded as JPEG 3076 x 407, SHA-256 47fb1400ac5bcf5a72e63236b2059175d01debd2d68f1a0b9c145b7c4c63f0b4. Original unchanged.
+- CICT GT-002 covers 11–20, not an additional witness to 1–10. No independent overlapping CICT manuscript established. CICT record manuscriptId is 18641_3; holding institution, shelfmark, leaf side and historical date remain unknown.
+- User clarified that unavailable specialists/shelfmarks must not stop prototype construction: use imported_transcription, unreviewed, null shelfmark, pending human checks. No student or specialist check has occurred.
+- Pope 1886 identifiable edition located through Internet Archive and Wikimedia's scan; pages 45 and 46 downloaded and inspected at native resolution. Tamil OCR from Internet Archive is garbled and will NOT be imported as faithful text.
+- Building an unreviewed two-source prototype, beginning with Kural 3. Printed image-derived text is explicitly ocr_draft (AI visual extraction), not human manual verification. Final gate will remain blocked pending student review.
+
 ## Project Goal
 
 Maintain a production-quality, data-preparation-only workspace for collecting, documenting, validating, evaluating, and conservatively freezing offline SEMPATHIPPU evidence packs. This repository does not implement the application and must never fabricate Tirukkural history or evidence.
@@ -10,6 +45,8 @@ Maintain a production-quality, data-preparation-only workspace for collecting, d
 - Data contract: `sempathippu.demo.v1.1`
 
 ## Current Status
+
+REAL HISTORICAL DATA ACQUISITION — STARTED (2026-09-23). Working in the `yazer-data` checkout, under `data_preparation/`. Baseline: `python -m pytest -q tests` returned 46 passed in 0.85s; `python scripts/validate_pack.py synthetic/manifest.json` returned STRUCTURALLY VALID / VALID. Starting current CICT record discovery; no new historical evidence has yet been accepted.
 
 Final PRD-compliance hardening is complete. **Tooling is ready for real data collection.** No genuine historical source data has been supplied, so the real historical dataset is not ready and final demo-data readiness is blocked.
 

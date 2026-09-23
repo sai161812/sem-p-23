@@ -1,18 +1,437 @@
 {
   "schema_version": "sempathippu.demo.v1.1",
-  "pack_id": "REAL_TEMPLATE",
+  "pack_id": "CICT_TIRUKKURAL_PROTOTYPE",
   "pack_version": 1,
-  "title": "NOT READY — real evidence pack template",
+  "title": "Tirukkural — unreviewed CICT/Pope evidence prototype",
   "data_status": "real",
   "normalization_policy": "nfc_whitespace_v1",
-  "prepared_by": "Unassigned human preparer (template only)",
+  "prepared_by": "Codex AI acquisition and draft preparation; no human checker assigned",
   "limitations": [
-    "Template only: no historical witness, reading, asset, or evidence claim has been entered.",
-    "Do not distribute or present this as a verified historical data pack."
+    "Prototype only, not a definitive critical edition or a specialist-certified dataset.",
+    "CICT imported transcription is single-pass in the source and unreviewed here. Printed readings are AI visual OCR drafts from scans.",
+    "CICT specimen CICT-PLM-GT-001 and Zenodo 20793633 identify the digitized record; manuscriptId 18641_3 is not verified as a shelfmark. Holding institution, date and leaf side unknown.",
+    "CICT and Pope 1886 are distinct source objects; genealogical independence is unknown. No second overlapping CICT manuscript established.",
+    "Regions are AI-inspected broad passage context boxes in native pixels, not specialist-verified line segmentation. Imported slash marks and spacing retained literally.",
+    "No confirmed historical variants, student review, specialist review, final gold, or frozen release. Machine text differences may be transcription artifacts.",
+    "Kural 6 is reserved in evaluation/holdout, not runtime readings; shared source images include surrounding verses, so this is passage-level withholding, not image-blind evaluation."
   ],
-  "witnesses": [],
-  "passages": [],
-  "assets": [],
-  "regions": [],
-  "readings": []
+  "witnesses": [
+    {
+      "witness_id": "W_CICT_GT001",
+      "label": "CICT GT-001 (unreviewed manuscript record)",
+      "kind": "manuscript",
+      "title": "Tirukkural — Chapter 1, Kadavul Vazhthu",
+      "institution": null,
+      "shelfmark": null,
+      "editor": null,
+      "year": null,
+      "source_url": "https://www.digitalarchives.cict.in/",
+      "accessed_at": "2026-09-23",
+      "source_relationship": "unknown; record CICT-PLM-GT-001 linked to Zenodo 20793633; not an independence claim",
+      "rights_note": "CICT specimen licence CC BY 4.0; original image Zenodo 10.5281/zenodo.20793633 licence cc-by-4.0. Credit CICT as contributor/hosting institution; holding institution unknown. No endorsement."
+    },
+    {
+      "witness_id": "W_POPE1886",
+      "label": "Pope 1886 printed edition (AI draft)",
+      "kind": "printed_edition",
+      "title": "The 'Sacred' Kurral of Tiruvalluva-Nayanar",
+      "institution": "Robarts - University of Toronto (scan contributor)",
+      "shelfmark": "AFF-0994",
+      "editor": "G. U. Pope",
+      "year": 1886,
+      "source_url": "https://archive.org/details/tiruvalluvanayan00tiruuoft",
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Distinct printed edition, London: W.H. Allen & Co., 1886; relationship to the CICT manuscript unknown. Wikimedia copy and Internet Archive scan count as ONE source.",
+      "rights_note": "Wikimedia file description identifies public-domain original and mechanical scan (PD-scan; author died 1908). IA metadata NOT_IN_COPYRIGHT (US). New AI text extraction unreviewed; no Wikisource community transcription imported."
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "A_CICT_18641_3",
+      "path": "assets/18641_3.jpg",
+      "sha256": "47fb1400ac5bcf5a72e63236b2059175d01debd2d68f1a0b9c145b7c4c63f0b4",
+      "width": 3076,
+      "height": 407,
+      "source_url": "https://zenodo.org/api/records/20793633/files/18641_3.jpg/content",
+      "rights_note": "CC BY 4.0 — Central Institute of Classical Tamil (CICT), contributor; unknown manuscript scribe; Thiruvalluvar (text). Zenodo 20793633. Original bytes unchanged.",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    },
+    {
+      "asset_id": "A_POPE_P45",
+      "path": "assets/pope1886-page45.jpg",
+      "sha256": "7f5795f992e16faec5f5b3c03eda20fd950a443e0cb67092fa210a66cbe1f819",
+      "width": 1920,
+      "height": 3168,
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Tirukural_-_tr._Pope_-_1886.djvu/page45-1920px-Tirukural_-_tr._Pope_-_1886.djvu.jpg",
+      "rights_note": "Public-domain mechanical scan per Wikimedia file description; G. U. Pope, 1886; Robarts - University of Toronto/Internet Archive. Downloaded rendered JPEG unchanged.",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": "Repository-rendered 1920px JPEG of DjVu page 45; no local transformations. DjVu parent is remote, not a bundled asset."
+    },
+    {
+      "asset_id": "A_POPE_P46",
+      "path": "assets/pope1886-page46.jpg",
+      "sha256": "a6bb352b92491bbf5214112579e653e05c48ff020b3004478c54fa40cd801a5b",
+      "width": 1920,
+      "height": 3168,
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Tirukural_-_tr._Pope_-_1886.djvu/page46-1920px-Tirukural_-_tr._Pope_-_1886.djvu.jpg",
+      "rights_note": "Public-domain mechanical scan per Wikimedia file description; G. U. Pope, 1886; Robarts - University of Toronto/Internet Archive. Downloaded rendered JPEG unchanged.",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": "Repository-rendered 1920px JPEG of DjVu page 46; no local transformations. DjVu parent is remote, not a bundled asset."
+    }
+  ],
+  "passages": [
+    {
+      "passage_id": "TK_003",
+      "work": "Tirukkural",
+      "canonical_number": "3",
+      "display_title": "Tirukkural 3 — unreviewed prototype",
+      "base_reading_id": "R_CICT_3"
+    },
+    {
+      "passage_id": "TK_004",
+      "work": "Tirukkural",
+      "canonical_number": "4",
+      "display_title": "Tirukkural 4 — unreviewed prototype",
+      "base_reading_id": "R_CICT_4"
+    },
+    {
+      "passage_id": "TK_005",
+      "work": "Tirukkural",
+      "canonical_number": "5",
+      "display_title": "Tirukkural 5 — unreviewed prototype",
+      "base_reading_id": "R_CICT_5"
+    },
+    {
+      "passage_id": "TK_007",
+      "work": "Tirukkural",
+      "canonical_number": "7",
+      "display_title": "Tirukkural 7 — unreviewed prototype",
+      "base_reading_id": "R_CICT_7"
+    },
+    {
+      "passage_id": "TK_008",
+      "work": "Tirukkural",
+      "canonical_number": "8",
+      "display_title": "Tirukkural 8 — unreviewed prototype",
+      "base_reading_id": "R_CICT_8"
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "REG_CICT_3",
+      "asset_id": "A_CICT_18641_3",
+      "witness_id": "W_CICT_GT001",
+      "passage_id": "TK_003",
+      "x": 560,
+      "y": 55,
+      "width": 1980,
+      "height": 80,
+      "granularity": "passage",
+      "folio_label": null,
+      "line_label": "CICT transcription label L3; broad context, not certified segmentation"
+    },
+    {
+      "region_id": "REG_POPE_3",
+      "asset_id": "A_POPE_P45",
+      "witness_id": "W_POPE1886",
+      "passage_id": "TK_003",
+      "x": 195,
+      "y": 2150,
+      "width": 1545,
+      "height": 165,
+      "granularity": "passage",
+      "folio_label": "DjVu page 45 (printed page 3)",
+      "line_label": "Tamil couplet 3; both printed lines"
+    },
+    {
+      "region_id": "REG_CICT_4",
+      "asset_id": "A_CICT_18641_3",
+      "witness_id": "W_CICT_GT001",
+      "passage_id": "TK_004",
+      "x": 550,
+      "y": 90,
+      "width": 1990,
+      "height": 85,
+      "granularity": "passage",
+      "folio_label": null,
+      "line_label": "CICT transcription label L4; broad context, not certified segmentation"
+    },
+    {
+      "region_id": "REG_POPE_4",
+      "asset_id": "A_POPE_P45",
+      "witness_id": "W_POPE1886",
+      "passage_id": "TK_004",
+      "x": 195,
+      "y": 2420,
+      "width": 1550,
+      "height": 170,
+      "granularity": "passage",
+      "folio_label": "DjVu page 45 (printed page 3)",
+      "line_label": "Tamil couplet 4; both printed lines"
+    },
+    {
+      "region_id": "REG_CICT_5",
+      "asset_id": "A_CICT_18641_3",
+      "witness_id": "W_CICT_GT001",
+      "passage_id": "TK_005",
+      "x": 550,
+      "y": 125,
+      "width": 1990,
+      "height": 85,
+      "granularity": "passage",
+      "folio_label": null,
+      "line_label": "CICT transcription label L5; broad context, not certified segmentation"
+    },
+    {
+      "region_id": "REG_POPE_5",
+      "asset_id": "A_POPE_P45",
+      "witness_id": "W_POPE1886",
+      "passage_id": "TK_005",
+      "x": 195,
+      "y": 2690,
+      "width": 1550,
+      "height": 170,
+      "granularity": "passage",
+      "folio_label": "DjVu page 45 (printed page 3)",
+      "line_label": "Tamil couplet 5; both printed lines"
+    },
+    {
+      "region_id": "REG_CICT_7",
+      "asset_id": "A_CICT_18641_3",
+      "witness_id": "W_CICT_GT001",
+      "passage_id": "TK_007",
+      "x": 550,
+      "y": 190,
+      "width": 1990,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": null,
+      "line_label": "CICT transcription label —; broad context, not certified segmentation"
+    },
+    {
+      "region_id": "REG_POPE_7",
+      "asset_id": "A_POPE_P46",
+      "witness_id": "W_POPE1886",
+      "passage_id": "TK_007",
+      "x": 250,
+      "y": 550,
+      "width": 1550,
+      "height": 145,
+      "granularity": "passage",
+      "folio_label": "DjVu page 46 (printed page 4)",
+      "line_label": "Tamil couplet 7; both printed lines"
+    },
+    {
+      "region_id": "REG_CICT_8",
+      "asset_id": "A_CICT_18641_3",
+      "witness_id": "W_CICT_GT001",
+      "passage_id": "TK_008",
+      "x": 550,
+      "y": 225,
+      "width": 1990,
+      "height": 90,
+      "granularity": "passage",
+      "folio_label": null,
+      "line_label": "CICT transcription label L7; broad context, not certified segmentation"
+    },
+    {
+      "region_id": "REG_POPE_8",
+      "asset_id": "A_POPE_P46",
+      "witness_id": "W_POPE1886",
+      "passage_id": "TK_008",
+      "x": 250,
+      "y": 825,
+      "width": 1550,
+      "height": 150,
+      "granularity": "passage",
+      "folio_label": "DjVu page 46 (printed page 4)",
+      "line_label": "Tamil couplet 8; both printed lines"
+    }
+  ],
+  "readings": [
+    {
+      "reading_id": "R_CICT_3",
+      "passage_id": "TK_003",
+      "witness_id": "W_CICT_GT001",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "மலர்மிசை யெகிநான் மாணடி சேர்ந்தார் நிலமிசை நீடு வாழ்வா / ர்",
+      "comparison_text": "மலர்மிசை யெகிநான் மாணடி சேர்ந்தார் நிலமிசை நீடு வாழ்வா / ர்",
+      "region_ids": [
+        "REG_CICT_3"
+      ],
+      "transcription_method": "imported_transcription",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "Literal CICT-PLM-GT-001 lines.body for kural 3. Source verificationStatus single-pass; not a project human check. Slash carry markers and spaces preserved. Broad native-image region inspected by AI only; complete record-labelled couplet imported.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_POPE_3",
+      "passage_id": "TK_003",
+      "witness_id": "W_POPE1886",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "மலர்மிசை யேகினான் மாணடி சேர்ந்தார்\nநிலமிசை நீடுவாழ் வார்",
+      "comparison_text": "மலர்மிசை யேகினான் மாணடி சேர்ந்தார் நிலமிசை நீடுவாழ் வார்",
+      "region_ids": [
+        "REG_POPE_3"
+      ],
+      "transcription_method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "AI visual extraction from both Tamil lines of printed couplet 3; excludes numbering and English translation. Not human manual transcription or a student check. Full image context inspected; historical spelling/word spacing retained as observed. Human character-level verification pending.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_CICT_4",
+      "passage_id": "TK_004",
+      "witness_id": "W_CICT_GT001",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "வேண்டுதல் வேண் டாமை யில னடி சேர்ந்தார்க்கி யாண்   டு மிடும்பை யில",
+      "comparison_text": "வேண்டுதல் வேண் டாமை யில னடி சேர்ந்தார்க்கி யாண் டு மிடும்பை யில",
+      "region_ids": [
+        "REG_CICT_4"
+      ],
+      "transcription_method": "imported_transcription",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "Literal CICT-PLM-GT-001 lines.body for kural 4. Source verificationStatus single-pass; not a project human check. Slash carry markers and spaces preserved. Broad native-image region inspected by AI only; complete record-labelled couplet imported.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_POPE_4",
+      "passage_id": "TK_004",
+      "witness_id": "W_POPE1886",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "வேண்டுதல் வேண்டாமை யில்லா னடிசேர்ந்தார்க்\nகியாண்டு மிடும்பை யில",
+      "comparison_text": "வேண்டுதல் வேண்டாமை யில்லா னடிசேர்ந்தார்க் கியாண்டு மிடும்பை யில",
+      "region_ids": [
+        "REG_POPE_4"
+      ],
+      "transcription_method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "AI visual extraction from both Tamil lines of printed couplet 4; excludes numbering and English translation. Not human manual transcription or a student check. Full image context inspected; historical spelling/word spacing retained as observed. Human character-level verification pending.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_CICT_5",
+      "passage_id": "TK_005",
+      "witness_id": "W_CICT_GT001",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "இருள்சே ரிருவினையுஞ் சேரா விறைவன் பொருள்சேர் புக  ழ் புரிந்தார் மாட்டு",
+      "comparison_text": "இருள்சே ரிருவினையுஞ் சேரா விறைவன் பொருள்சேர் புக ழ் புரிந்தார் மாட்டு",
+      "region_ids": [
+        "REG_CICT_5"
+      ],
+      "transcription_method": "imported_transcription",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "Literal CICT-PLM-GT-001 lines.body for kural 5. Source verificationStatus single-pass; not a project human check. Slash carry markers and spaces preserved. Broad native-image region inspected by AI only; complete record-labelled couplet imported.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_POPE_5",
+      "passage_id": "TK_005",
+      "witness_id": "W_POPE1886",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "இருள்சே ரிருவினையுஞ் சேரா விறைவன்\nபொருள்சேர் புகழ்புரிந்தார் மாட்டு",
+      "comparison_text": "இருள்சே ரிருவினையுஞ் சேரா விறைவன் பொருள்சேர் புகழ்புரிந்தார் மாட்டு",
+      "region_ids": [
+        "REG_POPE_5"
+      ],
+      "transcription_method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "AI visual extraction from both Tamil lines of printed couplet 5; excludes numbering and English translation. Not human manual transcription or a student check. Full image context inspected; historical spelling/word spacing retained as observed. Human character-level verification pending.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_CICT_7",
+      "passage_id": "TK_007",
+      "witness_id": "W_CICT_GT001",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "தனக்குவமை யில்   லாதான் றாள்சேர்ந்தார்க் கல்லான் மனக்கவலை மாற்ற லரிது",
+      "comparison_text": "தனக்குவமை யில் லாதான் றாள்சேர்ந்தார்க் கல்லான் மனக்கவலை மாற்ற லரிது",
+      "region_ids": [
+        "REG_CICT_7"
+      ],
+      "transcription_method": "imported_transcription",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "Literal CICT-PLM-GT-001 lines.body for kural 7. Source verificationStatus single-pass; not a project human check. Slash carry markers and spaces preserved. Broad native-image region inspected by AI only; complete record-labelled couplet imported.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_POPE_7",
+      "passage_id": "TK_007",
+      "witness_id": "W_POPE1886",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "தனக்குவமை யில்லாதான் றாள்சேர்ந்தார்க் கல்லான்\nமனக்கவலை மாற்ற லரிது",
+      "comparison_text": "தனக்குவமை யில்லாதான் றாள்சேர்ந்தார்க் கல்லான் மனக்கவலை மாற்ற லரிது",
+      "region_ids": [
+        "REG_POPE_7"
+      ],
+      "transcription_method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "AI visual extraction from both Tamil lines of printed couplet 7; excludes numbering and English translation. Not human manual transcription or a student check. Full image context inspected; historical spelling/word spacing retained as observed. Human character-level verification pending.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_CICT_8",
+      "passage_id": "TK_008",
+      "witness_id": "W_CICT_GT001",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "அறவாழி யந்தணன் றாள் சேர்ந்தார்க் கல்லாற் பிறவாழி நீந்த அரிது",
+      "comparison_text": "அறவாழி யந்தணன் றாள் சேர்ந்தார்க் கல்லாற் பிறவாழி நீந்த அரிது",
+      "region_ids": [
+        "REG_CICT_8"
+      ],
+      "transcription_method": "imported_transcription",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "Literal CICT-PLM-GT-001 lines.body for kural 8. Source verificationStatus single-pass; not a project human check. Slash carry markers and spaces preserved. Broad native-image region inspected by AI only; complete record-labelled couplet imported.",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_POPE_8",
+      "passage_id": "TK_008",
+      "witness_id": "W_POPE1886",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "அறவாழி யந்தணன் றாள்சேர்ந்தார்க் கல்லாற்\nபிறவாழி நீந்த லரிது",
+      "comparison_text": "அறவாழி யந்தணன் றாள்சேர்ந்தார்க் கல்லாற் பிறவாழி நீந்த லரிது",
+      "region_ids": [
+        "REG_POPE_8"
+      ],
+      "transcription_method": "ocr_draft",
+      "verification_status": "unreviewed",
+      "checked_by": null,
+      "check_note": "AI visual extraction from both Tamil lines of printed couplet 8; excludes numbering and English translation. Not human manual transcription or a student check. Full image context inspected; historical spelling/word spacing retained as observed. Human character-level verification pending.",
+      "annotations": []
+    }
+  ]
 }

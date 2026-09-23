@@ -150,7 +150,7 @@ def test_real_status_rejects_synthetic_values_and_empty_template(tmp_path: Path)
     data = starter()
     data["data_status"] = "real"
     assert any("real pack cannot use synthetic" in item for item in errors(data, tmp_path))
-    template = json.loads((ROOT / "real_pack" / "manifest.json").read_text(encoding="utf-8"))
+    template = json.loads((ROOT / "tests" / "fixtures" / "empty_real_manifest.json").read_text(encoding="utf-8"))
     assert any("empty real pack" in item for item in errors(template, tmp_path))
 
 

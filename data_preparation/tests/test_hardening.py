@@ -146,7 +146,7 @@ def test_synthetic_metadata_cannot_masquerade_as_historical(tmp_path: Path, fiel
 
 
 def test_demo_readiness_blocks_undersized_real_pack() -> None:
-    data = load_json("real_pack/manifest.json")
+    data = load_json("tests/fixtures/empty_real_manifest.json")
     blockers, human_checks, reports = assess_demo_readiness(data)
     assert any("at least 3 passages" in blocker for blocker in blockers)
     assert human_checks
@@ -174,7 +174,7 @@ def test_demo_readiness_blocks_unknown_asset_redistribution() -> None:
 
 def test_demo_ready_cli_marks_template_blocked() -> None:
     run = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "validate_pack.py"), str(ROOT / "real_pack" / "manifest.json"), "--demo-ready"],
+        [sys.executable, str(ROOT / "scripts" / "validate_pack.py"), str(ROOT / "tests" / "fixtures" / "empty_real_manifest.json"), "--demo-ready"],
         capture_output=True,
         text=True,
     )
@@ -227,7 +227,7 @@ def test_freeze_writes_metadata_without_modifying_manifest(tmp_path: Path) -> No
 
 
 def test_freeze_refuses_invalid_real_template(tmp_path: Path) -> None:
-    release_dir, errors = create_release(ROOT / "real_pack" / "manifest.json", tmp_path)
+    release_dir, errors = create_release(ROOT / "tests" / "fixtures" / "empty_real_manifest.json", tmp_path)
     assert release_dir is None
     assert errors
     assert not list(tmp_path.iterdir())

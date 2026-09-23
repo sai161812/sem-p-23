@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "1.0",
+  "id": "CICT-PLM-GT-001",
+  "version": "1.0",
+  "lineBands": [
+    0,
+    0.08571,
+    0.17143,
+    0.25714,
+    0.34286,
+    0.42857,
+    0.51429,
+    0.6,
+    0.68571,
+    0.77143,
+    0.85714,
+    0.94286
+  ],
+  "issued": "2026-04-27",
+  "lastRevised": "2026-04-27",
+  "verificationStatus": "single-pass",
+  "work": {
+    "title": "Tirukkural",
+    "titleTamil": "திருக்குறள்",
+    "author": "Thiruvalluvar",
+    "authorTamil": "திருவள்ளுவர்"
+  },
+  "chapter": {
+    "number": 1,
+    "title": "Praise of God",
+    "titleTamil": "கடவுள் வாழ்த்து",
+    "section": "அறம்",
+    "sectionTitle": "Virtue (Aram)"
+  },
+  "kuralRange": {
+    "from": 1,
+    "to": 10
+  },
+  "image": {
+    "filename": "https://zenodo.org/api/iiif/record:20793633:18641_3.jpg/full/1200,/0/default.jpg",
+    "fullResolution": "https://zenodo.org/api/iiif/record:20793633:18641_3.jpg/full/full/0/default.jpg",
+    "width": 3076,
+    "height": 407,
+    "unit": "px"
+  },
+  "scribeId": "scribe_A",
+  "sourceInstitution": null,
+  "manuscriptId": "18641_3",
+  "dateEstimate": null,
+  "script": "Tamil",
+  "material": "Palm leaf (பனை ஓலை)",
+  "license": "CC BY 4.0",
+  "contributor": "Central Institute of Classical Tamil (CICT)",
+  "lines": [
+    {
+      "id": "L1",
+      "leftMargin": "ஹரிஓம்",
+      "body": "அகர முதல என் வெழுத்தெல்லா ஆதி பகவன் முத ற்றே  வுல / கு",
+      "highlights": [
+        "அகர முதல",
+        "ஆதி பகவன்"
+      ],
+      "kural": 1,
+      "numeral": "௧"
+    },
+    {
+      "id": "L2",
+      "leftMargin": "நன்றாக",
+      "body": "கற்றதி னா லாய பயனென்கொல்  வாலறிவா நற்றா டொழாஅ ரெனி / ன்",
+      "highlights": [
+        "நற்றா டொழாஅ ரெனி"
+      ],
+      "kural": 2,
+      "numeral": "௨"
+    },
+    {
+      "id": "L3",
+      "leftMargin": "திருவள்ளுவ",
+      "body": "மலர்மிசை யெகிநான் மாணடி சேர்ந்தார் நிலமிசை நீடு வாழ்வா / ர்",
+      "highlights": [
+        "மலர்மிசை யெகிநான்"
+      ],
+      "kural": 3,
+      "numeral": "௩"
+    },
+    {
+      "id": "L4",
+      "leftMargin": "நாயனார்",
+      "body": "வேண்டுதல் வேண் டாமை யில னடி சேர்ந்தார்க்கி யாண்   டு மிடும்பை யில",
+      "highlights": [],
+      "kural": 4,
+      "numeral": "௪"
+    },
+    {
+      "id": "L5",
+      "leftMargin": "அருளிய",
+      "body": "இருள்சே ரிருவினையுஞ் சேரா விறைவன் பொருள்சேர் புக  ழ் புரிந்தார் மாட்டு",
+      "highlights": [],
+      "kural": 5,
+      "numeral": "௫"
+    },
+    {
+      "id": "L6",
+      "leftMargin": "குறள்",
+      "body": "பொறிவாயி லைந்தவித்தான் பொய்தீ ரொழுக்க நெறிநின்றார் நீடுவாழ் வார்",
+      "highlights": [
+        "பொய்தீ ரொழுக்க"
+      ],
+      "kural": 6,
+      "numeral": "௬"
+    },
+    {
+      "id": "—",
+      "leftMargin": "கடவுள் வாழ்த்து",
+      "body": "தனக்குவமை யில்   லாதான் றாள்சேர்ந்தார்க் கல்லான் மனக்கவலை மாற்ற லரிது",
+      "highlights": [],
+      "kural": 7,
+      "numeral": "௭"
+    },
+    {
+      "id": "L7",
+      "leftMargin": "௨௰௧",
+      "body": "அறவாழி யந்தணன் றாள் சேர்ந்தார்க் கல்லாற் பிறவாழி நீந்த அரிது",
+      "highlights": [
+        "அறவாழி யந்தணன் றாள்"
+      ],
+      "kural": 8,
+      "numeral": "௮"
+    },
+    {
+      "id": "L8",
+      "leftMargin": "",
+      "body": "கோளில் பொறியிற் குணமிலவே வெண்குணத்தான் றாளை வணங்காத்        தலை",
+      "highlights": [],
+      "kural": 9,
+      "numeral": "௯"
+    },
+    {
+      "id": "L9",
+      "leftMargin": "",
+      "body": "பிறவிப் பெருங்கட னீந்துவர் நீந்தா ரிறைவ னடிசேரா தா / ர்",
+      "highlights": [],
+      "kural": 10,
+      "numeral": "௰"
+    },
+    {
+      "id": "L10",
+      "leftMargin": "",
+      "body": "(end of leaf — no further inscribed lines on this side of the folio)",
+      "highlights": [],
+      "kural": null,
+      "numeral": "—",
+      "endOfLeaf": true
+    }
+  ],
+  "zones": {
+    "leftMargin": {
+      "title": "Left Margin Zone",
+      "description": "Structural markers across nine inscribed lines: auspicious invocation (ஹரிஓம்), author attribution split across L2–L5 (நன்றாக · திருவள்ளுவ · நாயனார் · அருளிய), genre tag (குறள்), chapter heading (கடவுள் வாழ்த்து), and verse-count glyph (௨௰௧)"
+    },
+    "mainBody": {
+      "title": "Main Body Zone",
+      "description": "Ten Tirukkural couplets, 2 lines per kural with indentation. Two binding punch-holes visible. Ink blotch and edge wear lower-left — realistic degradation for training."
+    },
+    "rightNumeral": {
+      "title": "Right Numeral Zone",
+      "description": "Tamil numerals ௧–௰ (1–10) marking each kural sequence. Consistent right-aligned column. Essential for line-level ground truth alignment during training."
+    }
+  },
+  "paleographicNotes": [
+    {
+      "label": "Classical orthography preserved",
+      "text": "<code>டொழாஅர்</code> with elongated அ (kural 2), <code>வெழுத்தெல்லா</code> without final ம் (kural 1) — model must learn to handle archaic spellings alongside normalised forms."
+    },
+    {
+      "label": "Line-carry hyphenation",
+      "text": "Words break across line-ends (<code>வுல / கு</code>, <code>எனி / ன்</code>) — critical for the model's understanding that visual line ≠ semantic line."
+    },
+    {
+      "label": "Tamil numerals in margin",
+      "text": "The column of <code>௧, ௨, ௩ … ௰</code> provides unambiguous line-level anchors — perfect for alignment verification."
+    },
+    {
+      "label": "Two binding punch-holes",
+      "text": "Visible in the main body zone — ideal training example for the punch-hole removal preprocessor (Madras University method, 2024)."
+    },
+    {
+      "label": "Realistic damage",
+      "text": "Ink blotch lower-left, edge wear, fibre streaking — teaches the model robustness to authentic physical degradation rather than idealised scans."
+    },
+    {
+      "label": "Consistent scribal hand",
+      "text": "All ten couplets by one scribe — useful single-hand baseline before multi-scribe generalisation training."
+    },
+    {
+      "label": "Three-zone layout",
+      "text": "Multi-column structure (margin / body / numeral) is common in Tirukkural manuscripts — the layout analyser must segment zones before HTR."
+    },
+    {
+      "label": "Seed of critical edition",
+      "text": "These ten kurals exist in CICT's published செம்பதிப்பு, making automated verification against ground truth feasible character-by-character."
+    }
+  ],
+  "dataCurator": {
+    "displayName": "Kannan Krishnan",
+    "givenName": "Kannan",
+    "patronymic": "Krishnan",
+    "affiliation": "Central Institute of Classical Tamil (CICT)",
+    "role": "Data Curator",
+    "zenodoFormName": "Kannan, Krishnan"
+  },
+  "iiifManifest": "https://zenodo.org/api/iiif/record:20793633/manifest",
+  "iiifImage": "https://zenodo.org/api/iiif/record:20793633:18641_3.jpg/info.json",
+  "permalink": "https://zenodo.org/records/20793633",
+  "doi": "10.5281/zenodo.20793633",
+  "conceptDoi": "10.5281/zenodo.20793632",
+  "hostingInstitution": "Central Institute of Classical Tamil (CICT)",
+  "publisher": "Zenodo",
+  "publicationDate": "2026-06-22",
+  "researchers": [
+    {
+      "name": "Dinesh Shanmugavel",
+      "affiliation": "SRM Institute of Science and Technology (SRMIST), Ramapuram",
+      "role": "Researcher"
+    },
+    {
+      "name": "Hariyanka D",
+      "affiliation": "SRM Institute of Science and Technology (SRMIST), Ramapuram",
+      "role": "Researcher"
+    },
+    {
+      "name": "Mohammed Shameem J",
+      "affiliation": "SRM Institute of Science and Technology (SRMIST), Ramapuram",
+      "role": "Researcher"
+    }
+  ]
+}

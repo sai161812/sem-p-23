@@ -19,13 +19,15 @@
 
 ## Real Historical Data Still Required
 
-No genuine Tirukkural witness, transcription, image, rights statement, region, variant, gold answer, or holdout has been supplied. The empty real template is deliberately rejected.
+Acquisition on 2026-09-23 produced a structurally valid, unreviewed real-evidence prototype: Kurals 3, 4, 5, 7, 8; two source objects (CICT GT-001 manuscript record and Pope 1886 printed edition); 3 images, 10 regions and 10 readings. Kural 6 is separately reserved with two image-backed readings. Rights and exact sources are documented. No confirmed historical variants or human-reviewed gold yet. See reports/REAL_PACK_VALIDATION.md.
 
 ## Final Demo Readiness Not Yet Achieved
 
-The real pack has 0 passages against the minimum 3. It therefore has no pair of distinct present sources per passage and no image-backed manuscript source. Human source independence, complete coverage, transcription, rights, evidence, second-reader, holdout, and offline integration checks are also outstanding.
+The real pack meets the passage/source-count and image-link targets, but --demo-ready is BLOCKED by all unreviewed readings and the unknown manuscript holding institution. Shelfmark remains null; no specialist or student check is invented. Source genealogy, character-level transcription, full coverage, regions, second-reader and offline application checks remain pending. The user explicitly allowed prototype construction without specialists/shelfmarks; readiness rules were not weakened. Freeze was attempted and correctly REFUSED; no release exists.
 
 ## Tests Run
+
+- Acquisition final: 50 passed (46 existing + 4 data-integrity tests). Empty-template tests now use tests/fixtures/empty_real_manifest.json rather than assuming the runtime pack stays empty.
 
 - Baseline `python -m pytest -q`: 20 passed in 0.38s.
 - Final `python -m pytest -q`: 44 passed in 0.72s.
@@ -39,6 +41,8 @@ The real pack has 0 passages against the minimum 3. It therefore has no pair of 
 
 ## Validator Results
 
+Current 2026-09-23: runtime and holdout structurally VALID; runtime DEMO BLOCKED; empty gold GOLD VALID; synthetic starter VALID; freeze REFUSED. Historical template results below describe the earlier tooling phase.
+
 - Synthetic starter: STRUCTURALLY VALID / VALID.
 - Full synthetic pack: STRUCTURALLY VALID / VALID (15 passages, 30 readings).
 - Real template: STRUCTURALLY INVALID by design.
@@ -51,9 +55,9 @@ The real pack has 0 passages against the minimum 3. It therefore has no pair of 
 
 - Demo readiness can enforce counts and metadata integrity but cannot prove historical independence, full coverage, transcription correctness, or rights scope.
 - Full synthetic fixtures are text-only software tests and make no historical or image-backed claim.
-- No application-level offline import has been performed because this repository is data-preparation tooling and no real pack exists.
+- No application-level offline import has been performed. A permitted local-image prototype now exists, but it is unreviewed and not frozen.
 - The broader application suite in this fresh branch clone has two environment failures unrelated to this addition: health is `degraded` without its prepared database, and `/` is 404 without a built frontend.
 
 ## Next Recommended Step
 
-Begin verified human acquisition using the three CSV templates. Do not alter the real manifest until actual source identity, coverage, rights, and evidence are documented.
+A named student should check the draft readings/regions, retain null unknown provenance, and prepare independently inspected provisional gold. Consult reports/REAL_PACK_VALIDATION.md and evaluation/REVIEW_CANDIDATES.md. Specialist review is unavailable and not required to construct the prototype, but must never be falsely claimed.
