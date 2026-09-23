@@ -1,0 +1,5 @@
+# Keep audited manifest bytes stable across Windows/Linux checkouts.
+real_pack/manifest.json text eol=lf
+evaluation/holdout/manifest.json text eol=lf
+real_pack/assets/*.jpg -text
+evaluation/holdout/assets/*.jpg -text

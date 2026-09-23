@@ -1209,3 +1209,121 @@
   flex-wrap: wrap;
 }
 
+/* Phase 6: Student Checked Badge & Real Data Banner */
+.badge-student-checked {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.real-data-banner {
+  background: #f0fdf4 !important;
+  border-left: 4px solid #16a34a !important;
+  color: #14532d !important;
+}
+
+.limitations-box {
+  background: #ffffff;
+  border: 1px solid #bbf7d0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  color: #166534;
+}
+
+/* Phase 6: Zoom Controls */
+.zoom-controls-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.zoom-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: all 0.15s ease;
+}
+
+.zoom-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.zoom-indicator {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 36px;
+  text-align: center;
+}
+
+.meippu-error-banner {
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: 6px;
+  padding: 14px;
+  color: #9b2c2c;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+/* Phase 6: Responsive Layout Polish for 1366x768 and 125% zoom (~1093px effective width) */
+@media screen and (max-width: 1150px) {
+  .app-container {
+    padding: 10px 14px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .workbench-layout {
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+  }
+
+  .source-matrix {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .source-text {
+    font-size: 18px;
+    padding: 10px;
+  }
+
+  .main-text-display {
+    font-size: 20px;
+  }
+
+  .meippu-image-viewport {
+    max-height: 320px;
+    padding: 10px;
+  }
+}
+
+@media screen and (max-width: 860px) {
+  .workbench-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .passage-nav {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+}
+

@@ -1,0 +1,85 @@
+{
+  "pack_id": "CICT_TIRUKKURAL_PROTOTYPE",
+  "pack_version": 1,
+  "manifest_sha256": "70340de60954cdfad8277c1142c25a94e8fd7aa57c8ca82b38cdb6c062223c1c",
+  "validation_datetime_utc": "2026-09-23T09:08:26+00:00",
+  "witness_count": 2,
+  "passage_count": 5,
+  "asset_count": 3,
+  "region_count": 10,
+  "reading_count": 10,
+  "data_status": "real",
+  "validator_result": "STRUCTURALLY VALID",
+  "demo_readiness_result": "DEMO READY (MACHINE CHECKS); HUMAN CHECKS STILL REQUIRED",
+  "human_checks_remaining": [
+    "Confirm every counted witness is genuinely distinct and record source dependence.",
+    "Confirm every present reading covers the complete selected passage.",
+    "Verify each transcription and evidence region against the actual source, ideally with a second reader.",
+    "Confirm rights statements authorize the intended offline distribution, not merely public access.",
+    "Test the frozen pack and held-out case in the actual application with the network disabled.",
+    "PROVENANCE LIMITATION: witnesses[0] (W_CICT_GT001) holding institution is null; verify traceable record identifiers and source URL."
+  ],
+  "passage_readiness": [
+    {
+      "passage_id": "TK_003",
+      "present_source_count": 2,
+      "manuscript_source_count": 1,
+      "image_backed_manuscript_source_count": 1,
+      "blockers": [],
+      "human_checks": [
+        "Confirm present readings cover the same complete selected passage.",
+        "Confirm counted source IDs represent genuinely distinct textual sources.",
+        "Inspect each linked region in full-image context."
+      ]
+    },
+    {
+      "passage_id": "TK_004",
+      "present_source_count": 2,
+      "manuscript_source_count": 1,
+      "image_backed_manuscript_source_count": 1,
+      "blockers": [],
+      "human_checks": [
+        "Confirm present readings cover the same complete selected passage.",
+        "Confirm counted source IDs represent genuinely distinct textual sources.",
+        "Inspect each linked region in full-image context."
+      ]
+    },
+    {
+      "passage_id": "TK_005",
+      "present_source_count": 2,
+      "manuscript_source_count": 1,
+      "image_backed_manuscript_source_count": 1,
+      "blockers": [],
+      "human_checks": [
+        "Confirm present readings cover the same complete selected passage.",
+        "Confirm counted source IDs represent genuinely distinct textual sources.",
+        "Inspect each linked region in full-image context."
+      ]
+    },
+    {
+      "passage_id": "TK_007",
+      "present_source_count": 2,
+      "manuscript_source_count": 1,
+      "image_backed_manuscript_source_count": 1,
+      "blockers": [],
+      "human_checks": [
+        "Confirm present readings cover the same complete selected passage.",
+        "Confirm counted source IDs represent genuinely distinct textual sources.",
+        "Inspect each linked region in full-image context."
+      ]
+    },
+    {
+      "passage_id": "TK_008",
+      "present_source_count": 2,
+      "manuscript_source_count": 1,
+      "image_backed_manuscript_source_count": 1,
+      "blockers": [],
+      "human_checks": [
+        "Confirm present readings cover the same complete selected passage.",
+        "Confirm counted source IDs represent genuinely distinct textual sources.",
+        "Inspect each linked region in full-image context."
+      ]
+    }
+  ],
+  "source_manifest": "real_pack\\manifest.json"
+}

@@ -1,0 +1,82 @@
+{
+  "purpose": "EVALUATION ONLY — NEVER LOAD THIS FILE TO GENERATE VARIANTS OR EDITORIAL DECISIONS.",
+  "schema_version": "sempathippu.demo.v1.1",
+  "cases": [
+    {
+      "case_id": "CASE_TK003_YEKINAAN",
+      "passage_id": "TK_003",
+      "base_reading_id": "R_CICT_3",
+      "compared_reading_id": "R_POPE_3",
+      "base_span": {
+        "start_grapheme": 6,
+        "end_grapheme": 10
+      },
+      "members": [
+        {
+          "reading_id": "R_CICT_3",
+          "span": {
+            "start_grapheme": 6,
+            "end_grapheme": 10
+          },
+          "literal_excerpt": "யெகிநான்"
+        },
+        {
+          "reading_id": "R_POPE_3",
+          "span": {
+            "start_grapheme": 6,
+            "end_grapheme": 10
+          },
+          "literal_excerpt": "யேகினான்"
+        }
+      ],
+      "operation": "substitution",
+      "scholarly_type": "unclassified",
+      "classification_status": "student_provisional",
+      "source_condition": "clear",
+      "reason": "Student-confirmed observed textual difference between CICT manuscript transcription (யெகிநான்) and Pope 1886 printed text (யேகினான்). Mechanical substitution; no historical cause claimed.",
+      "checked_by": "Mohammed Yazer",
+      "source_region_ids": [
+        "REG_CICT_3",
+        "REG_POPE_3"
+      ]
+    },
+    {
+      "case_id": "CASE_TK008_NEENTHA_ARITHU",
+      "passage_id": "TK_008",
+      "base_reading_id": "R_CICT_8",
+      "compared_reading_id": "R_POPE_8",
+      "base_span": {
+        "start_grapheme": 35,
+        "end_grapheme": 38
+      },
+      "members": [
+        {
+          "reading_id": "R_CICT_8",
+          "span": {
+            "start_grapheme": 35,
+            "end_grapheme": 38
+          },
+          "literal_excerpt": "அரிது"
+        },
+        {
+          "reading_id": "R_POPE_8",
+          "span": {
+            "start_grapheme": 34,
+            "end_grapheme": 37
+          },
+          "literal_excerpt": "லரிது"
+        }
+      ],
+      "operation": "substitution",
+      "scholarly_type": "unclassified",
+      "classification_status": "student_provisional",
+      "source_condition": "clear",
+      "reason": "Student-confirmed observed textual difference between CICT manuscript transcription (நீந்த அரிது) and Pope 1886 printed text (நீந்த லரிது). Mechanical substitution; no historical cause claimed.",
+      "checked_by": "Mohammed Yazer",
+      "source_region_ids": [
+        "REG_CICT_8",
+        "REG_POPE_8"
+      ]
+    }
+  ]
+}

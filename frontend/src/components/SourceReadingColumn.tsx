@@ -140,9 +140,26 @@ export const SourceReadingColumn: React.FC<SourceReadingColumnProps> = ({
           {reading.is_base && (
             <span className="mini-badge badge-base">Alignment Base</span>
           )}
-          <span className="mini-badge badge-synthetic">
-            {reading.verification_status}
-          </span>
+          {reading.verification_status === "student_checked" ? (
+            <span
+              className="mini-badge badge-student-checked"
+              title={reading.check_note ? `Checked by ${reading.checked_by || "Student reviewer"}: ${reading.check_note}` : "Student-checked prototype (no specialist certification)"}
+            >
+              student checked (prototype)
+            </span>
+          ) : reading.verification_status === "specialist_checked" ? (
+            <span className="mini-badge badge-real">
+              specialist checked
+            </span>
+          ) : reading.verification_status === "synthetic" ? (
+            <span className="mini-badge badge-synthetic">
+              synthetic
+            </span>
+          ) : (
+            <span className="mini-badge" style={{ background: "#fed7d7", color: "#742a2a" }}>
+              {reading.verification_status}
+            </span>
+          )}
           {reading.annotation_review_status === "pending" ? (
             <span
               className="mini-badge"

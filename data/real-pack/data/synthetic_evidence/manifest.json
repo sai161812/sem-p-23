@@ -1,0 +1,145 @@
+{
+  "schema_version": "sempathippu.demo.v1.1",
+  "pack_id": "SYN_EVIDENCE_01",
+  "pack_version": 1,
+  "title": "Image-backed synthetic evidence test pack",
+  "data_status": "synthetic",
+  "normalization_policy": "nfc_whitespace_v1",
+  "prepared_by": "Synthetic fixture generator",
+  "limitations": [
+    "Conspicuously generated synthetic test images; not historical manuscripts",
+    "Invented English tokens for software verification",
+    "Designed to exercise MEIPPU image region navigation and evidence viewing"
+  ],
+  "witnesses": [
+    {
+      "witness_id": "W_SYN_A",
+      "label": "Synthetic Witness A",
+      "kind": "manuscript",
+      "title": "Invented Manuscript Witness A",
+      "institution": "Synthetic Test Lab",
+      "shelfmark": "SYN-MS-001",
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Invented software fixture; no historical witness",
+      "rights_note": "Generated test image; CC0 / public domain"
+    },
+    {
+      "witness_id": "W_SYN_B",
+      "label": "Synthetic Witness B",
+      "kind": "manuscript",
+      "title": "Invented Manuscript Witness B",
+      "institution": "Synthetic Test Lab",
+      "shelfmark": "SYN-MS-002",
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": "2026-09-23",
+      "source_relationship": "Invented software fixture; no historical witness",
+      "rights_note": "Generated test image; CC0 / public domain"
+    }
+  ],
+  "passages": [
+    {
+      "passage_id": "P_SYN_EV_01",
+      "work": "Synthetic Test Suite",
+      "canonical_number": "1",
+      "display_title": "Synthetic Evidence Passage 1",
+      "base_reading_id": "R_SYN_A_01"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "AST_SYN_A_01",
+      "path": "assets/synthetic_wit_a.png",
+      "sha256": "37908de7fc8ad567e031cb8c63ed96f40ebcb82f0218e133d364c36df2232348",
+      "width": 800,
+      "height": 300,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    },
+    {
+      "asset_id": "AST_SYN_B_01",
+      "path": "assets/synthetic_wit_b.png",
+      "sha256": "8cc83148e7c1f2bd767d020347852819c000da966046b0163c259cb3035d787e",
+      "width": 800,
+      "height": 300,
+      "source_url": null,
+      "rights_note": "Generated test image; CC0",
+      "redistribution": "permitted",
+      "derivative_of": null,
+      "transform_note": null
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "REG_SYN_A_01",
+      "asset_id": "AST_SYN_A_01",
+      "witness_id": "W_SYN_A",
+      "passage_id": "P_SYN_EV_01",
+      "x": 20,
+      "y": 40,
+      "width": 750,
+      "height": 50,
+      "granularity": "line",
+      "folio_label": "Folio 1r",
+      "line_label": "Line 1"
+    },
+    {
+      "region_id": "REG_SYN_B_01",
+      "asset_id": "AST_SYN_B_01",
+      "witness_id": "W_SYN_B",
+      "passage_id": "P_SYN_EV_01",
+      "x": 20,
+      "y": 40,
+      "width": 750,
+      "height": 50,
+      "granularity": "line",
+      "folio_label": "Folio 1r",
+      "line_label": "Line 1"
+    }
+  ],
+  "readings": [
+    {
+      "reading_id": "R_SYN_A_01",
+      "passage_id": "P_SYN_EV_01",
+      "witness_id": "W_SYN_A",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "alpha beta gamma",
+      "comparison_text": "alpha beta gamma",
+      "region_ids": [
+        "REG_SYN_A_01"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic passage mapped to REG_SYN_A_01",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_SYN_B_01",
+      "passage_id": "P_SYN_EV_01",
+      "witness_id": "W_SYN_B",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "alpha delta gamma",
+      "comparison_text": "alpha delta gamma",
+      "region_ids": [
+        "REG_SYN_B_01"
+      ],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Synthetic passage mapped to REG_SYN_B_01",
+      "annotations": []
+    }
+  ]
+}

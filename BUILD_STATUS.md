@@ -1,6 +1,6 @@
 # SEMPATHIPPU (செம்பதிப்பு) — Build Status
 
-**Current Phase:** Phase 5 — Edition and Exports (Generated Text, Critical Apparatus, Lossless JSON, and Minimal TEI/XML)  
+**Current Phase:** Phase 6 — Real-Data Integration, Usability Polish, and Workflow Verification  
 **Contract Version:** `sempathippu.demo.v1.1`  
 **Last Updated:** 2026-09-23  
 
@@ -19,9 +19,9 @@
 
 ## 2. Team Roles & Data Ownership
 
-- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, edition generation, critical apparatus drilldown, lossless JSON exports, and minimal TEI/XML snapshot exports.
-- **Teammate Data Preparation Team:** External preparation of authentic Tamil Tirukkural evidence pack according to `SEMPATHIPPU_DATA_PREPARATION.md`.
-- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 through 5 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Gold answers are kept strictly out of runtime.
+- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, edition generation, critical apparatus drilldown, lossless JSON exports, minimal TEI/XML snapshot exports, real data pack integration, and workbench usability polish.
+- **Teammate Data Preparation Team:** External preparation and student checking of authentic Tamil Tirukkural evidence pack (`data/real-pack/real_pack`) according to `SEMPATHIPPU_DATA_PREPARATION.md`.
+- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 through 5 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Phase 6 executes against the student-checked real historical pack (`data_status: "real"`). Gold answers are kept strictly out of runtime, and the holdout pack (`evaluation/holdout/`) remains strictly separated.
 
 ---
 
@@ -37,6 +37,7 @@
 - Whole-passage fallback is transparently engaged only when fine-grained alignment cannot safely reconstruct all sources.
 - Export snapshots are fully immutable once generated; modifying readings or decisions in subsequent revisions never alters past frozen export snapshots.
 - TEI schema validation is honestly distinguished from XML well-formedness; validation endpoints report schema validation status as experimental/pending without false claims.
+- No fabricated specialist claims: real pack readings are explicitly verified as `student_checked` with traceable contributor/archive records, disclaiming unverified holding institutions or dates.
 
 ---
 
@@ -109,6 +110,19 @@
 | **Past exports remain immutable** | **PASS** | Verified in `test_old_exports_remain_unchanged_and_are_immutable`: editing decisions or correcting sources post-export creates new revisions without altering or corrupting previously saved snapshot exports |
 | **HTTP API export & download endpoints verified** | **PASS** | Verified in `test_http_api_endpoints_phase5`: `POST /exports`, `GET /exports/{id}/json`, `GET /exports/{id}/tei`, and `GET /exports/{id}/validation` return complete validated payloads |
 
+### Phase 6 Exit Gates (PRD Section 13)
+| Gate | Status | Verification Proof |
+| --- | :---: | --- |
+| **Preferred real pack passes validation and import** | **PASS** | Verified in `test_real_pack_validation_and_import`: `data/real_pack/manifest.json` imports 2 witnesses, 5 passages, 3 assets, 10 regions, and 10 readings with `student_checked` status |
+| **Real source limitations visible without specialist claims** | **PASS** | Verified in `test_real_pack_limitations_and_provenance_retention`: all 7 limitation statements and holding institution disclaimers rendered in UI and returned via API |
+| **Validation errors report exact field paths** | **PASS** | Verified in `test_validation_error_reporting_with_exact_paths`: invalid comparison texts or missing required fields report exact JSON paths (e.g. `$.readings[0].comparison_text`) |
+| **100% original-text reconstruction across real passages** | **PASS** | Verified in `test_real_tamil_reconstruction_across_all_5_passages`: all 5 passages (`TK_003`, `TK_004`, `TK_005`, `TK_007`, `TK_008`) reconstruct byte-for-byte from sequence alignment segments |
+| **Genuine historical variation traverses complete workflow (Kural 8)** | **PASS** | Verified in `test_genuine_textual_difference_traverses_complete_workflow_kural8`: CICT `நீந்த அரிது` vs Pope `நீந்த லரிது` traverses draft save, submission, reviewer approval, coverage review, JSON and TEI export |
+| **Customized editorial choices reflected in output (Kural 3)** | **PASS** | Verified in `test_genuine_textual_difference_traverses_kural3`: choosing Pope reading `யேகினான்` over base `யெகிநான்` is faithfully reflected in generated edition output |
+| **Missing-image / offline behavior honest** | **PASS** | Verified in `test_missing_asset_honest_handling`: uncollected or missing assets return HTTP 404 honestly; UI displays offline notice instead of broken layout |
+| **Holdout evaluation pack remains strictly separated** | **PASS** | Verified in `test_holdout_pack_remains_strictly_separated`: Kural 6 (`TK_006`) is isolated in `evaluation/holdout/` and excluded from runtime database |
+| **1366×768 and 125% zoom usability polish** | **PASS** | Verified via responsive CSS rules, compact navigation columns, scrollable image viewports, zoom controls (50%–300%), and interactive modals |
+
 ---
 
 ## 5. Actual Commands & Execution Results
@@ -117,28 +131,29 @@
 ```powershell
 pytest -v
 ```
-**Result:** `53 passed, 1 warning in 2.94s`
+**Result:** `62 passed, 1 warning in 6.46s`
 - `tests/test_phase0.py` (9 tests passed)
 - `tests/test_phase1.py` (9 tests passed)
 - `tests/test_phase2.py` (6 tests passed)
 - `tests/test_phase3.py` (9 tests passed)
 - `tests/test_phase4.py` (11 tests passed)
-- `tests/test_phase5.py` (9 tests passed):
-  - `test_downloaded_json_and_xml_parse_successfully` PASSED
-  - `test_main_text_equals_displayed_generated_snapshot` PASSED
-  - `test_alternatives_witnesses_conditions_and_review_versions_retained` PASSED
-  - `test_xml_ids_and_pointers_resolve` PASSED
-  - `test_xml_escaping_special_characters` PASSED
-  - `test_schema_validation_result_honestly_reported` PASSED
-  - `test_open_returned_stale_units_block_reviewed_export` PASSED
-  - `test_old_exports_remain_unchanged_and_are_immutable` PASSED
-  - `test_http_api_endpoints_phase5` PASSED
+- `tests/test_phase5.py` (9 tests passed)
+- `tests/test_phase6.py` (9 tests passed):
+  - `test_real_pack_validation_and_import` PASSED
+  - `test_real_pack_limitations_and_provenance_retention` PASSED
+  - `test_validation_error_reporting_with_exact_paths` PASSED
+  - `test_real_tamil_reconstruction_across_all_5_passages` PASSED
+  - `test_genuine_textual_difference_traverses_complete_workflow_kural8` PASSED
+  - `test_genuine_textual_difference_traverses_kural3` PASSED
+  - `test_missing_asset_honest_handling` PASSED
+  - `test_holdout_pack_remains_strictly_separated` PASSED
+  - `test_http_api_endpoints_phase6_real_pack` PASSED
 
 ### 2. Frontend Production Build
 ```powershell
 cd frontend; npm run build
 ```
-**Result:** Built in 771ms into `frontend/dist/`. Zero TypeScript errors.
+**Result:** Built in 500ms into `frontend/dist/`. Zero TypeScript errors.
 
 ---
 
@@ -150,16 +165,18 @@ cd frontend; npm run build
    ```
 2. **Open the App in your browser:**
    [http://127.0.0.1:8000](http://127.0.0.1:8000)
-3. **Browser Verification Steps for Phase 5:**
-   - **Critical Apparatus Drilldown (`Critical Apparatus` in Edition panel):**
-     - Select **Passage 2 (`குறள் 391`)**.
-     - In the **Generated Mini-Edition** tab, scroll to the **Critical Apparatus** section.
-     - Click on any apparatus entry (e.g. Unit 2 `க` vs `கு` or Unit 3 damage annotation) to expand the detailed view:
-       - Inspect unit base interval, variation classification, all witness readings with sigla, chosen outcome, editorial rationale, decision status, and reviewer approval metadata.
-   - **Download Working Snapshots (Draft Mode):**
-     - In the Edition panel, click **⬇ Download JSON (Draft)** and **⬇ Download TEI/XML (Draft)**.
-     - Observe browser download of `.json` and `.xml` files. Open the `.xml` file to verify XML namespace (`http://www.tei-c.org/ns/1.0`), `<teiHeader>`, `<listWit>`, `<facsimile>`, and `<app>` structures.
-   - **Reviewed Snapshot Gating:**
-     - While there are pending / unapproved units or unacknowledged coverage, click **⬇ Download TEI/XML (Reviewed)**.
-     - Observe the blocking alert explaining that the passage must be fully approved and have an active coverage review before a reviewed snapshot can be generated.
-     - Switch role to `reviewer_demo`, approve any pending units, acknowledge passage coverage, and click **⬇ Download TEI/XML (Reviewed)**: the verified snapshot downloads successfully.
+3. **Browser Verification Steps for Phase 6:**
+   - **Real Historical Data Badge & Disclaimer:**
+     - Select project **`Tirukkural — student-checked CICT/Pope evidence prototype (CICT_TIRUKKURAL_PROTOTYPE)`**.
+     - Observe the green **`REAL HISTORICAL DATA (STUDENT-CHECKED)`** badge in the header.
+     - Inspect the green disclosure banner: click **View Limitations ▼** to expand the 7 student-checked dataset disclaimers (holding institution unverified, palm-leaf transcription single-pass, Pope 1886 printed scan).
+   - **Evidence Navigation & MEIPPU Zoom Controls:**
+     - In **Passage 3 (`குறள் 3`)** or **Passage 8 (`குறள் 8`)**, click **📷 Evidence (1)** on Witness `W_CICT_GT001` to view palm-leaf manuscript image `18641_3.jpg`.
+     - Use the zoom buttons (`+`, `−`, `Reset`) to zoom between 50% and 300%.
+     - Click **Focus Region Box** to center directly on native-pixel passage bounds.
+     - Switch to Witness `W_POPE1886` to view the printed edition DjVu scan page (`pope1886-page45.jpg`).
+   - **Genuine Textual Variation Workflow:**
+     - In **Passage 8 (`குறள் 8`)**, observe Unit 2 highlighting the historical variation `அ` vs `ல` in `நீந்த அரிது` (CICT) vs `நீந்த லரிது` (Pope).
+     - Switch role to `editor_demo`, select candidate `R_CICT_8` (`அ`), enter editorial rationale, save draft, and submit for reviewer approval.
+     - Switch role to `reviewer_demo`, click **✓ Approve Decision**, and click **Acknowledge Passage Coverage**.
+     - Download the verified **JSON** and **TEI/XML** files to verify authentic Tamil encoding and critical apparatus.

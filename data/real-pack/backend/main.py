@@ -1,0 +1,567 @@
+"""
+FastAPI application entrypoint for SEMPATHIPPU.
+"""
+
+from __future__ import annotations
+
+import json
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from backend.database import get_connection, get_db_path, init_db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Ensure database schema is initialized on startup."""
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="SEMPATHIPPU API",
+    description="Evidence-first Tamil collation and editorial workbench backend.",
+    version="1.1",
+    lifespan=lifespan
+)
+
+# CORS middleware for local development
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    database: str
+    db_exists: bool
+    version: str
+    counts: Dict[str, int]
+
+
+@app.get("/api/health", response_model=HealthResponse)
+def get_health() -> HealthResponse:
+    """Backend and database readiness check."""
+    db_path = get_db_path()
+    db_exists = db_path.exists()
+    counts = {
+        "projects": 0,
+        "witnesses": 0,
+        "passages": 0,
+        "readings": 0,
+        "assets": 0,
+        "regions": 0,
+    }
+
+    try:
+        conn = get_connection(db_path)
+        try:
+            cur = conn.cursor()
+            for entity in counts.keys():
+                cur.execute(f"SELECT COUNT(*) FROM {entity};")
+                counts[entity] = cur.fetchone()[0]
+        finally:
+            conn.close()
+        db_status = "connected"
+    except Exception as e:
+        db_status = f"error: {str(e)}"
+
+    return HealthResponse(
+        status="ok" if db_status == "connected" else "degraded",
+        database=db_status,
+        db_exists=db_exists,
+        version="sempathippu.demo.v1.1",
+        counts=counts
+    )
+
+
+@app.get("/api/projects")
+def list_projects() -> List[Dict[str, Any]]:
+    """List all imported projects with pack versions, data status badges, and entity counts."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT p.project_id, p.pack_id, p.pack_version, p.title, p.data_status,
+                   p.normalization_policy, p.prepared_by, p.limitations_json, p.imported_at, p.is_demo_instance,
+                   (SELECT COUNT(*) FROM witnesses w WHERE w.project_id = p.project_id) as witness_count,
+                   (SELECT COUNT(*) FROM passages ps WHERE ps.project_id = p.project_id) as passage_count,
+                   (SELECT COUNT(*) FROM assets a WHERE a.project_id = p.project_id) as asset_count
+            FROM projects p
+            ORDER BY p.imported_at DESC;
+            """
+        )
+        rows = cur.fetchall()
+        projects = []
+        for r in rows:
+            projects.append({
+                "project_id": r["project_id"],
+                "pack_id": r["pack_id"],
+                "pack_version": r["pack_version"],
+                "title": r["title"],
+                "data_status": r["data_status"],
+                "normalization_policy": r["normalization_policy"],
+                "prepared_by": r["prepared_by"],
+                "limitations": json.loads(r["limitations_json"]),
+                "imported_at": r["imported_at"],
+                "is_demo_instance": bool(r["is_demo_instance"]),
+                "counts": {
+                    "witnesses": r["witness_count"],
+                    "passages": r["passage_count"],
+                    "assets": r["asset_count"]
+                }
+            })
+        return projects
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}")
+def get_project(project_id: str) -> Dict[str, Any]:
+    """Get project details, limitations, and witness attributions."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT project_id, pack_id, pack_version, title, data_status,
+                   normalization_policy, prepared_by, limitations_json, imported_at, is_demo_instance
+            FROM projects
+            WHERE project_id = ?;
+            """,
+            (project_id,)
+        )
+        r = cur.fetchone()
+        if not r:
+            raise HTTPException(status_code=404, detail="Project not found")
+
+        # Fetch witnesses
+        cur.execute(
+            """
+            SELECT witness_id, label, kind, title, institution, shelfmark, editor, year,
+                   source_url, accessed_at, source_relationship, rights_note
+            FROM witnesses
+            WHERE project_id = ?
+            ORDER BY witness_id;
+            """,
+            (project_id,)
+        )
+        witness_rows = cur.fetchall()
+        witnesses = [dict(w) for w in witness_rows]
+
+        return {
+            "project_id": r["project_id"],
+            "pack_id": r["pack_id"],
+            "pack_version": r["pack_version"],
+            "title": r["title"],
+            "data_status": r["data_status"],
+            "normalization_policy": r["normalization_policy"],
+            "prepared_by": r["prepared_by"],
+            "limitations": json.loads(r["limitations_json"]),
+            "imported_at": r["imported_at"],
+            "is_demo_instance": bool(r["is_demo_instance"]),
+            "witnesses": witnesses
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages")
+def get_project_passages(project_id: str) -> List[Dict[str, Any]]:
+    """List passages for a project with reading availability and image coverage summaries."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT p.passage_id, p.work, p.canonical_number, p.display_title, p.base_reading_id,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1) as total_readings,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1 AND rd.availability = 'present') as present_readings,
+                   (SELECT COUNT(*) FROM readings rd WHERE rd.project_id = p.project_id AND rd.passage_id = p.passage_id AND rd.is_active = 1 AND rd.region_ids_json != '[]') as image_backed_readings
+            FROM passages p
+            WHERE p.project_id = ?
+            ORDER BY CAST(p.canonical_number AS INTEGER), p.canonical_number;
+            """,
+            (project_id,)
+        )
+        rows = cur.fetchall()
+        passages = []
+        for r in rows:
+            passages.append({
+                "passage_id": r["passage_id"],
+                "work": r["work"],
+                "canonical_number": r["canonical_number"],
+                "display_title": r["display_title"],
+                "base_reading_id": r["base_reading_id"],
+                "total_readings": r["total_readings"],
+                "present_readings": r["present_readings"],
+                "image_backed_readings": r["image_backed_readings"],
+            })
+        return passages
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}")
+@app.get("/api/passages/{passage_id}")
+def get_passage_detail(passage_id: str, project_id: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Get full passage details, active original readings, witness metadata,
+    annotations, and evidence image regions.
+    """
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+
+        # If project_id not provided, find the first project matching passage_id
+        if not project_id:
+            cur.execute("SELECT project_id FROM passages WHERE passage_id = ? LIMIT 1;", (passage_id,))
+            p_row = cur.fetchone()
+            if not p_row:
+                raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found")
+            project_id = p_row["project_id"]
+
+        # Fetch passage
+        cur.execute(
+            """
+            SELECT passage_id, project_id, work, canonical_number, display_title, base_reading_id
+            FROM passages
+            WHERE project_id = ? AND passage_id = ?;
+            """,
+            (project_id, passage_id)
+        )
+        passage_row = cur.fetchone()
+        if not passage_row:
+            raise HTTPException(status_code=404, detail=f"Passage '{passage_id}' not found in project '{project_id}'")
+
+        # Fetch active readings joined with witness info
+        cur.execute(
+            """
+            SELECT rd.reading_id, rd.passage_id, rd.witness_id, rd.revision, rd.supersedes_reading_id,
+                   rd.availability, rd.original_text, rd.comparison_text, rd.region_ids_json,
+                   rd.transcription_method, rd.verification_status, rd.checked_by, rd.check_note,
+                   rd.annotation_review_status,
+                   w.label as witness_label, w.kind as witness_kind, w.title as witness_title,
+                   w.institution as witness_institution, w.shelfmark as witness_shelfmark,
+                   w.editor as witness_editor, w.year as witness_year, w.source_url as witness_source_url,
+                   w.source_relationship as witness_source_relationship, w.rights_note as witness_rights_note
+            FROM readings rd
+            JOIN witnesses w ON rd.project_id = w.project_id AND rd.witness_id = w.witness_id
+            WHERE rd.project_id = ? AND rd.passage_id = ? AND rd.is_active = 1
+            ORDER BY w.witness_id;
+            """,
+            (project_id, passage_id)
+        )
+        reading_rows = cur.fetchall()
+
+        # Collect reading IDs and region IDs
+        readings = []
+        needed_region_ids: set[str] = set()
+
+        for r in reading_rows:
+            reg_ids = json.loads(r["region_ids_json"])
+            needed_region_ids.update(reg_ids)
+
+            # Fetch annotations for this reading
+            cur.execute(
+                """
+                SELECT annotation_id, kind, start_grapheme, end_grapheme, note, region_ids_json
+                FROM annotations
+                WHERE project_id = ? AND reading_id = ?
+                ORDER BY start_grapheme;
+                """,
+                (project_id, r["reading_id"])
+            )
+            ann_rows = cur.fetchall()
+            annotations = []
+            for a in ann_rows:
+                ann_reg_ids = json.loads(a["region_ids_json"])
+                needed_region_ids.update(ann_reg_ids)
+                annotations.append({
+                    "annotation_id": a["annotation_id"],
+                    "kind": a["kind"],
+                    "start_grapheme": a["start_grapheme"],
+                    "end_grapheme": a["end_grapheme"],
+                    "note": a["note"],
+                    "region_ids": ann_reg_ids
+                })
+
+            readings.append({
+                "reading_id": r["reading_id"],
+                "witness_id": r["witness_id"],
+                "witness": {
+                    "witness_id": r["witness_id"],
+                    "label": r["witness_label"],
+                    "kind": r["witness_kind"],
+                    "title": r["witness_title"],
+                    "institution": r["witness_institution"],
+                    "shelfmark": r["witness_shelfmark"],
+                    "editor": r["witness_editor"],
+                    "year": r["witness_year"],
+                    "source_url": r["witness_source_url"],
+                    "source_relationship": r["witness_source_relationship"],
+                    "rights_note": r["witness_rights_note"],
+                },
+                "revision": r["revision"],
+                "supersedes_reading_id": r["supersedes_reading_id"],
+                "availability": r["availability"],
+                "original_text": r["original_text"],
+                "comparison_text": r["comparison_text"],
+                "region_ids": reg_ids,
+                "transcription_method": r["transcription_method"],
+                "verification_status": r["verification_status"],
+                "checked_by": r["checked_by"],
+                "check_note": r["check_note"],
+                "annotation_review_status": r["annotation_review_status"],
+                "annotations": annotations,
+                "is_base": (r["reading_id"] == passage_row["base_reading_id"])
+            })
+
+        # Fetch region objects
+        regions: Dict[str, Any] = {}
+        assets: Dict[str, Any] = {}
+
+        if needed_region_ids:
+            placeholders = ",".join("?" for _ in needed_region_ids)
+            cur.execute(
+                f"""
+                SELECT r.region_id, r.asset_id, r.witness_id, r.passage_id,
+                       r.x, r.y, r.width, r.height, r.granularity, r.folio_label, r.line_label,
+                       a.rel_path as asset_rel_path, a.width as asset_width, a.height as asset_height, a.sha256 as asset_sha256
+                FROM regions r
+                JOIN assets a ON r.project_id = a.project_id AND r.asset_id = a.asset_id
+                WHERE r.project_id = ? AND r.region_id IN ({placeholders});
+                """,
+                [project_id] + list(needed_region_ids)
+            )
+            reg_rows = cur.fetchall()
+            for rg in reg_rows:
+                regions[rg["region_id"]] = {
+                    "region_id": rg["region_id"],
+                    "asset_id": rg["asset_id"],
+                    "witness_id": rg["witness_id"],
+                    "passage_id": rg["passage_id"],
+                    "x": rg["x"],
+                    "y": rg["y"],
+                    "width": rg["width"],
+                    "height": rg["height"],
+                    "granularity": rg["granularity"],
+                    "folio_label": rg["folio_label"],
+                    "line_label": rg["line_label"],
+                }
+                assets[rg["asset_id"]] = {
+                    "asset_id": rg["asset_id"],
+                    "rel_path": rg["asset_rel_path"],
+                    "width": rg["asset_width"],
+                    "height": rg["asset_height"],
+                    "sha256": rg["asset_sha256"],
+                    "url": f"/api/assets/{project_id}/{rg['asset_id']}"
+                }
+
+        return {
+            "passage_id": passage_row["passage_id"],
+            "project_id": project_id,
+            "work": passage_row["work"],
+            "canonical_number": passage_row["canonical_number"],
+            "display_title": passage_row["display_title"],
+            "base_reading_id": passage_row["base_reading_id"],
+            "readings": readings,
+            "regions": regions,
+            "assets": assets
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/assets/{project_id}/{asset_id}")
+def get_asset(project_id: str, asset_id: str):
+    """Serve validated local image for an asset ID without arbitrary file path access."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT rel_path, rights_note FROM assets WHERE project_id = ? AND asset_id = ?",
+            (project_id, asset_id)
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Asset not found in project")
+
+        # Resolve asset file in managed assets dir
+        managed_dir = Path(__file__).resolve().parent.parent / "data" / "managed_assets" / project_id
+        asset_file = (managed_dir / Path(row["rel_path"]).name).resolve()
+
+        if not asset_file.exists():
+            raise HTTPException(status_code=404, detail="Asset file missing on disk")
+
+        # Security check: ensure path is inside managed_dir
+        if not str(asset_file).startswith(str(managed_dir.resolve())):
+            raise HTTPException(status_code=403, detail="Access denied")
+
+        media_type = "image/png" if asset_file.suffix.lower() == ".png" else "image/jpeg"
+        return FileResponse(str(asset_file), media_type=media_type)
+    finally:
+        conn.close()
+
+
+# --- Workflow & Decision Endpoints (Phase 2) ---
+from backend.workflow import (
+    WorkflowException,
+    ensure_whole_passage_unit,
+    save_draft_decision,
+    submit_decision,
+    review_decision
+)
+from backend.export_service import get_passage_edition, create_json_export
+from fastapi.responses import JSONResponse
+
+
+class DecisionPayload(BaseModel):
+    project_id: str
+    chosen_reading_or_unresolved: str
+    human_classification: str
+    reason: str
+    evidence_refs: List[str] = []
+    actor: str
+    expected_revision: Optional[int] = None
+
+
+class SubmitPayload(BaseModel):
+    project_id: str
+    actor: str
+
+
+class ReviewPayload(BaseModel):
+    project_id: str
+    action: str
+    actor: str
+    reason: Optional[str] = None
+
+
+class ExportPayload(BaseModel):
+    is_draft: bool = True
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/unit")
+def get_passage_unit(project_id: str, passage_id: str):
+    """Retrieve or initialize the whole-passage review unit for this passage."""
+    try:
+        return ensure_whole_passage_unit(project_id, passage_id)
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/units/{unit_id}/decisions")
+def post_decision(unit_id: str, payload: DecisionPayload):
+    """Save a draft decision revision."""
+    try:
+        return save_draft_decision(
+            project_id=payload.project_id,
+            unit_id=unit_id,
+            chosen_reading_or_unresolved=payload.chosen_reading_or_unresolved,
+            human_classification=payload.human_classification,
+            reason=payload.reason,
+            evidence_refs=payload.evidence_refs,
+            actor=payload.actor,
+            expected_revision=payload.expected_revision
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/decisions/{decision_id}/submit")
+def post_submit_decision(decision_id: str, payload: SubmitPayload):
+    """Submit a draft decision for reviewer approval."""
+    try:
+        return submit_decision(
+            project_id=payload.project_id,
+            decision_id=decision_id,
+            actor=payload.actor
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.post("/api/decisions/{decision_id}/review")
+def post_review_decision(decision_id: str, payload: ReviewPayload):
+    """Approve or return a submitted decision. Enforces author != reviewer."""
+    try:
+        return review_decision(
+            project_id=payload.project_id,
+            decision_id=decision_id,
+            action=payload.action,
+            actor=payload.actor,
+            reason=payload.reason
+        )
+    except WorkflowException as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@app.get("/api/projects/{project_id}/passages/{passage_id}/edition")
+def get_edition(project_id: str, passage_id: str):
+    """Get generated main text and critical apparatus."""
+    try:
+        return get_passage_edition(project_id, passage_id)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/projects/{project_id}/passages/{passage_id}/exports")
+def post_export_json(project_id: str, passage_id: str, payload: ExportPayload = ExportPayload()):
+    """Generate an immutable JSON snapshot for download."""
+    try:
+        snapshot = create_json_export(project_id, passage_id, is_draft=payload.is_draft)
+        return snapshot
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/exports/{export_id}/json")
+def download_export_json(export_id: str):
+    """Download a previously generated immutable JSON export snapshot."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT export_id, project_id, passage_id, snapshot_json FROM export_snapshots WHERE export_id = ?",
+            (export_id,)
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Export snapshot not found")
+
+        if row["snapshot_json"]:
+            snapshot = json.loads(row["snapshot_json"])
+        else:
+            snapshot = create_json_export(row["project_id"], row["passage_id"], is_draft=True)
+
+        return JSONResponse(
+            content=snapshot,
+            headers={
+                "Content-Disposition": f'attachment; filename="{export_id}.json"'
+            }
+        )
+    finally:
+        conn.close()
+
+
+# Serve built frontend static files if present (for single-server offline runtime)
+frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if frontend_dist.exists():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="static_frontend")
+

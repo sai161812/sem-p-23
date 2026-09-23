@@ -1,0 +1,475 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_version",
+    "title",
+    "data_status",
+    "normalization_policy",
+    "prepared_by",
+    "limitations",
+    "witnesses",
+    "passages",
+    "assets",
+    "regions",
+    "readings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sempathippu.demo.v1.1"
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "pack_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "data_status": {
+      "enum": [
+        "real",
+        "synthetic"
+      ]
+    },
+    "normalization_policy": {
+      "const": "nfc_whitespace_v1"
+    },
+    "prepared_by": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "witnesses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/witness"
+      }
+    },
+    "passages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/passage"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reading"
+      }
+    }
+  },
+  "$defs": {
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witness_id",
+        "label",
+        "kind",
+        "title",
+        "institution",
+        "shelfmark",
+        "editor",
+        "year",
+        "source_url",
+        "accessed_at",
+        "source_relationship",
+        "rights_note"
+      ],
+      "properties": {
+        "witness_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "manuscript",
+            "printed_edition",
+            "commentary_quote"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "institution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shelfmark": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "editor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accessed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_relationship": {
+          "type": "string"
+        },
+        "rights_note": {
+          "type": "string"
+        }
+      }
+    },
+    "passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passage_id",
+        "work",
+        "canonical_number",
+        "display_title",
+        "base_reading_id"
+      ],
+      "properties": {
+        "passage_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "work": {
+          "type": "string"
+        },
+        "canonical_number": {
+          "type": "string"
+        },
+        "display_title": {
+          "type": "string"
+        },
+        "base_reading_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "path",
+        "sha256",
+        "width",
+        "height",
+        "source_url",
+        "rights_note",
+        "redistribution",
+        "derivative_of",
+        "transform_note"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rights_note": {
+          "type": "string"
+        },
+        "redistribution": {
+          "enum": [
+            "permitted",
+            "permission_obtained",
+            "unknown"
+          ]
+        },
+        "derivative_of": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transform_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region_id",
+        "asset_id",
+        "witness_id",
+        "passage_id",
+        "x",
+        "y",
+        "width",
+        "height",
+        "granularity",
+        "folio_label",
+        "line_label"
+      ],
+      "properties": {
+        "region_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "asset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "witness_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "passage_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "granularity": {
+          "enum": [
+            "line",
+            "passage",
+            "word"
+          ]
+        },
+        "folio_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reading_id",
+        "passage_id",
+        "witness_id",
+        "revision",
+        "supersedes_reading_id",
+        "availability",
+        "original_text",
+        "comparison_text",
+        "region_ids",
+        "transcription_method",
+        "verification_status",
+        "checked_by",
+        "check_note",
+        "annotations"
+      ],
+      "properties": {
+        "reading_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "passage_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "witness_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersedes_reading_id": {
+          "type": "null"
+        },
+        "availability": {
+          "enum": [
+            "present",
+            "omitted_in_source",
+            "not_available"
+          ]
+        },
+        "original_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comparison_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          }
+        },
+        "transcription_method": {
+          "enum": [
+            "manual",
+            "imported_transcription",
+            "ocr_draft",
+            "synthetic"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "unreviewed",
+            "student_checked",
+            "specialist_checked",
+            "synthetic"
+          ]
+        },
+        "checked_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "check_note": {
+          "type": "string"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotation_id",
+        "kind",
+        "start_grapheme",
+        "end_grapheme",
+        "note",
+        "region_ids"
+      ],
+      "properties": {
+        "annotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "enum": [
+            "unclear",
+            "damage"
+          ]
+        },
+        "start_grapheme": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_grapheme": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        },
+        "region_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          }
+        }
+      }
+    }
+  }
+}

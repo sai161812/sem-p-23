@@ -81,6 +81,8 @@ export function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [showLimitations, setShowLimitations] = useState<boolean>(false);
+
   // Initial load: fetch health and projects
   useEffect(() => {
     fetchInitialData();
@@ -119,7 +121,10 @@ export function App() {
       setProjects(projectsData);
 
       if (projectsData.length > 0) {
-        const preferred = projectsData.find((p) => p.project_id === "tamil_demo") || projectsData[0];
+        const preferred =
+          projectsData.find((p) => p.project_id === "CICT_TIRUKKURAL_PROTOTYPE") ||
+          projectsData.find((p) => p.project_id === "tamil_demo") ||
+          projectsData[0];
         setSelectedProjectId(preferred.project_id);
       }
     } catch (err: any) {
@@ -147,6 +152,7 @@ export function App() {
       setError(err.message);
     }
   };
+
 
   const fetchPassageAll = async (projId: string, passId: string) => {
     setActiveEvidenceReadingId(null);
@@ -234,7 +240,7 @@ export function App() {
           <span className="badge badge-version">Contract v1.1</span>
           {selectedProject && (
             <span className={`badge ${selectedProject.data_status === "real" ? "badge-real" : "badge-synthetic"}`}>
-              {selectedProject.data_status}
+              {selectedProject.data_status === "real" ? "Real Historical Data (Student-Checked)" : "Synthetic Fixture"}
             </span>
           )}
           {health?.status === "ok" ? (
@@ -274,9 +280,37 @@ export function App() {
         </div>
       </header>
 
-      <div className="disclaimer-banner">
-        <strong>Trust & Workflow Note:</strong> Role switching is a pedagogical demonstration tool for testing review governance locally. Data displayed consists of clearly labelled synthetic test fixtures.
-      </div>
+      {selectedProject?.data_status === "real" ? (
+        <div className="disclaimer-banner real-data-banner">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+            <div>
+              <strong>Real Historical Data (Student-Checked Prototype):</strong> Verified against authentic CICT palm-leaf manuscript record (specimen GT-001) and Pope 1886 printed edition. Holding institution, manuscript date, and genealogical relationship unverified. No specialist palaeographic certification or CICT endorsement claimed.
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ fontSize: "11px", padding: "2px 8px", whiteSpace: "nowrap", borderColor: "#38a169", color: "#22543d" }}
+              onClick={() => setShowLimitations(!showLimitations)}
+            >
+              {showLimitations ? "Hide Limitations ▲" : "View Limitations ▼"}
+            </button>
+          </div>
+          {showLimitations && selectedProject.limitations && (
+            <div className="limitations-box" style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #9ae6b4" }}>
+              <div style={{ fontWeight: 600, marginBottom: "4px" }}>Known Sourcing & Dataset Limitations:</div>
+              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "11px", lineHeight: "1.5" }}>
+                {selectedProject.limitations.map((lim, idx) => (
+                  <li key={idx}>{lim}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="disclaimer-banner">
+          <strong>Trust & Workflow Note:</strong> Role switching is a pedagogical demonstration tool for testing review governance locally. Data displayed consists of clearly labelled synthetic test fixtures.
+        </div>
+      )}
 
       {loading && (
         <div style={{ padding: "20px", color: "var(--text-muted)" }}>

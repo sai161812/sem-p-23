@@ -1,0 +1,85 @@
+COMMAND: python scripts/validate_pack.py real_pack/manifest.json
+EXIT CODE: 0
+STRUCTURALLY VALID
+Pack: CICT_TIRUKKURAL_PROTOTYPE (real)
+Counts: witnesses=2, passages=5, assets=3, regions=10, readings=10
+TK_003: present sources=2; image_backed=yes
+TK_004: present sources=2; image_backed=yes
+TK_005: present sources=2; image_backed=yes
+TK_007: present sources=2; image_backed=yes
+TK_008: present sources=2; image_backed=yes
+VALID
+
+COMMAND: python scripts/validate_pack.py real_pack/manifest.json --demo-ready
+EXIT CODE: 1
+STRUCTURALLY VALID
+Pack: CICT_TIRUKKURAL_PROTOTYPE (real)
+Counts: witnesses=2, passages=5, assets=3, regions=10, readings=10
+TK_003: present sources=2; image_backed=yes
+TK_004: present sources=2; image_backed=yes
+TK_005: present sources=2; image_backed=yes
+TK_007: present sources=2; image_backed=yes
+TK_008: present sources=2; image_backed=yes
+Demo readiness by passage:
+- TK_003: present sources=2; manuscript sources=1; image-backed manuscript sources=1
+  BLOCKER: reading R_CICT_3 is not sufficiently checked for demo use
+  BLOCKER: reading R_POPE_3 is not sufficiently checked for demo use
+  HUMAN CHECK: Confirm present readings cover the same complete selected passage.
+  HUMAN CHECK: Confirm counted source IDs represent genuinely distinct textual sources.
+  HUMAN CHECK: Inspect each linked region in full-image context.
+- TK_004: present sources=2; manuscript sources=1; image-backed manuscript sources=1
+  BLOCKER: reading R_CICT_4 is not sufficiently checked for demo use
+  BLOCKER: reading R_POPE_4 is not sufficiently checked for demo use
+  HUMAN CHECK: Confirm present readings cover the same complete selected passage.
+  HUMAN CHECK: Confirm counted source IDs represent genuinely distinct textual sources.
+  HUMAN CHECK: Inspect each linked region in full-image context.
+- TK_005: present sources=2; manuscript sources=1; image-backed manuscript sources=1
+  BLOCKER: reading R_CICT_5 is not sufficiently checked for demo use
+  BLOCKER: reading R_POPE_5 is not sufficiently checked for demo use
+  HUMAN CHECK: Confirm present readings cover the same complete selected passage.
+  HUMAN CHECK: Confirm counted source IDs represent genuinely distinct textual sources.
+  HUMAN CHECK: Inspect each linked region in full-image context.
+- TK_007: present sources=2; manuscript sources=1; image-backed manuscript sources=1
+  BLOCKER: reading R_CICT_7 is not sufficiently checked for demo use
+  BLOCKER: reading R_POPE_7 is not sufficiently checked for demo use
+  HUMAN CHECK: Confirm present readings cover the same complete selected passage.
+  HUMAN CHECK: Confirm counted source IDs represent genuinely distinct textual sources.
+  HUMAN CHECK: Inspect each linked region in full-image context.
+- TK_008: present sources=2; manuscript sources=1; image-backed manuscript sources=1
+  BLOCKER: reading R_CICT_8 is not sufficiently checked for demo use
+  BLOCKER: reading R_POPE_8 is not sufficiently checked for demo use
+  HUMAN CHECK: Confirm present readings cover the same complete selected passage.
+  HUMAN CHECK: Confirm counted source IDs represent genuinely distinct textual sources.
+  HUMAN CHECK: Inspect each linked region in full-image context.
+BLOCKER: witnesses[0].institution: image-backed real source requires complete attribution for demo readiness
+HUMAN CHECK: Confirm every counted witness is genuinely distinct and record source dependence.
+HUMAN CHECK: Confirm every present reading covers the complete selected passage.
+HUMAN CHECK: Verify each transcription and evidence region against the actual source, ideally with a second reader.
+HUMAN CHECK: Confirm rights statements authorize the intended offline distribution, not merely public access.
+HUMAN CHECK: Test the frozen pack and held-out case in the actual application with the network disabled.
+DEMO BLOCKED
+
+COMMAND: python scripts/validate_pack.py evaluation/holdout/manifest.json
+EXIT CODE: 0
+STRUCTURALLY VALID
+Pack: CICT_TIRUKKURAL_HOLDOUT (real)
+Counts: witnesses=2, passages=1, assets=2, regions=2, readings=2
+TK_006: present sources=2; image_backed=yes
+VALID
+
+COMMAND: python scripts/validate_gold.py evaluation/gold.json
+EXIT CODE: 0
+GOLD VALID
+
+COMMAND: python scripts/validate_pack.py synthetic/manifest.json
+EXIT CODE: 0
+STRUCTURALLY VALID
+Pack: SYN_STARTER (synthetic)
+Counts: witnesses=2, passages=1, assets=0, regions=0, readings=2
+P_SYN_01: present sources=2; image_backed=no
+VALID
+
+COMMAND: python -m pytest -q tests
+EXIT CODE: 0
+..................................................                       [100%]
+50 passed in 0.68s

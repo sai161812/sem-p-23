@@ -37,13 +37,15 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
   onClose,
 }) => {
   const [zoomToRegion, setZoomToRegion] = useState<boolean>(false);
+  const [zoomLevel, setZoomLevel] = useState<number>(1.0);
+  const [imgError, setImgError] = useState<boolean>(false);
 
   if (!region || !asset) {
     return (
       <div className="meippu-panel empty-evidence">
         <div className="meippu-header">
           <h3>MEIPPU (மெய்ப்பீடு) Evidence Viewer</h3>
-          <button className="close-btn" onClick={onClose}>✕</button>
+          <button className="close-btn" onClick={onClose} title="Close panel">✕</button>
         </div>
         <div className="empty-message">
           Image evidence unavailable; citation only.
@@ -58,6 +60,13 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
   const boxWidth = (region.width / asset.width) * 100;
   const boxHeight = (region.height / asset.height) * 100;
 
+  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 3.0));
+  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
+  const handleResetZoom = () => {
+    setZoomLevel(1.0);
+    setZoomToRegion(false);
+  };
+
   return (
     <div className="meippu-panel">
       <div className="meippu-header">
@@ -67,13 +76,39 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
           <span className="mini-badge badge-granularity">Granularity: {region.granularity}-level</span>
         </div>
         <div className="meippu-actions">
+          <div className="zoom-controls-group">
+            <button
+              className="zoom-btn"
+              onClick={handleZoomOut}
+              disabled={zoomLevel <= 0.5}
+              title="Zoom out"
+            >
+              −
+            </button>
+            <span className="zoom-indicator">{Math.round(zoomLevel * 100)}%</span>
+            <button
+              className="zoom-btn"
+              onClick={handleZoomIn}
+              disabled={zoomLevel >= 3.0}
+              title="Zoom in"
+            >
+              +
+            </button>
+            <button
+              className="zoom-btn"
+              onClick={handleResetZoom}
+              title="Reset zoom to 100%"
+            >
+              Reset
+            </button>
+          </div>
           <button
             className={`zoom-toggle-btn ${zoomToRegion ? "active" : ""}`}
             onClick={() => setZoomToRegion(!zoomToRegion)}
           >
-            {zoomToRegion ? "Show Full Context" : "Zoom to Region"}
+            {zoomToRegion ? "Show Full Context" : "Focus Region Box"}
           </button>
-          <button className="close-btn" onClick={onClose}>✕</button>
+          <button className="close-btn" onClick={onClose} title="Close evidence panel">✕</button>
         </div>
       </div>
 
@@ -84,25 +119,45 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
         <span><strong>Asset Size:</strong> {asset.width}×{asset.height} px</span>
       </div>
 
-      <div className={`meippu-image-viewport ${zoomToRegion ? "zoomed" : ""}`}>
-        <div className="image-wrapper" style={{ position: "relative", display: "inline-block" }}>
-          <img
-            src={asset.url}
-            alt={`Evidence for ${witnessLabel}`}
-            className="evidence-image"
-          />
-          <div
-            className="evidence-overlay-box"
-            style={{
-              left: `${boxLeft}%`,
-              top: `${boxTop}%`,
-              width: `${boxWidth}%`,
-              height: `${boxHeight}%`,
-            }}
-            title={`Region ${region.region_id} (${region.granularity})`}
-          />
+      {imgError ? (
+        <div className="meippu-error-banner">
+          <p>⚠️ <strong>Offline Asset Missing or Unreachable:</strong> Could not load local image asset <code>{asset.rel_path}</code>.</p>
+          <p style={{ fontSize: "11px", color: "var(--text-muted)" }}>Verify that the asset exists in <code>data/managed_assets/</code> and the server is running.</p>
         </div>
-      </div>
+      ) : (
+        <div
+          className={`meippu-image-viewport ${zoomToRegion ? "zoomed" : ""}`}
+          style={{ overflow: "auto" }}
+        >
+          <div
+            className="image-wrapper"
+            style={{
+              position: "relative",
+              display: "inline-block",
+              transform: `scale(${zoomLevel})`,
+              transformOrigin: zoomToRegion ? `${boxLeft + boxWidth / 2}% ${boxTop + boxHeight / 2}%` : "top left",
+              transition: "transform 0.2s ease",
+            }}
+          >
+            <img
+              src={asset.url}
+              alt={`Evidence for ${witnessLabel}`}
+              className="evidence-image"
+              onError={() => setImgError(true)}
+            />
+            <div
+              className="evidence-overlay-box"
+              style={{
+                left: `${boxLeft}%`,
+                top: `${boxTop}%`,
+                width: `${boxWidth}%`,
+                height: `${boxHeight}%`,
+              }}
+              title={`Region ${region.region_id} (${region.granularity}): x=${region.x}, y=${region.y}, w=${region.width}, h=${region.height}`}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="meippu-footer">
         <span className="sha-info">
@@ -115,3 +170,4 @@ export const MeippuViewer: React.FC<MeippuViewerProps> = ({
     </div>
   );
 };
+
