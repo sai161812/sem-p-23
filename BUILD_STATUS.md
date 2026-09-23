@@ -1,6 +1,6 @@
 # SEMPATHIPPU (செம்பதிப்பு) — Build Status
 
-**Current Phase:** Phase 4 — Trustworthy Review, Decision Revision Invalidation, and Coverage Gating  
+**Current Phase:** Phase 5 — Edition and Exports (Generated Text, Critical Apparatus, Lossless JSON, and Minimal TEI/XML)  
 **Contract Version:** `sempathippu.demo.v1.1`  
 **Last Updated:** 2026-09-23  
 
@@ -19,9 +19,9 @@
 
 ## 2. Team Roles & Data Ownership
 
-- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, and synthetic test fixtures.
+- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, fine-grained sequence alignment, disjoint review units, MEIPPU evidence linking, revision-aware state machine, source correction invalidation, annotation check gate, passage coverage review, edition generation, critical apparatus drilldown, lossless JSON exports, and minimal TEI/XML snapshot exports.
 - **Teammate Data Preparation Team:** External preparation of authentic Tamil Tirukkural evidence pack according to `SEMPATHIPPU_DATA_PREPARATION.md`.
-- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0, 1, 2, 3 & 4 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Gold answers are kept strictly out of runtime.
+- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 through 5 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`). Gold answers are kept strictly out of runtime.
 
 ---
 
@@ -35,6 +35,8 @@
 - Editing an approved decision creates a new draft revision and marks passage coverage reviews as `stale`.
 - Correcting diplomatic source text creates a new reading revision, resets verification status to unreviewed, requires explicit annotation re-checking, and marks passage alignment, review units, decisions, and approvals as `stale`.
 - Whole-passage fallback is transparently engaged only when fine-grained alignment cannot safely reconstruct all sources.
+- Export snapshots are fully immutable once generated; modifying readings or decisions in subsequent revisions never alters past frozen export snapshots.
+- TEI schema validation is honestly distinguished from XML well-formedness; validation endpoints report schema validation status as experimental/pending without false claims.
 
 ---
 
@@ -94,6 +96,19 @@
 | **Reviewed unresolved outcome retained in main text** | **PASS** | Verified in `test_reviewed_unresolved_outcome_retained_not_replaced_by_base`: unresolved decision approved by reviewer is explicitly preserved as `[ஐயப்பாடு / UNRESOLVED]` in generated text and not silently replaced by base |
 | **Agreement-only passage still requires coverage review** | **PASS** | Verified in `test_agreement_only_passage_still_requires_coverage_review`: passage with 0 variation units still strictly requires reviewer coverage acknowledgment before reviewed export is allowed |
 
+### Phase 5 Exit Gates (PRD Section 13)
+| Gate | Status | Verification Proof |
+| --- | :---: | --- |
+| **Downloaded JSON and XML parse successfully** | **PASS** | Verified in `test_downloaded_json_and_xml_parse_successfully`: JSON parses via `json.loads` matching schema; TEI XML parses via `xml.etree.ElementTree` under `http://www.tei-c.org/ns/1.0` namespace |
+| **Generated main text matches UI snapshot byte-for-byte** | **PASS** | Verified in `test_main_text_equals_displayed_generated_snapshot`: JSON and TEI/XML contain identical generated text string and text hash as displayed in Edition panel |
+| **Alternatives, witness attributions, conditions & review metadata retained** | **PASS** | Verified in `test_alternatives_witnesses_conditions_and_review_versions_retained`: apparatus entries and TEI `<app>` / `<lem>` / `<rdg>` preserve all witness sigla, condition markers, reviewer decisions, and rationale |
+| **XML IDs and internal pointers resolve** | **PASS** | Verified in `test_xml_ids_and_pointers_resolve`: all `wit="#..."` pointers resolve to declared `<witness xml:id="...">` elements and `facs="#..."` pointers resolve to declared `<zone xml:id="...">` elements |
+| **XML escaping special characters** | **PASS** | Verified in `test_xml_escaping_special_characters`: XML special characters (`<`, `>`, `&`, `"`, `'`) in editorial rationale and notes are properly entity-escaped |
+| **TEI schema validation honestly reported** | **PASS** | Verified in `test_schema_validation_result_honestly_reported`: schema validation status is reported separately from XML well-formedness (`experimental TEI encoding; schema validation pending` with `schema_valid: None`) |
+| **Open, returned, or stale units block reviewed export** | **PASS** | Verified in `test_open_returned_stale_units_block_reviewed_export`: draft exports are generated freely, while reviewed export requests are blocked with HTTP 409 when units are unapproved, returned, or stale |
+| **Past exports remain immutable** | **PASS** | Verified in `test_old_exports_remain_unchanged_and_are_immutable`: editing decisions or correcting sources post-export creates new revisions without altering or corrupting previously saved snapshot exports |
+| **HTTP API export & download endpoints verified** | **PASS** | Verified in `test_http_api_endpoints_phase5`: `POST /exports`, `GET /exports/{id}/json`, `GET /exports/{id}/tei`, and `GET /exports/{id}/validation` return complete validated payloads |
+
 ---
 
 ## 5. Actual Commands & Execution Results
@@ -102,29 +117,28 @@
 ```powershell
 pytest -v
 ```
-**Result:** `44 passed, 1 warning in 1.90s`
+**Result:** `53 passed, 1 warning in 2.94s`
 - `tests/test_phase0.py` (9 tests passed)
 - `tests/test_phase1.py` (9 tests passed)
 - `tests/test_phase2.py` (6 tests passed)
 - `tests/test_phase3.py` (9 tests passed)
-- `tests/test_phase4.py` (11 tests passed):
-  - `test_self_authored_approval_rejected_via_api` PASSED
-  - `test_blank_reason_cannot_save_or_submit` PASSED
-  - `test_wrong_candidate_or_evidence_id_rejected` PASSED
-  - `test_double_click_does_not_duplicate_review` PASSED
-  - `test_editing_approved_text_invalidates_current_approval` PASSED
-  - `test_source_correction_invalidates_passage_and_resets_verification` PASSED
-  - `test_pending_annotation_checks_block_submission_and_reviewed_export` PASSED
-  - `test_annotation_review_unblocks_workflow` PASSED
-  - `test_reapproving_edited_decision_requires_fresh_coverage_review` PASSED
-  - `test_reviewed_unresolved_outcome_retained_not_replaced_by_base` PASSED
-  - `test_agreement_only_passage_still_requires_coverage_review` PASSED
+- `tests/test_phase4.py` (11 tests passed)
+- `tests/test_phase5.py` (9 tests passed):
+  - `test_downloaded_json_and_xml_parse_successfully` PASSED
+  - `test_main_text_equals_displayed_generated_snapshot` PASSED
+  - `test_alternatives_witnesses_conditions_and_review_versions_retained` PASSED
+  - `test_xml_ids_and_pointers_resolve` PASSED
+  - `test_xml_escaping_special_characters` PASSED
+  - `test_schema_validation_result_honestly_reported` PASSED
+  - `test_open_returned_stale_units_block_reviewed_export` PASSED
+  - `test_old_exports_remain_unchanged_and_are_immutable` PASSED
+  - `test_http_api_endpoints_phase5` PASSED
 
 ### 2. Frontend Production Build
 ```powershell
 cd frontend; npm run build
 ```
-**Result:** Built in 705ms into `frontend/dist/`. Zero TypeScript errors.
+**Result:** Built in 771ms into `frontend/dist/`. Zero TypeScript errors.
 
 ---
 
@@ -136,23 +150,16 @@ cd frontend; npm run build
    ```
 2. **Open the App in your browser:**
    [http://127.0.0.1:8000](http://127.0.0.1:8000)
-3. **Browser Verification Steps for Phase 4:**
-   - **Readiness Checklist (`ReadinessChecklist`):**
-     - Select **Passage 1 (`குறள் 1`)**: notice that even though all sources agree, the banner shows `⚠️ EXPORT BLOCKED (1 issues)` because reviewer coverage acknowledgment is mandatory.
-     - Switch demo role to `reviewer_demo` in the header, click **Acknowledge Passage Coverage**: notice the status immediately flips to `✓ READY FOR REVIEWED EXPORT` with the reviewer's snapshot hash recorded.
-   - **Decision Workflow & Actor Conflicts:**
-     - Select **Passage 2 (`குறள் 391`)**:
-     - Switch role to `editor_demo`. Select Unit 2 (`க` vs `கு`), enter an editorial reason, save draft, and click **Submit for Reviewer Approval**.
-     - Notice the self-approval safeguard: if you stay in `editor_demo`, the reviewer section warns `Actor Conflict Safeguard: You authored this decision...`.
-     - Switch role to `reviewer_demo`: the approval buttons become active. Click **✓ Approve Decision** or use the **📥 Review Queue** modal to batch-review submitted decisions.
-   - **Source Reading Correction & Stale Cascade:**
-     - Switch role to `editor_demo`. On any witness reading, click **✏️ Correct Transcription**.
-     - Modify the diplomatic transcription and enter a correction explanation note.
-     - Observe the cascade: the reading advances to revision `r2`, annotation status resets to `⚠️ Unreviewed Annotations`, and the passage readiness checklist shows that decisions and coverage are invalidated (`stale`).
-   - **Annotation Review Gate:**
-     - Switch role to `reviewer_demo`. Click **🔍 Review Annotations** on the corrected reading.
-     - Inspect the condition markers, enter a verification note (e.g., `Verified against folio image`), and click **✓ Confirm Annotation Check**.
-     - Observe that the annotation status switches to `✓ Checked`, unblocking decision submissions.
-   - **Export Verification:**
-     - Under **Generated Mini-Edition**, click **⬇ Download JSON Snapshot (Draft)** for working snapshots.
-     - The **⬇ Download Reviewed JSON Snapshot** button remains strictly disabled until all readiness blockers are resolved and coverage is acknowledged by the reviewer.
+3. **Browser Verification Steps for Phase 5:**
+   - **Critical Apparatus Drilldown (`Critical Apparatus` in Edition panel):**
+     - Select **Passage 2 (`குறள் 391`)**.
+     - In the **Generated Mini-Edition** tab, scroll to the **Critical Apparatus** section.
+     - Click on any apparatus entry (e.g. Unit 2 `க` vs `கு` or Unit 3 damage annotation) to expand the detailed view:
+       - Inspect unit base interval, variation classification, all witness readings with sigla, chosen outcome, editorial rationale, decision status, and reviewer approval metadata.
+   - **Download Working Snapshots (Draft Mode):**
+     - In the Edition panel, click **⬇ Download JSON (Draft)** and **⬇ Download TEI/XML (Draft)**.
+     - Observe browser download of `.json` and `.xml` files. Open the `.xml` file to verify XML namespace (`http://www.tei-c.org/ns/1.0`), `<teiHeader>`, `<listWit>`, `<facsimile>`, and `<app>` structures.
+   - **Reviewed Snapshot Gating:**
+     - While there are pending / unapproved units or unacknowledged coverage, click **⬇ Download TEI/XML (Reviewed)**.
+     - Observe the blocking alert explaining that the passage must be fully approved and have an active coverage review before a reviewed snapshot can be generated.
+     - Switch role to `reviewer_demo`, approve any pending units, acknowledge passage coverage, and click **⬇ Download TEI/XML (Reviewed)**: the verified snapshot downloads successfully.

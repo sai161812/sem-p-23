@@ -460,8 +460,13 @@ from backend.workflow import (
     get_passage_readiness,
     get_passage_history
 )
-from backend.export_service import get_passage_edition, create_json_export
-from fastapi.responses import JSONResponse
+from backend.export_service import (
+    get_passage_edition,
+    create_json_export,
+    create_tei_export,
+    validate_tei_xml
+)
+from fastapi.responses import JSONResponse, Response
 
 
 class DecisionPayload(BaseModel):
@@ -512,6 +517,7 @@ class CoverageReviewPayload(BaseModel):
 
 class ExportPayload(BaseModel):
     is_draft: bool = True
+    format: str = "json"
 
 
 class AlignPayload(BaseModel):
@@ -637,11 +643,31 @@ def get_edition(project_id: str, passage_id: str):
 
 
 @app.post("/api/projects/{project_id}/passages/{passage_id}/exports")
-def post_export_json(project_id: str, passage_id: str, payload: ExportPayload = ExportPayload()):
-    """Generate an immutable JSON snapshot for download."""
+@app.post("/api/passages/{passage_id}/exports")
+def post_export(project_id: str, passage_id: str, payload: ExportPayload = ExportPayload()):
+    """Generate an immutable JSON snapshot or TEI/XML export."""
     try:
-        snapshot = create_json_export(project_id, passage_id, is_draft=payload.is_draft)
-        return snapshot
+        fmt = payload.format.lower()
+        if fmt in ("tei", "xml"):
+            return create_tei_export(project_id, passage_id, is_draft=payload.is_draft)
+        elif fmt == "all":
+            json_snap = create_json_export(project_id, passage_id, is_draft=payload.is_draft)
+            tei_snap = create_tei_export(project_id, passage_id, is_draft=payload.is_draft)
+            return {"json": json_snap, "tei": tei_snap}
+        else:
+            return create_json_export(project_id, passage_id, is_draft=payload.is_draft)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/projects/{project_id}/passages/{passage_id}/exports/tei")
+@app.post("/api/passages/{passage_id}/exports/tei")
+def post_export_tei(project_id: str, passage_id: str, payload: ExportPayload = ExportPayload()):
+    """Generate a TEI/XML export snapshot."""
+    try:
+        return create_tei_export(project_id, passage_id, is_draft=payload.is_draft)
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
@@ -655,7 +681,7 @@ def download_export_json(export_id: str):
     try:
         cur = conn.cursor()
         cur.execute(
-            "SELECT export_id, project_id, passage_id, snapshot_json FROM export_snapshots WHERE export_id = ?",
+            "SELECT export_id, project_id, passage_id, is_draft, snapshot_json FROM export_snapshots WHERE export_id = ?",
             (export_id,)
         )
         row = cur.fetchone()
@@ -665,7 +691,7 @@ def download_export_json(export_id: str):
         if row["snapshot_json"]:
             snapshot = json.loads(row["snapshot_json"])
         else:
-            snapshot = create_json_export(row["project_id"], row["passage_id"], is_draft=True)
+            snapshot = create_json_export(row["project_id"], row["passage_id"], is_draft=bool(row["is_draft"]))
 
         return JSONResponse(
             content=snapshot,
@@ -675,6 +701,75 @@ def download_export_json(export_id: str):
         )
     finally:
         conn.close()
+
+
+@app.get("/api/exports/{export_id}/tei")
+@app.get("/api/exports/{export_id}/xml")
+def download_export_tei(export_id: str):
+    """Download a previously generated immutable TEI/XML export file."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT export_id, project_id, passage_id, is_draft, tei_xml FROM export_snapshots WHERE export_id = ?",
+            (export_id,)
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Export snapshot not found")
+
+        tei_xml = row["tei_xml"]
+        if not tei_xml:
+            tei_data = create_tei_export(row["project_id"], row["passage_id"], is_draft=bool(row["is_draft"]))
+            tei_xml = tei_data["tei_xml"]
+
+        return Response(
+            content=tei_xml,
+            media_type="application/xml; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{export_id}.tei.xml"'
+            }
+        )
+    finally:
+        conn.close()
+
+
+@app.get("/api/exports/{export_id}/validation")
+def get_export_validation(export_id: str):
+    """Get TEI validation and XML well-formedness report for an export."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT export_id, project_id, passage_id, is_draft, tei_xml FROM export_snapshots WHERE export_id = ?",
+            (export_id,)
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Export snapshot not found")
+
+        tei_xml = row["tei_xml"]
+        if not tei_xml:
+            tei_data = create_tei_export(row["project_id"], row["passage_id"], is_draft=bool(row["is_draft"]))
+            tei_xml = tei_data["tei_xml"]
+
+        return validate_tei_xml(tei_xml)
+    finally:
+        conn.close()
+
+
+@app.get("/api/exports/{export_id}/{format}")
+def download_export_generic(export_id: str, format: str):
+    """Generic download endpoint matching PRD Section 10 table."""
+    fmt = format.lower()
+    if fmt == "json":
+        return download_export_json(export_id)
+    elif fmt in ("tei", "xml"):
+        return download_export_tei(export_id)
+    elif fmt == "validation":
+        return get_export_validation(export_id)
+    else:
+        raise HTTPException(status_code=400, detail=f"Unsupported format '{format}'. Use 'json' or 'tei'.")
 
 
 @app.post("/api/projects/{project_id}/readings/{reading_id}/revisions")
