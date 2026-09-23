@@ -88,3 +88,9 @@ def test_ocr_upload_rejects_unsupported_payload(tmp_path, monkeypatch):
 def test_ocr_upload_accepts_explicit_xml_text_envelope():
     parsed = parse_ocr_payload("kural-8.xml", "<ocrReading><engine>OCR 2</engine><text>அறவாழி யந்தணன்</text></ocrReading>".encode("utf-8"))
     assert parsed == {"text": "அறவாழி யந்தணன்", "engine": "OCR 2", "format": "XML"}
+
+
+def test_ocr_upload_accepts_tesseract_alto_xml():
+    alto = """<alto xmlns=\"http://www.loc.gov/standards/alto/ns-v3#\"><Description><processingSoftware><softwareName>tesseract 5.5.0</softwareName></processingSoftware></Description><Layout><TextLine><String CONTENT=\"அற்வாரழி\"/><SP/><String CONTENT=\"யக்கணன்‌\"/></TextLine><TextLine><String CONTENT=\"பிறவாழி\"/><SP/><String CONTENT=\"நீந்த\"/></TextLine></Layout></alto>"""
+    parsed = parse_ocr_payload("kural-8-alto.xml", alto.encode("utf-8"))
+    assert parsed == {"text": "அற்வாரழி யக்கணன்‌\nபிறவாழி நீந்த", "engine": "tesseract 5.5.0", "format": "XML"}

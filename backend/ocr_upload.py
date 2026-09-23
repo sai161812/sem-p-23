@@ -83,15 +83,23 @@ def parse_ocr_payload(filename: str, content: bytes) -> dict[str, str]:
         except ET.ParseError as exc:
             raise OcrUploadError(f"Invalid XML: {exc}.") from exc
         root_name = _local_name(root.tag)
-        if root_name == "tei":
+        if root_name == "alto":
+            lines = []
+            for line in (element for element in root.iter() if _local_name(element.tag) == "textline"):
+                words = [element.attrib.get("CONTENT", "") for element in line if _local_name(element.tag) == "string"]
+                rendered = " ".join(word for word in words if word)
+                if rendered:
+                    lines.append(rendered)
+            text = "\n".join(lines)
+        elif root_name == "tei":
             body = next((element for element in root.iter() if _local_name(element.tag) == "body"), None)
             text = "".join(body.itertext()).strip() if body is not None else ""
         else:
             text_element = next((element for element in root.iter() if _local_name(element.tag) in {"text", "fulltext", "ocrtext"}), None)
             text = "".join(text_element.itertext()).strip() if text_element is not None else ""
         if not text:
-            raise OcrUploadError("OCR XML needs a <text> element, or a TEI <body> with text.")
-        engine_element = next((element for element in root.iter() if _local_name(element.tag) in {"engine", "ocrengine"}), None)
+            raise OcrUploadError("OCR XML needs ALTO TextLine/String content, a <text> element, or a TEI <body> with text.")
+        engine_element = next((element for element in root.iter() if _local_name(element.tag) in {"engine", "ocrengine", "softwarename"}), None)
         engine = "".join(engine_element.itertext()).strip() if engine_element is not None else "Unspecified OCR engine"
         return {"text": text, "engine": engine or "Unspecified OCR engine", "format": "XML"}
 
