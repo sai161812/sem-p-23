@@ -20,6 +20,7 @@ from backend.ocr_upload import OcrUploadError, create_ocr_comparison, validate_u
 from backend.ocr_pack import MAX_PACK_BYTES, parse_ocr_pack
 
 DEMO_OCR_PACK = Path(__file__).resolve().parent.parent / "data" / "ocr_demo_pack" / "sempathippu-kural8-ocr.zip"
+DEMO_OCR_FILES = DEMO_OCR_PACK.parent / "ready_files"
 
 
 @asynccontextmanager
@@ -83,6 +84,22 @@ def get_demo_ocr_pack() -> FileResponse:
     if not DEMO_OCR_PACK.is_file():
         raise HTTPException(status_code=404, detail="Demo OCR pack is not installed.")
     return FileResponse(DEMO_OCR_PACK, media_type="application/zip", filename=DEMO_OCR_PACK.name)
+
+
+@app.get("/api/ocr-demo/ocr.xml")
+def get_demo_ocr_file() -> FileResponse:
+    path = DEMO_OCR_FILES / "kural8-ocr.xml"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Demo OCR file is not installed.")
+    return FileResponse(path, media_type="application/xml", filename=path.name)
+
+
+@app.get("/api/ocr-demo/evidence.png")
+def get_demo_evidence_file() -> FileResponse:
+    path = DEMO_OCR_FILES / "kural8-evidence.png"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Demo evidence image is not installed.")
+    return FileResponse(path, media_type="image/png", filename=path.name)
 
 
 @app.post("/api/ocr-upload")

@@ -105,7 +105,12 @@ def main() -> None:
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o100644 << 16
             output.writestr(entry, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    ready_files = output_path.parent / "ready_files"
+    ready_files.mkdir(parents=True, exist_ok=True)
+    (ready_files / "kural8-ocr.xml").write_bytes(xml)
+    (ready_files / "kural8-evidence.png").write_bytes(crop)
     print(f"Prepared {output_path}")
+    print(f"Ready to upload: {ready_files}")
 
 
 if __name__ == "__main__":

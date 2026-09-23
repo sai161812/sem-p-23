@@ -2,6 +2,7 @@
 
 from io import BytesIO
 import json
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -9,6 +10,9 @@ from PIL import Image
 from backend.database import get_connection
 from backend.main import app
 from backend.ocr_upload import parse_ocr_payload
+
+
+READY_FILES = Path(__file__).resolve().parent.parent / "data" / "ocr_demo_pack" / "ready_files"
 
 
 def _jpeg_bytes() -> bytes:
@@ -94,3 +98,37 @@ def test_ocr_upload_accepts_tesseract_alto_xml():
     alto = """<alto xmlns=\"http://www.loc.gov/standards/alto/ns-v3#\"><Description><processingSoftware><softwareName>tesseract 5.5.0</softwareName></processingSoftware></Description><Layout><TextLine><String CONTENT=\"அற்வாரழி\"/><SP/><String CONTENT=\"யக்கணன்‌\"/></TextLine><TextLine><String CONTENT=\"பிறவாழி\"/><SP/><String CONTENT=\"நீந்த\"/></TextLine></Layout></alto>"""
     parsed = parse_ocr_payload("kural-8-alto.xml", alto.encode("utf-8"))
     assert parsed == {"text": "அற்வாரழி யக்கணன்‌\nபிறவாழி நீந்த", "engine": "tesseract 5.5.0", "format": "XML"}
+
+
+def test_ready_ocr_files_can_be_downloaded_and_imported_live(tmp_path, monkeypatch):
+    monkeypatch.setenv("SEMPATHIPPU_DB_PATH", str(tmp_path / "live.db"))
+    monkeypatch.setenv("SEMPATHIPPU_ASSETS_PATH", str(tmp_path / "assets"))
+    monkeypatch.setenv("SEMPATHIPPU_OCR_UPLOADS_PATH", str(tmp_path / "uploads"))
+    with TestClient(app) as client:
+        ocr = client.get("/api/ocr-demo/ocr.xml")
+        image = client.get("/api/ocr-demo/evidence.png")
+        assert ocr.status_code == image.status_code == 200
+        assert ocr.content == (READY_FILES / "kural8-ocr.xml").read_bytes()
+        assert image.content == (READY_FILES / "kural8-evidence.png").read_bytes()
+        files = {
+            "ocr_file": ("kural8-ocr.xml", ocr.content, "application/xml"),
+            "evidence_image": ("kural8-evidence.png", image.content, "image/png"),
+        }
+        metadata = _data("preview")
+        metadata["source_label"] = "G. U. Pope · 1886 printed edition"
+        metadata["source_title"] = "The 'Sacred' Kurral of Tiruvalluva-Nayanar"
+        metadata["source_url"] = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Tirukural_-_tr._Pope_-_1886.djvu/page46-1920px-Tirukural_-_tr._Pope_-_1886.djvu.jpg"
+        preview = client.post("/api/ocr-upload", data=metadata, files=files)
+        assert preview.status_code == 200, preview.text
+        assert preview.json()["preview"]["image"]["sha256"] == "e0854ff4d7d4de62ad06a3b1da31f86a5b871fda9d98eee2476d157cd7f982ce"
+        metadata["mode"] = "create"
+        metadata["ocr_engine"] = preview.json()["preview"]["engine"]
+        created = client.post("/api/ocr-upload", data=metadata, files=files)
+        assert created.status_code == 200, created.text
+        project_id = created.json()["project_id"]
+        detail = client.get(f"/api/projects/{project_id}/passages/TK_008")
+        assert detail.status_code == 200
+        reading = next(row for row in detail.json()["readings"] if row["reading_id"] == "R_OCR_UPLOAD")
+        assert reading["original_text"] == parse_ocr_payload("kural8-ocr.xml", ocr.content)["text"]
+        assert reading["transcription_method"] == "ocr_draft"
+        assert reading["verification_status"] == "unreviewed"
