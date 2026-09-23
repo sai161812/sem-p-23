@@ -1,0 +1,88 @@
+{
+  "schema_version": "sempathippu.demo.v1.1",
+  "pack_id": "SYN_STARTER",
+  "pack_version": 1,
+  "title": "Synthetic text-only integration seed",
+  "data_status": "synthetic",
+  "normalization_policy": "nfc_whitespace_v1",
+  "prepared_by": "Synthetic fixture generator",
+  "limitations": [
+    "Invented English tokens; no historical claim",
+    "No image evidence; does not pass MEIPPU or real-data gates"
+  ],
+  "witnesses": [
+    {
+      "witness_id": "W_A",
+      "label": "Synthetic A",
+      "kind": "printed_edition",
+      "title": "Invented source A",
+      "institution": null,
+      "shelfmark": null,
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": null,
+      "source_relationship": "Invented software fixture; no historical witness",
+      "rights_note": "Generated test text; no third-party source"
+    },
+    {
+      "witness_id": "W_B",
+      "label": "Synthetic B",
+      "kind": "printed_edition",
+      "title": "Invented source B",
+      "institution": null,
+      "shelfmark": null,
+      "editor": null,
+      "year": null,
+      "source_url": null,
+      "accessed_at": null,
+      "source_relationship": "Invented software fixture; no historical witness",
+      "rights_note": "Generated test text; no third-party source"
+    }
+  ],
+  "passages": [
+    {
+      "passage_id": "P_SYN_01",
+      "work": "Synthetic test",
+      "canonical_number": "1",
+      "display_title": "Synthetic substitution",
+      "base_reading_id": "R_A_01"
+    }
+  ],
+  "assets": [],
+  "regions": [],
+  "readings": [
+    {
+      "reading_id": "R_A_01",
+      "passage_id": "P_SYN_01",
+      "witness_id": "W_A",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "alpha beta gamma",
+      "comparison_text": "alpha beta gamma",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Complete selected synthetic passage; citation-only test fixture",
+      "annotations": []
+    },
+    {
+      "reading_id": "R_B_01",
+      "passage_id": "P_SYN_01",
+      "witness_id": "W_B",
+      "revision": 1,
+      "supersedes_reading_id": null,
+      "availability": "present",
+      "original_text": "alpha delta gamma",
+      "comparison_text": "alpha delta gamma",
+      "region_ids": [],
+      "transcription_method": "synthetic",
+      "verification_status": "synthetic",
+      "checked_by": null,
+      "check_note": "Complete selected synthetic passage; citation-only test fixture",
+      "annotations": []
+    }
+  ]
+}
