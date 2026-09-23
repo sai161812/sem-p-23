@@ -1,6 +1,6 @@
 # SEMPATHIPPU (செம்பதிப்பு) — Build Status
 
-**Current Phase:** Phase 1 — Data Integrity Foundation & Source Reading Display  
+**Current Phase:** Phase 2 — Early Complete Source-to-Export Slice  
 **Contract Version:** `sempathippu.demo.v1.1`  
 **Last Updated:** 2026-09-23  
 
@@ -19,9 +19,9 @@
 
 ## 2. Team Roles & Data Ownership
 
-- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, and synthetic test fixtures.
+- **Coding Agent:** Implementation of mandatory 24-hour MVP, validation engine, database persistence, whole-passage workflow, and synthetic test fixtures.
 - **Teammate Data Preparation Team:** External preparation of authentic Tamil Tirukkural evidence pack according to `SEMPATHIPPU_DATA_PREPARATION.md`.
-- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0 & Phase 1 gates and tests execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`).
+- **Sourcing Risk Declaration:** The software does not depend on real data availability to verify its architectural correctness. All Phase 0, 1 & 2 gates execute against clearly labelled synthetic fixtures (`data_status: "synthetic"`).
 
 ---
 
@@ -31,7 +31,7 @@
 - No LLM-generated editorial justifications or automatic "truth" detectors.
 - No silent modernization or destructive normalization of historical spelling.
 - No external authentication or cloud deployments.
-- Fixed demo roles (`editor_demo`, `reviewer_demo`) are strictly local pedagogical workflow demonstrations.
+- Fixed demo roles (`editor_demo`, `reviewer_demo`) are strictly local pedagogical workflow demonstrations. Author of a decision cannot approve their own decision; distinct reviewer actor required.
 
 ---
 
@@ -48,42 +48,45 @@
 ### Phase 1 Exit Gates
 | Gate | Status | Verification Proof |
 | --- | :---: | --- |
-| **Import complete synthetic pack, refresh, restart backend: records persist** | **PASS** | `SYN_TAMIL_01` imported into SQLite; all 3 passages, 3 witnesses, 4 assets, 4 regions, and 9 readings persist across restarts |
-| **Invalid coordinate/hash/reference, wrong witness/passage evidence ownership, unavailable/omitted base and path escape rejected** | **PASS** | Tested in `tests/test_phase1.py` with specific `ValidationError` exceptions raised |
-| **Failed import produces no partial project** | **PASS** | Transactional atomic import rolls back all DB rows and removes copied assets on failure (`test_atomic_rollback_*` passed) |
-| **Original text remains byte-for-byte recoverable** | **PASS** | Tamil text, combining signs, pulli, whitespace runs, and punctuation verified byte-for-byte identical in DB |
-| **Real/synthetic badge and source types shown** | **PASS** | Header and witness cards display `SYNTHETIC`, `manuscript`, `printed_edition` badges |
+| **Complete pack persistence** | **PASS** | `SYN_TAMIL_01` imported into SQLite; all 3 passages, 3 witnesses, 4 assets, 4 regions, and 9 readings persist |
+| **Strict validation rejection** | **PASS** | Corrupt asset hashes, invalid coordinates, cross-witness region links, and path traversal rejected |
+| **Atomic rollback on failure** | **PASS** | Failed imports roll back transactionally and leave zero partial rows in any database table |
+| **Byte-for-byte text invariance** | **PASS** | Tamil text, vowel signs, pulli, whitespace runs, and punctuation verified byte-for-byte identical in DB |
+| **Provenance & synthetic badges** | **PASS** | UI displays prominent `SYNTHETIC` badge, witness kind badges, shelfmarks, and rights |
+
+### Phase 2 Exit Gates
+| Gate | Status | Verification Proof |
+| --- | :---: | --- |
+| **Import → evidence → decision → review → JSON works** | **PASS** | End-to-end flow verified via `test_complete_source_to_export_slice` and in-app workbench UI |
+| **Different selections generate different output** | **PASS** | Verified in `test_different_choices_produce_different_output`: Candidate A produces `... தக.`, Candidate B produces `... தகு.`, and Unresolved produces `[ஐயப்பாடு / UNRESOLVED]` |
+| **No gold or fixed edition string in runtime** | **PASS** | Edition main text dynamically constructed from the saved chosen reading or unresolved state; zero hardcoded strings |
+| **Review tied to saved revision & actor integrity** | **PASS** | Decision author (`editor_demo`) cannot approve their own decision (HTTP 403 verified). Distinct `reviewer_demo` actor approved exact revision #1 |
+| **Tamil survives JSON export and parsing unchanged** | **PASS** | Verified in `test_tamil_survives_json_export_and_parsing_unchanged`: exact combining signs, pulli, and 3-space whitespace preserved in JSON snapshot |
 
 ---
 
 ## 5. Actual Commands & Execution Results
 
-### 1. Synthetic Tamil Pack Generation & Validation
-```powershell
-python scripts/generate_synthetic_tamil.py
-python scripts/validate_pack.py data/synthetic_tamil/manifest.json
-```
-**Result:** `VALIDATION SUCCESSFUL` (Witnesses: 3, Passages: 3, Assets: 4, Regions: 4, Readings: 9)
-
-### 2. Atomic Database Import
-```powershell
-python scripts/import_pack.py data/synthetic_tamil/manifest.json --project tamil_demo --overwrite
-```
-**Result:** Imported into `data/sempathippu.db` with transaction integrity and audit event logged.
-
-### 3. Automated Pytest Suite
+### 1. Automated Pytest Suite
 ```powershell
 pytest -v
 ```
-**Result:** `18 passed in 1.02s`
+**Result:** `24 passed in 1.36s`
 - `tests/test_phase0.py` (9 tests passed)
-- `tests/test_phase1.py` (9 tests passed: persistence, byte-for-byte invariance, passage details, uncertainty markers, asset serving, atomic rollback on bad hash, bad region, and witness mismatch)
+- `tests/test_phase1.py` (9 tests passed)
+- `tests/test_phase2.py` (6 tests passed):
+  - `test_whole_passage_unit_initialization` PASSED
+  - `test_complete_source_to_export_slice` PASSED
+  - `test_different_choices_produce_different_output` PASSED
+  - `test_tamil_survives_json_export_and_parsing_unchanged` PASSED
+  - `test_return_decision_workflow` PASSED
+  - `test_http_api_endpoints_phase2` PASSED
 
-### 4. Frontend Production Build
+### 2. Frontend Production Build
 ```powershell
 cd frontend; npm run build
 ```
-**Result:** Built in 655ms into `frontend/dist/`.
+**Result:** Built in 567ms into `frontend/dist/`.
 
 ---
 
@@ -95,9 +98,16 @@ cd frontend; npm run build
    ```
 2. **Open the App in your browser:**
    [http://127.0.0.1:8000](http://127.0.0.1:8000)
-3. **Verify in Browser:**
-   - **Project Switcher:** Select `Synthetic Tamil Evidence Test Pack (tamil_demo)`.
-   - **Passage 1 (`குறள் 1`):** Inspect Tamil combining signs, pulli, and multi-space whitespace rendered cleanly in high contrast.
-   - **Passage 2 (`குறள் 391`):** Inspect variation between Witness A (`தக`) and Witness B (`தகு`), and view the red **[DAMAGE]** annotation badge on Witness B.
-   - **MEIPPU Evidence Viewer:** Click the `📷 Evidence (1)` button on Witness A or B to open the MEIPPU panel with native coordinate region overlay. Click **Zoom to Region** to toggle zoom.
-   - **Passage 3 (`குறள் 11`):** Inspect the orange **[UNCLEAR]** annotation badge covering `⟦?⟧` on Witness B, and the grey **Source Not Available** card on Witness C.
+3. **Browser Verification Steps:**
+   - **Project Selector:** Select `Synthetic Tamil Evidence Test Pack (tamil_demo)`.
+   - **Select Passage 2 (`குறள் 391`):**
+     - Observe the **Whole-Passage Review Unit** form.
+     - As `editor_demo`: select Candidate B (`... தகு.`), enter reason `"பொருள் வேறுபாடு சோதனை"`, and click **Save Draft**.
+     - Click **Submit for Review**. Status changes to `SUBMITTED`.
+     - Notice the warning in the Reviewer card: *Author cannot self-approve*.
+     - In the top header, switch Demo Role to `Reviewer (reviewer_demo)`.
+     - Click **✓ Approve Decision**. Status transitions to `APPROVED`.
+     - Inspect the **Generated Mini-Edition & Critical Apparatus** panel:
+       - Main text displays `... தகு.`
+       - Apparatus entry displays Accepted Reading, alternatives with witness tags, classification, reason, and reviewer actor.
+     - Click **⬇ Download JSON Snapshot**: Verify the `.json` file downloads, and opens with valid formatted JSON containing the full snapshot and Tamil text intact.
